@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Astro. The routes are `/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
+Open the local address printed by Astro. The routes are `/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
 
 ## Verify
 
@@ -49,7 +49,7 @@ the static `dist/` directory. Use `dailygoof` as the Worker name, or set the con
 
 - `src/platform/` contains the typed game catalog, UTC calendar, seeded random sequence, persistence interfaces, stats, spoiler-free share formatting and ad policy.
 - `src/layouts/Shell.astro` and `src/components/` provide navigation, metadata, the stats dialog, local reset time/countdown, icons and ad placements.
-- `src/games/flydle/` owns the simulation, hit testing, input, sound, controller, renderer, styling and poster generation. `public/games/flydle/` holds the local artwork. The home page loads only metadata and a thumbnail. The Flydle controller loads on its own page. One moving SVG and CSS transforms suffice here. For future games with many sprites, load PixiJS in the game entry point and destroy its resources on teardown.
+- `src/games/flydle/` owns the simulation, hit testing, input, controller, renderer, styling and poster generation. `public/games/flydle/` holds the local artwork. The home page loads only metadata and a thumbnail. The Flydle controller loads on its own page. One moving SVG and CSS transforms suffice here. For future games with many sprites, load PixiJS in the game entry point and destroy its resources on teardown.
 
 To add a game, create a folder with a metadata module and separate gameplay modules. Pick a stable lowercase ID without colons, an explicit generator version, and a matching route. Provide real instructions, a local thumbnail, duration, round count and maximum points. Register the metadata in `src/platform/games.ts`. Only list playable, available games. The homepage, stats dialog and sitemap iterate over available entries.
 
@@ -59,7 +59,7 @@ Create `src/pages/games/<id>.astro` using the shared shell and components. Give 
 
 The shared reset is **00:00 UTC**. Challenge #001 is January 1, 2026. The epoch is in `src/platform/daily.ts`. Confirm it before launch and keep it fixed thereafter. The date selects the challenge independently of its display number.
 
-The seed is `game-id:YYYY-MM-DD:vN`. FNV-1a mixes its UTF-16 code units into a 32-bit seed for Mulberry32. Flydle consumes a fixed sequence for each start position and direction. Practice adds a separate seed suffix and lives only in memory. An idle page updates at reset. Once a daily round starts, the open session retains its challenge through all three rounds, even past midnight. A new visit after midnight opens the new day.
+The seed is `game-id:YYYY-MM-DD:vN`. FNV-1a mixes its UTF-16 code units into a 32-bit seed for Mulberry32. Flydle consumes a fixed sequence for each start position and direction. Practice adds a separate seed suffix and lives only in memory. An idle page updates at reset. Once a daily round starts, the open session retains its challenge through the last round, even past midnight. A new visit after midnight opens the new day.
 
 For future generation changes, retain v1 and its fixtures, add a versioned generator and choose the new version from an announced UTC date. Preserve the saved challenge ID for in-progress days. Avoid changing rules mid-day. Schema versions and generation versions are independent.
 
@@ -99,6 +99,12 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-The sun logo, kitchen, fly, chopsticks, splat and icons are original vector artwork. Sound cues are synthesized locally with Web Audio after opt-in. Run `npm run poster` to regenerate the checked-in WebP thumbnail after editing the SVGs. Sharp is only used at development time.
+The ballpark, pitcher, baseball, bat, sun logo, kitchen, fly, chopsticks, splat and icons are original vector artwork. Sound cues are synthesized locally with Web Audio after opt-in. Run `npm run poster` to regenerate the checked-in WebP thumbnail after editing the SVGs. Sharp is only used at development time.
 
 [Lilita One](https://fontsource.org/fonts/lilita-one) and [DM Sans](https://fontsource.org/fonts/dm-sans) are bundled locally from Fontsource under the SIL Open Font License 1.1. Copyright and license texts are included in [public/licenses](public/licenses).
+
+## Homerundle
+
+[Homerundle](src/pages/games/homerundle.astro) gives you ten pitches from behind home plate. Move the circle with the mouse and click or press Space to swing. Touch players tap the ball directly. The gold strike zone marks the timing window. Fair hits earn one point per foot, with a 10× multiplier at 350 feet or more. The maximum is 500 feet and 5,000 points per pitch. Misses and fouls earn zero.
+
+The v1 generator shuffles six pitch families, varying speed, break direction and target. The renderer and scorer sample the same trajectory in a 960 × 600 field. Practice settings apply to the next pitch and stay in memory. Defaults are 100% speed, 2 seconds of feedback before the next windup, 100% box size and movement, a 50-unit sweet spot radius and ±150 ms timing tolerance. Each windup lasts 850 ms. Simulation, input, rendering and scoring live in `src/games/homerundle/`. Both games share the sound helper in `src/platform/`.

@@ -1,0 +1,190 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Ad from '../../components/Ad.astro';
+import Reset from '../../components/Reset.astro';
+import Icon from '../../components/Icon.astro';
+import { homerundle as game } from '../../games/homerundle/meta';
+import { sliders } from '../../games/homerundle/simulation';
+import pitcher from '../../games/homerundle/pitcher.svg?raw';
+import '../../games/homerundle/game.css';
+---
+
+<Shell
+  title="Homerundle — Daily home run derby | Dailygoof"
+  description="Bat against ten wild pitches in a daily baseball game. Aim for the sweet spot, time your swing and hit home runs for ten times the points."
+  image={game.thumbnail}
+>
+  <article class="derby" id="homerundle">
+    <div class="row derby-heading">
+      <h1>
+        Homerundle <span id="edition"></span>
+      </h1>
+      <div class="tools">
+        <a href="#rules" id="rules-link">
+          <Icon name="help" size={19} />
+          How to play
+        </a>
+        <button class="icon" id="sound" aria-pressed="false" aria-label="Sound">
+          <Icon name="mute" />
+          <Icon name="sound" />
+        </button>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to play Homerundle.</noscript>
+    <p role="status" id="notice" hidden></p>
+    <section id="board" class="panel" data-phase="ready" aria-label="Home run derby">
+      <div class="scoreboard">
+        <div>
+          Pitch <strong id="count">1 / 10</strong>
+        </div>
+        <ol aria-label="Pitch results" id="record">
+          {Array.from({ length: game.rounds }, (_, i) => (
+            <li aria-label={'Pitch ' + (i + 1)}></li>
+          ))}
+        </ol>
+        <div>
+          <span class="long">Home runs</span>
+          <abbr class="short" title="Home runs">
+            HR
+          </abbr>{' '}
+          <strong id="hr">0</strong>
+        </div>
+        <div>
+          Score <strong id="score">0</strong>
+        </div>
+      </div>
+      <div
+        id="park"
+        role="img"
+        aria-label="Behind home plate. Follow the incoming ball and click or tap to swing when the box turns gold."
+      >
+        <img class="stadium" fetchpriority="high" src="/games/homerundle/park.svg" alt="" />
+        <div id="pitcher" set:html={pitcher} aria-hidden="true" />
+        <div id="zone"></div>
+        <div id="shadow" hidden></div>
+        <img id="baseball" src="/games/homerundle/ball.svg" alt="" hidden />
+        <div id="aim"></div>
+        <img id="bat" src="/games/homerundle/bat.svg" alt="" />
+        <div id="call" hidden>
+          <strong></strong>
+          <span></span>
+        </div>
+      </div>
+      <div class="row commentary">
+        <div role="status" aria-live="polite">
+          <b id="cue">Aim the dark circle at the ball</b>
+          <span id="hint">Click or tap as the box turns gold.</span>
+        </div>
+        <button id="start" class="cta" disabled>
+          <Icon name="play" size={17} />
+          <span>Play ball</span>
+        </button>
+        <div id="meter" hidden>
+          <span></span>
+          <i></i>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="panel" hidden aria-labelledby="summary">
+      <h2 id="summary" tabindex="-1"></h2>
+      <p>
+        <strong id="final-hr"></strong> home runs
+      </p>
+      <div class="row totals">
+        <b id="final-score"></b>
+        <span id="best-hit"></span>
+      </div>
+      <ol id="recap"></ol>
+      <dl class="metrics">
+        <div>
+          <dt>Day streak</dt>
+          <dd id="streak"></dd>
+        </div>
+        <div>
+          <dt>Personal best</dt>
+          <dd id="best"></dd>
+        </div>
+        <div>
+          <dt>Average</dt>
+          <dd id="average"></dd>
+        </div>
+        <div>
+          <dt>Days played</dt>
+          <dd id="played"></dd>
+        </div>
+      </dl>
+      <button id="share" class="cta">
+        <Icon name="share" />
+        Share results
+      </button>
+      <p id="share-note" role="status"></p>
+      <textarea id="manual" aria-label="Results to copy" rows="8" readonly hidden></textarea>
+      <button class="cta" id="again" hidden>
+        Practice again
+      </button>
+    </section>
+    <div class="byline">
+      <span id="policy">Leaving mid-pitch counts as a miss.</span>
+      <button class="text-button" id="mode" disabled>
+        Try practice
+      </button>
+      <button class="text-button" id="today" hidden>
+        Play today’s game
+      </button>
+    </div>
+    <form id="tuning" hidden>
+      <div class="row">
+        <h2>Practice settings</h2>
+        <button type="button" id="restore" class="text-button">
+          Reset defaults
+        </button>
+      </div>
+      <p>Adjust the next pitch. Timing tolerance applies on either side of the plate.</p>
+      <div class="sliders">
+        {sliders.map(({ key, title, min, max, step, value, unit }) => (
+          <label>
+            <span class="row">
+              {title}
+              <b>
+                <output for={key} id={'value-' + key}>
+                  {value}
+                </output>
+                {unit}
+              </b>
+            </span>
+            <input id={key} type="range" min={min} max={max} step={step} value={value} />
+          </label>
+        ))}
+      </div>
+    </form>
+    <Reset />
+    <section id="rules">
+      <h2>How to play Homerundle</h2>
+      <ol>
+        {game.instructions.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p>
+        Ten pitches come automatically. Fastballs zip past, sliders cut sideways, and knuckleballs
+        wobble. Watch for the gold box and the timing needle crossing the middle of the bar.
+      </p>
+      <p>
+        Everyone sees the same daily lineup. Choose <b>Try practice</b> for unlimited games with
+        adjustable speed, movement, timing, box size and sweet spot.
+      </p>
+      <a class="text-button" href="#homerundle">
+        Back to the diamond ↑
+      </a>
+    </section>
+  </article>
+  <Ad placement="below" />
+  <Ad placement="sidebar" />
+</Shell>
+<script>
+  import { mount } from '../../games/homerundle/controller';
+  mount();
+</script>

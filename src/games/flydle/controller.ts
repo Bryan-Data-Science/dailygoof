@@ -6,7 +6,7 @@ import { defaults, timing, phase, levels, type Point } from './simulation.ts';
 import { distanceText, evaluate, validResult, symbols, type Result } from './scoring.ts';
 import { renderer, get } from './renderer.ts';
 import { listenForCatch } from './input.ts';
-import { soundEffects } from './sound.ts';
+import { soundEffects } from '../../platform/sound.ts';
 
 export function mount() {
   const controller = new AbortController();

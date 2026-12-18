@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "format": "prettier --write src tests *.ts *.mjs",
     "format:check": "prettier --check src tests *.ts *.mjs",
-    "poster": "node src/games/flydle/poster.mjs"
+    "poster": "node src/games/flydle/poster.mjs && node src/games/homerundle/poster.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

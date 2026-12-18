@@ -70,9 +70,9 @@ test('three rounds, physical-time clicks, double input, stats and selectable sha
     Object.defineProperty(navigator, 'clipboard', { value: undefined });
   });
   await visit(page, '/');
-  await expect(page.locator('[data-status]')).toHaveText('Not played');
+  await expect(page.locator('#flydle [data-status]')).toHaveText('Not played');
   await snap(page, 'home');
-  await page.getByText('Play now').click();
+  await page.locator('#flydle').getByText('Play now').click();
   await expect(page.locator('#challenge')).toHaveText('#181');
   await snap(page, 'ready');
   for (const [i, offset, result] of [
@@ -111,7 +111,7 @@ test('three rounds, physical-time clicks, double input, stats and selectable sha
   await expect(page.locator('dialog li')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.locator('.brand').click();
-  await expect(page.locator('[data-status]')).toHaveText('Completed');
+  await expect(page.locator('#flydle [data-status]')).toHaveText('Completed');
   await expect(page.getByText('View results')).toBeVisible();
 });
 test('early mouse input, dark transition, right click, outside click, deadline, reload and sharing APIs', async ({
@@ -213,7 +213,7 @@ test('practice never consumes the daily or changes stats; sound preferences pers
   await page.reload();
   await expect(page.locator('#audio')).toHaveAttribute('aria-pressed', 'true');
   await step(page, 'My stats');
-  await expect(page.locator('[data-key=played]')).toHaveText('0');
+  await expect(page.locator('#stats-flydle [data-key=played]')).toHaveText('0');
 });
 test('blocked local storage warns but all rounds remain playable', async ({ page }) => {
   await page.addInitScript(() =>
@@ -243,7 +243,7 @@ test.describe('touchscreen', () => {
   test('phone layout, mapped taps and full game with reduced motion', async ({ page }) => {
     await visit(page, '/');
     await snap(page, 'phone-home');
-    await page.getByText('Play now').tap();
+    await page.locator('#flydle').getByText('Play now').tap();
     await expect(page.locator('#action')).toBeEnabled();
     await snap(page, 'phone-ready');
     for (let i = 0; i < 3; i++) {

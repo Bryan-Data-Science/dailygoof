@@ -13,39 +13,42 @@ import Reset from '../components/Reset.astro';
   <section class="home">
     <h1>Today’s {availableGames.length === 1 ? 'game' : 'games'}</h1>
     <p class="intro">Quick little games. A fresh challenge every day.</p>
-    {availableGames.map((game) => (
-      <article id={game.id} class="feature panel">
-        <a href={game.route} tabindex="-1" aria-hidden="true" class="poster">
-          <img src={game.thumbnail} alt="" width="1440" height="1120" fetchpriority="high" />
-        </a>
-        <div class="feature-copy">
-          <div class="eyebrow">
-            <span class="daily-number">
-              Daily <span data-number></span>
-            </span>
-            <span class="status" data-status>
-              Not played
-            </span>
-          </div>
-          <h2>{game.name}</h2>
-          <p>{game.description}</p>
-          <div class="facts">
-            <span>
-              <Icon name="layers" size={19} />
-              {game.rounds} rounds
-            </span>
-            <span>
-              <Icon name="timer" size={18} />
-              {game.duration}
-            </span>
-          </div>
-          <a href={game.route} class="cta">
-            <Icon name="play" size={19} />
-            <span data-action>Play now</span>
+    <div class="games">
+      {availableGames.map((game) => (
+        <article id={game.id} class="feature panel">
+          <a href={game.route} tabindex="-1" aria-hidden="true" class="poster">
+            <img src={game.thumbnail} alt="" width="1440" height="1120" fetchpriority="high" />
           </a>
-        </div>
-      </article>
-    ))}
+          <div class="feature-copy">
+            <div class="eyebrow">
+              <span class="daily-number">
+                Daily <span data-number></span>
+              </span>
+              <span class="status" data-status>
+                Not played
+              </span>
+            </div>
+            <h2>{game.name}</h2>
+            <p>{game.description}</p>
+            <div class="facts">
+              <span>
+                <Icon name="layers" size={19} />
+                {game.rounds} {game.roundLabel ?? 'rounds'}
+              </span>
+              <span>
+                <Icon name="timer" size={18} />
+                {game.duration}
+              </span>
+            </div>
+            <a href={game.route} class="cta">
+              <Icon name="play" size={19} />
+              <span data-action>Play now</span>
+              <span class="sr"> {game.name}</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
     <Reset />
   </section>
 </Shell>
@@ -79,12 +82,12 @@ import Reset from '../components/Reset.astro';
 <style>
   .home {
     width: min(950px, 92%);
-    margin: clamp(40px, 6.5vh, 88px) auto 50px;
+    margin: clamp(25px, 4vh, 56px) auto 40px;
     text-align: center;
   }
   h1 {
     display: inline-block;
-    font-size: clamp(2.7rem, 5vw, 4rem);
+    font-size: clamp(2.7rem, 5vw, 3.5rem);
     position: relative;
     letter-spacing: -0.035em;
   }
@@ -107,19 +110,32 @@ import Reset from '../components/Reset.astro';
   .intro {
     font-size: 1.14rem;
     color: #645755;
-    margin: 12px auto 34px;
+    margin: 9px auto 26px;
     font-weight: 550;
   }
-  .feature {
+  .games {
     display: grid;
-    grid-template-columns: 55% 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    margin-bottom: 30px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .feature {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     text-align: left;
-    margin-bottom: 36px;
   }
   .poster {
     position: relative;
-    border-right: var(--border);
+    border-bottom: var(--border);
+    aspect-ratio: 1.84;
     background: #ffe0ad;
   }
   .poster img {
@@ -130,8 +146,10 @@ import Reset from '../components/Reset.astro';
     object-fit: cover;
   }
   .feature-copy {
-    padding: clamp(30px, 3.25vw, 46px);
-    align-self: center;
+    padding: 22px 28px 26px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
   .eyebrow,
   .facts,
@@ -171,18 +189,18 @@ import Reset from '../components/Reset.astro';
     border: 2px solid var(--ink);
   }
   h2 {
-    font-size: clamp(4rem, 6vw, 5rem);
+    font-size: clamp(2.8rem, 5vw, 3.55rem);
     letter-spacing: -0.035em;
-    margin: 15px 0 10px;
+    margin: 10px 0 6px;
   }
   .feature p {
-    font-size: 1.14rem;
+    font-size: 1.06rem;
     font-weight: 550;
-    max-width: 30ch;
+    flex: 1;
     line-height: 1.45;
   }
   .facts {
-    margin: 22px 0 30px;
+    margin: 14px 0 19px;
     gap: 21px;
     font-size: 0.94rem;
     font-weight: 700;
@@ -201,19 +219,16 @@ import Reset from '../components/Reset.astro';
     .intro {
       margin: 8px auto 24px;
     }
-    .feature {
-      margin-bottom: 26px;
-    }
     .feature-copy {
-      padding-block: 32px;
+      padding-block: 16px 20px;
+    }
+    .poster {
+      aspect-ratio: 2.04;
     }
   }
   @media (max-width: 830px) {
-    .feature {
-      grid-template-columns: 50% 1fr;
-    }
     .feature-copy {
-      padding: 26px;
+      padding: 20px;
     }
     .feature p {
       font-size: 1.04rem;
@@ -225,18 +240,15 @@ import Reset from '../components/Reset.astro';
       margin: 30px auto 38px;
       width: 90%;
     }
-    .feature {
-      display: block;
-      margin-bottom: 28px;
+    .games {
+      grid-template-columns: 1fr;
+      gap: 22px;
     }
     .intro {
       font-size: clamp(0.86rem, 3.8vw, 1rem);
       margin: 9px auto 22px;
     }
     .poster {
-      display: block;
-      border-right: none;
-      border-bottom: var(--border);
       aspect-ratio: 1.6;
     }
     .feature-copy {
@@ -247,7 +259,7 @@ import Reset from '../components/Reset.astro';
     }
     h2 {
       margin: 10px 0 6px;
-      font-size: 3.3rem;
+      font-size: clamp(2.55rem, 11.5vw, 3.3rem);
     }
     .facts {
       margin: 14px 0 20px;

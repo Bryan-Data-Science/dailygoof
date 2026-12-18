@@ -1,0 +1,119 @@
+import { randomSequence } from '../../platform/daily.ts';
+import { homerundle } from './meta.ts';
+
+export type Point = { x: number; y: number };
+export const field = { width: 960, height: 600 };
+export const center = { x: 480, y: 375 };
+export const release = { x: 432, y: 170 };
+export const windup = 850;
+export const sliders = [
+  { key: 'speed', title: 'Pitch speed', unit: '%', min: 50, max: 180, step: 5, value: 100 },
+  { key: 'gap', title: 'Time between pitches', unit: ' s', min: 1, max: 6, step: 0.25, value: 2 },
+  { key: 'box', title: 'Box size', unit: '%', min: 65, max: 125, step: 5, value: 100 },
+  { key: 'movement', title: 'Pitch movement', unit: '%', min: 0, max: 175, step: 5, value: 100 },
+  { key: 'radius', title: 'Sweet spot radius', unit: ' px', min: 20, max: 85, step: 5, value: 50 },
+  {
+    key: 'window',
+    title: 'Timing tolerance',
+    unit: ' ms',
+    min: 70,
+    max: 250,
+    step: 10,
+    value: 150,
+  },
+] as const;
+export type Settings = Record<(typeof sliders)[number]['key'], number>;
+export const defaults = Object.fromEntries(sliders.map((s) => [s.key, s.value])) as Settings;
+
+export function box(size: number) {
+  return { width: 2.6 * size, height: 2 * size };
+}
+
+// Flight times are deliberately stretched for an arcade view from behind the plate.
+// The sign of the break and the speed within each pitch family vary on every throw.
+const profiles = {
+  Fastball: { ms: 720, side: 18, lift: 20, pace: 0 },
+  Slider: { ms: 940, side: 138, lift: 30, pace: 0.08 },
+  Curveball: { ms: 1160, side: 94, lift: 108, pace: -0.05 },
+  Changeup: { ms: 1360, side: 50, lift: 62, pace: 0.18 },
+  Screwball: { ms: 1050, side: 164, lift: 75, pace: -0.12 },
+  Knuckleball: { ms: 1250, side: 65, lift: 42, pace: 0.09 },
+};
+export type Kind = keyof typeof profiles;
+export type Pitch = {
+  kind: Kind;
+  target: Point;
+  side: number;
+  lift: number;
+  pace: number;
+  flight: number;
+  settings: Settings;
+};
+
+export function pitches(seed: string, settings = defaults): Pitch[] {
+  const random = randomSequence(seed);
+  const bag: Kind[] = [
+    'Fastball',
+    'Slider',
+    'Curveball',
+    'Changeup',
+    'Knuckleball',
+    'Screwball',
+    'Fastball',
+    'Slider',
+    'Curveball',
+    'Changeup',
+  ];
+  const zone = box(settings.box);
+  return Array.from({ length: homerundle.rounds }, () => {
+    const kind = bag.splice(Math.floor(random() * bag.length), 1)[0]!;
+    const profile = profiles[kind];
+    const breakScale = (settings.movement / 100) * (0.82 + 0.36 * random());
+    return {
+      kind,
+      settings: { ...settings },
+      side: profile.side * breakScale * (random() < 0.5 ? -1 : 1),
+      lift: profile.lift * breakScale,
+      pace: profile.pace,
+      flight: Math.round((profile.ms * (0.93 + 0.14 * random()) * 100) / settings.speed),
+      target: {
+        x: center.x + (random() - 0.5) * zone.width * 0.86,
+        y: center.y + (random() - 0.5) * zone.height * 0.86,
+      },
+    };
+  });
+}
+
+export function ballAt(p: Pitch, elapsed: number) {
+  const t = Math.max(0, elapsed / p.flight);
+  // Perspective accelerates the apparent approach. After the plate, keep moving
+  // toward the catcher, with bounded lateral drift for a late swing.
+  const u = Math.min(t, 1);
+  const depth = u / (1.55 - 0.55 * u) + p.pace * Math.sin(Math.PI * u);
+  const arc = Math.sin(Math.PI * u);
+  const bend =
+    p.kind === 'Knuckleball'
+      ? Math.sin(4 * Math.PI * u) * arc
+      : p.kind === 'Slider'
+        ? arc * u * 1.65
+        : p.kind === 'Screwball'
+          ? Math.sin(2 * Math.PI * u) * arc
+          : arc;
+  const past = Math.max(0, elapsed - p.flight) / 150;
+  return {
+    x:
+      release.x +
+      (p.target.x - release.x) * depth +
+      p.side * bend +
+      (p.target.x - center.x) * past * 0.18,
+    y: release.y + (p.target.y - release.y) * depth - p.lift * arc + past * 36,
+    radius: 7 + 19 * depth + past * 18,
+  };
+}
+
+export function mapAim(client: Point, bounds: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>) {
+  return {
+    x: ((client.x - bounds.left) * field.width) / bounds.width,
+    y: ((client.y - bounds.top) * field.height) / bounds.height,
+  };
+}

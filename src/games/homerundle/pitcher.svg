@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none" stroke="#242338" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="486" cy="296" rx="52" ry="7" fill="#483535" stroke="none" opacity=".4"/>
+ <g id="rear-leg">
+  <path d="M464 236L454 264L442 289H453L475 265L487 244" fill="#e94c40"/>
+  <path d="M466 228L451 262L464 270L486 245" fill="#f4f1e7"/>
+  <path d="M441 284L456 287L460 296L435 294Z" fill="#293750"/>
+ </g>
+ <g id="front-leg">
+  <path d="M474 239L491 264L503 291H516L507 252L491 231" fill="#f5eee0"/>
+  <path d="M493 266L503 292H516L510 264Z" fill="#ed453a"/>
+  <path d="M500 289L505 298H527Q528 291 512 288Z" fill="#334565"/>
+  <path d="M493 240L504 259" stroke="#e74b42" stroke-width="3"/>
+ </g>
+ <g id="torso">
+  <g id="throw-arm">
+   <path d="M465 203L441 209L432 178" stroke-width="15"/>
+   <path d="M465 203L441 209L432 178" stroke="#ce7748" stroke-width="9"/>
+   <path d="M463 204L445 209" stroke="#e34739" stroke-width="10"/>
+   <circle cx="431" cy="176" r="7" fill="#f7a767"/>
+   <circle id="held" cx="432" cy="170" r="7" fill="#fffcee"/>
+  </g>
+  <path d="M466 187L444 197L450 214L460 212L460 240Q479 247 500 237L500 210L511 213L518 196L492 184Z" fill="#fffcdf"/>
+  <path d="M452 199L457 208M507 196L503 206M473 190L481 207L491 189M481 207V235" stroke="#df4037" stroke-width="3.5"/>
+  <path d="M489 212h7l-6 11" stroke="#bb3e3c" stroke-width="3.8"/>
+  <path d="M461 235Q479 241 500 234V241Q480 248 461 241Z" fill="#534055"/>
+  <g id="glove">
+   <path d="M510 205Q524 226 504 227L489 216" stroke-width="15"/>
+   <path d="M510 205Q524 226 504 227L489 216" stroke="#e84c43" stroke-width="9"/>
+   <path d="M497 220Q484 226 475 209Q473 198 480 199L485 205L484 194Q486 189 490 194Q494 188 498 195Q511 193 507 207Z" fill="#95522f"/>
+   <path d="M489 196L491 203M497 197V204M484 211L490 216" stroke="#ffbd64" stroke-width="2.5"/>
+  </g>
+  <rect x="458" y="155" width="45" height="39" rx="16" fill="#f9ae73"/>
+  <path d="M460 162L466 178L458 176M501 165L496 178L503 174" fill="#433143"/>
+  <path d="M454 162Q451 133 479 133Q506 134 506 163Q479 155 454 162Z" fill="#f2463d"/>
+  <path d="M480 135Q465 138 467 156" stroke="#ff9770"/>
+  <path d="M457 159Q479 153 505 161L493 167L454 166Q446 165 457 159Z" fill="#b6383e"/>
+  <path d="M478 142H483Q492 148 483 152H478Z" stroke="white" stroke-width="2.8"/>
+  <path d="M467 170L474 173M492 170L486 173M471 174V177M489 174V177M477 185H483" stroke-width="3"/>
+ </g>
+</svg>
