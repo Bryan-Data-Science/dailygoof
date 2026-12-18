@@ -38,6 +38,13 @@ npm run preview
 
 The static build works on other HTTPS hosts that serve directory indexes. Each challenge is calculated in the browser, so no daily rebuild is needed.
 
+### Cloudflare Workers Builds
+
+For a Git-connected Workers project, use `npm run build` as the build command and
+`npx wrangler deploy` as the deploy command. The repository's `wrangler.jsonc` uploads
+the static `dist/` directory. Use `dailygoof` as the Worker name, or set the config's
+`name` to match the existing Worker. The Pages settings above apply to Pages projects.
+
 ## Code layout and adding games
 
 - `src/platform/` contains the typed game catalog, UTC calendar, seeded random sequence, persistence interfaces, stats, spoiler-free share formatting and ad policy.
