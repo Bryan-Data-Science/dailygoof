@@ -1,0 +1,260 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { availableGames } from '../platform/games';
+import Icon from '../components/Icon.astro';
+import Reset from '../components/Reset.astro';
+---
+
+<Shell
+  title="Dailygoof — Free daily browser games"
+  description="A little fun for every day. Play today's free Dailygoof challenge, build a streak and share your score with friends."
+  image={availableGames[0]?.thumbnail}
+>
+  <section class="home">
+    <h1>Today’s {availableGames.length === 1 ? 'game' : 'games'}</h1>
+    <p class="intro">Quick little games. A fresh challenge every day.</p>
+    {availableGames.map((game) => (
+      <article id={game.id} class="feature panel">
+        <a href={game.route} tabindex="-1" aria-hidden="true" class="poster">
+          <img src={game.thumbnail} alt="" width="1440" height="1120" fetchpriority="high" />
+        </a>
+        <div class="feature-copy">
+          <div class="eyebrow">
+            <span class="daily-number">
+              Daily <span data-number></span>
+            </span>
+            <span class="status" data-status>
+              Not played
+            </span>
+          </div>
+          <h2>{game.name}</h2>
+          <p>{game.description}</p>
+          <div class="facts">
+            <span>
+              <Icon name="layers" size={19} />
+              {game.rounds} rounds
+            </span>
+            <span>
+              <Icon name="timer" size={18} />
+              {game.duration}
+            </span>
+          </div>
+          <a href={game.route} class="cta">
+            <Icon name="play" size={19} />
+            <span data-action>Play now</span>
+          </a>
+        </div>
+      </article>
+    ))}
+    <Reset />
+  </section>
+</Shell>
+<script>
+  import { availableGames } from '../platform/games';
+  import { browserStore } from '../platform/storage';
+  import { utcDay, dayNumber } from '../platform/daily';
+  const db = browserStore();
+  function update() {
+    const day = utcDay();
+    for (const game of availableGames) {
+      const el = document.getElementById(game.id)!;
+      const p = db.load(game, day);
+      const done = p.rounds.length === game.rounds;
+      const started = p.active || p.rounds.length;
+      el.querySelector('[data-number]')!.textContent = '#' + dayNumber(day);
+      const status = el.querySelector('[data-status]')!;
+      status.textContent = done ? 'Completed' : started ? 'In progress' : 'Not played';
+      status.classList.toggle('done', done);
+      el.querySelector('[data-action]')!.textContent = done
+        ? 'View results'
+        : started
+          ? 'Continue'
+          : 'Play now';
+    }
+  }
+  update();
+  for (const event of ['pageshow', 'storage', 'daily-reset'])
+    window.addEventListener(event, update);
+</script>
+<style>
+  .home {
+    width: min(950px, 92%);
+    margin: clamp(40px, 6.5vh, 88px) auto 50px;
+    text-align: center;
+  }
+  h1 {
+    display: inline-block;
+    font-size: clamp(2.7rem, 5vw, 4rem);
+    position: relative;
+    letter-spacing: -0.035em;
+  }
+  h1::before,
+  h1::after {
+    content: '';
+    position: absolute;
+    top: 12%;
+    left: -1.04em;
+    width: 0.84em;
+    height: 0.84em;
+    background: center/contain no-repeat
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath stroke='%23251f20' fill='%23ffcb36' stroke-width='2' stroke-linejoin='round' d='M38 18L24 7Q21 3 26 1Q30 -1 32 4ZM33 27L9 25Q2 24 5 19Q6 16 12 18ZM35 36L22 45Q15 48 15 43Q14 39 18 39Z'/%3E%3C/svg%3E");
+  }
+  h1::after {
+    left: auto;
+    right: -1.04em;
+    transform: scaleX(-1);
+  }
+  .intro {
+    font-size: 1.14rem;
+    color: #645755;
+    margin: 12px auto 34px;
+    font-weight: 550;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    overflow: hidden;
+    text-align: left;
+    margin-bottom: 36px;
+  }
+  .poster {
+    position: relative;
+    border-right: var(--border);
+    background: #ffe0ad;
+  }
+  .poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .feature-copy {
+    padding: clamp(30px, 3.25vw, 46px);
+    align-self: center;
+  }
+  .eyebrow,
+  .facts,
+  .facts span,
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow {
+    gap: 16px;
+    font-size: 0.9rem;
+    font-weight: 750;
+  }
+  .daily-number {
+    background: #ffdec7;
+    border: 1.8px solid;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    padding: 4px 12px;
+    text-transform: uppercase;
+    font-weight: 850;
+  }
+  .status {
+    color: #635b59;
+  }
+  .status:before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border: 2px dashed currentColor;
+    border-radius: 50%;
+  }
+  .done:before {
+    background: #6dd3a1;
+    border: 2px solid var(--ink);
+  }
+  h2 {
+    font-size: clamp(4rem, 6vw, 5rem);
+    letter-spacing: -0.035em;
+    margin: 15px 0 10px;
+  }
+  .feature p {
+    font-size: 1.14rem;
+    font-weight: 550;
+    max-width: 30ch;
+    line-height: 1.45;
+  }
+  .facts {
+    margin: 22px 0 30px;
+    gap: 21px;
+    font-size: 0.94rem;
+    font-weight: 700;
+  }
+  .cta {
+    width: 100%;
+    font-size: 1.2rem;
+  }
+  @media (min-width: 831px) and (max-height: 775px) {
+    .home {
+      margin-top: 30px;
+    }
+    h1 {
+      font-size: 3.4rem;
+    }
+    .intro {
+      margin: 8px auto 24px;
+    }
+    .feature {
+      margin-bottom: 26px;
+    }
+    .feature-copy {
+      padding-block: 32px;
+    }
+  }
+  @media (max-width: 830px) {
+    .feature {
+      grid-template-columns: 50% 1fr;
+    }
+    .feature-copy {
+      padding: 26px;
+    }
+    .feature p {
+      font-size: 1.04rem;
+    }
+  }
+  @media (max-width: 700px) {
+    .home {
+      max-width: 470px;
+      margin: 30px auto 38px;
+      width: 90%;
+    }
+    .feature {
+      display: block;
+      margin-bottom: 28px;
+    }
+    .intro {
+      font-size: clamp(0.86rem, 3.8vw, 1rem);
+      margin: 9px auto 22px;
+    }
+    .poster {
+      display: block;
+      border-right: none;
+      border-bottom: var(--border);
+      aspect-ratio: 1.6;
+    }
+    .feature-copy {
+      padding: 21px 24px 25px;
+    }
+    h1 {
+      font-size: clamp(2rem, 10vw, 2.75rem);
+    }
+    h2 {
+      margin: 10px 0 6px;
+      font-size: 3.3rem;
+    }
+    .facts {
+      margin: 14px 0 20px;
+      font-size: 0.88rem;
+    }
+    .cta {
+      font-size: 1.08rem;
+    }
+  }
+</style>

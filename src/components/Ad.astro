@@ -1,0 +1,52 @@
+---
+import { adMode, visitor, type Placement } from '../platform/ads';
+interface Props {
+  placement: Placement;
+}
+const { placement } = Astro.props;
+const mode = adMode(
+  visitor.adFree,
+  import.meta.env.DEV && import.meta.env.PUBLIC_AD_PREVIEW === 'true',
+  placement,
+  import.meta.env.PUBLIC_SIDEBAR_AD === 'true',
+);
+---
+
+{mode === 'placeholder' && (
+  <aside class:list={['advert', placement]}>Advertisement · Development preview</aside>
+)}
+<style>
+  .advert {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    border: 1px dashed #8b8177;
+    color: #60534b;
+    font-size: 0.84rem;
+    background: #f6f1e8;
+    padding: 10px;
+    pointer-events: none;
+  }
+  .below {
+    max-width: 728px;
+    width: 94%;
+    margin: 60px auto 30px;
+    height: 100px;
+  }
+  .sidebar {
+    display: none;
+  }
+  @media (min-width: 1450px) {
+    .sidebar {
+      display: grid;
+      position: absolute;
+      top: 170px;
+      left: calc(50% + 510px);
+      width: 180px;
+      height: 520px;
+    }
+  }
+  :global(body[data-session]) .advert {
+    visibility: hidden;
+  }
+</style>

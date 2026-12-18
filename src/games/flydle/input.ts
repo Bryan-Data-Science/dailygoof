@@ -1,0 +1,32 @@
+import { mapInput, phase, type Point } from './simulation.ts';
+
+export function listenForCatch(
+  field: HTMLElement,
+  started: () => number | null,
+  attempt: (point: Point, time: number) => void,
+  signal: AbortSignal,
+) {
+  field.addEventListener(
+    'pointerdown',
+    (event) => {
+      const start = started();
+      if (start === null || !event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      // Pointer time and the RAF clock share the performance time origin in modern browsers.
+      const timestamp =
+        event.timeStamp > 1e12 ? event.timeStamp - performance.timeOrigin : event.timeStamp;
+      const elapsed = timestamp - start;
+      if (phase(elapsed) !== 'catch') return;
+      const click = mapInput({ x: event.clientX, y: event.clientY }, field.getBoundingClientRect());
+      if (click) attempt(click, elapsed);
+    },
+    { signal },
+  );
+  field.addEventListener(
+    'contextmenu',
+    (event) => {
+      if (started() !== null) event.preventDefault();
+    },
+    { signal },
+  );
+}

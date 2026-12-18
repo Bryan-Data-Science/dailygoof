@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import { availableGames } from '../platform/games';
+---
+
+<dialog id="stats" aria-labelledby="stats-title">
+  <div class="row">
+    <h2 id="stats-title">Your stats</h2>
+    <form method="dialog">
+      <button class="icon" aria-label="Close stats">
+        <Icon name="close" />
+      </button>
+    </form>
+  </div>
+  {availableGames.map((game) => (
+    <section id={'stats-' + game.id}>
+      <h3>{game.name}</h3>
+      <dl class="metrics">
+        <div>
+          <dt>Played</dt>
+          <dd data-key="played">0</dd>
+        </div>
+        <div>
+          <dt>Streak</dt>
+          <dd data-key="streak">0</dd>
+        </div>
+        <div>
+          <dt>Best</dt>
+          <dd data-key="best">0</dd>
+        </div>
+        <div>
+          <dt>Average</dt>
+          <dd data-key="average">0</dd>
+        </div>
+      </dl>
+      <h4>Recent challenges</h4>
+      <ol></ol>
+    </section>
+  ))}
+  <p class="muted">
+    Completed daily games on this browser. Your streak counts consecutive days in UTC.
+  </p>
+</dialog>
+<script>
+  import { browserStore } from '../platform/storage';
+  import { availableGames, numberText } from '../platform/games';
+  import { utcDay, dayNumber } from '../platform/daily';
+  const dialog = document.querySelector<HTMLDialogElement>('#stats')!;
+  document.querySelector('#show-stats')!.addEventListener('click', () => {
+    const db = browserStore();
+    for (const game of availableGames) {
+      const stats = db.stats(game, utcDay());
+      const section = dialog.querySelector('#stats-' + game.id)!;
+      section.querySelectorAll<HTMLElement>('[data-key]').forEach((el) => {
+        el.textContent = numberText(
+          stats[el.dataset.key as 'played' | 'streak' | 'best' | 'average'],
+        );
+      });
+      const list = section.querySelector('ol')!;
+      list.replaceChildren();
+      if (!stats.played) list.textContent = 'Finish a daily challenge to see your scores here.';
+      for (const { day, score } of stats.history.slice(0, 7)) {
+        const li = document.createElement('li');
+        li.className = 'row';
+        li.textContent = '#' + dayNumber(day) + ' · ' + day;
+        const strong = document.createElement('strong');
+        strong.textContent = numberText(score) + ' / ' + numberText(game.maxPoints * game.rounds);
+        li.append(strong);
+        list.append(li);
+      }
+    }
+    dialog.showModal();
+  });
+</script>

@@ -1,0 +1,102 @@
+---
+import '@fontsource/lilita-one/latin-400.css';
+import '@fontsource-variable/dm-sans';
+import '../styles/base.css';
+import Stats from '../components/Stats.astro';
+import Icon from '../components/Icon.astro';
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+}
+const { title, description, image } = Astro.props;
+const url = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {url && <link rel="canonical" href={url} />}
+    <meta property="og:site_name" content="Dailygoof" />
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={description} />
+    {url && <meta property="og:url" content={url} />}
+    {image && Astro.site && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <nav class="row container" aria-label="Main">
+        <a href="/" class="brand">
+          <img src="/favicon.svg" alt="" width="47" height="47" />
+          Dailygoof
+        </a>
+        <div class="links">
+          <button id="show-stats" aria-haspopup="dialog">
+            <Icon name="chart" />
+            My stats
+          </button>
+          <a href="/about/">
+            <Icon name="help" />
+            About
+          </a>
+        </div>
+      </nav>
+    </header>
+    <Stats />
+    <aside id="storage-note" role="status" hidden>
+      Browser storage is unavailable or damaged. Progress may not be saved.
+    </aside>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="row container">
+      <small>© {new Date().getUTCFullYear()} Dailygoof</small>
+      <nav aria-label="Footer" class="links">
+        <a href="/about/">About</a>
+        <a href="/privacy/">Privacy</a>
+      </nav>
+    </footer>
+    <script>
+      import { timeLeft, nextReset } from '../platform/daily';
+      const clocks = document.querySelectorAll<HTMLElement>('[data-time]');
+      if (clocks.length) {
+        let timer: number,
+          reset = 0;
+        function tick() {
+          const now = Date.now();
+          clocks.forEach((el) => (el.textContent = timeLeft(now)));
+          if (reset !== nextReset(now)) {
+            reset = nextReset(now);
+            document.querySelectorAll<HTMLElement>('[data-local]').forEach(
+              (el) =>
+                (el.textContent = new Date(reset).toLocaleTimeString(undefined, {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  timeZoneName: 'short',
+                })),
+            );
+            window.dispatchEvent(new Event('daily-reset'));
+          }
+        }
+        const run = () => {
+          window.clearInterval(timer);
+          tick();
+          timer = window.setInterval(tick, 1000);
+        };
+        run();
+        window.addEventListener('pageshow', run);
+        window.addEventListener('pagehide', () => window.clearInterval(timer));
+      }
+    </script>
+  </body>
+</html>

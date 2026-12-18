@@ -1,0 +1,126 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { challengeId, utcDay, nextReset, timeLeft, dayNumber } from '../src/platform/daily.ts';
+import {
+  field,
+  levels,
+  phase,
+  position,
+  reflect,
+  mapInput,
+} from '../src/games/flydle/simulation.ts';
+import { points, distanceToFly, evaluate, validResult } from '../src/games/flydle/scoring.ts';
+
+const id = challengeId('flydle', '2026-06-30', 1);
+const sample = levels(id);
+const first = sample[0]!;
+test('UTC day, numbering and countdown have a single midnight boundary', () => {
+  const t = Date.parse('2026-12-31T18:59:59.900-05:00');
+  assert.equal(timeLeft(t), '00:00:01');
+  assert.equal(utcDay(t), '2026-12-31');
+  assert.equal(nextReset(t), t + 100);
+  assert.equal(utcDay(t + 100), '2027-01-01');
+  assert.equal(timeLeft(t + 100), '24:00:00');
+  assert.equal(dayNumber('2026-01-01'), '001');
+  assert.equal(dayNumber('2027-01-01'), '366');
+});
+test('v1 generator is stable and separates game, day and version', () => {
+  assert.deepEqual(sample, levels(id));
+  assert.deepEqual(
+    sample.map((l) => l.origin),
+    [
+      { x: 576, y: 366 },
+      { x: 389, y: 290 },
+      { x: 624, y: 367 },
+    ],
+  );
+  assert.deepEqual(
+    sample.map((l) => Math.round(Math.hypot(l.velocity.x, l.velocity.y))),
+    [106, 135, 164],
+  );
+  assert.deepEqual(
+    sample.map((l) => Math.round(l.velocity.x * 100)),
+    [6115, 9451, -13009],
+  );
+  for (const seed of ['flydle:2026-06-30:v2', 'flydle:2026-07-01:v1', 'other:2026-06-30:v1'])
+    assert.notDeepEqual(levels(seed), sample);
+});
+test('reflections preserve speed including negative travel and multiple bounces', () => {
+  for (const [input, output] of [
+    [0, 0],
+    [1, 1],
+    [-1, 1],
+    [10, 10],
+    [12, 8],
+    [21, 1],
+    [-92, 8],
+    [102, 2],
+  ] as const)
+    assert.equal(reflect(input, 0, 10), output);
+  assert.equal(reflect(3, 5, 15), 7);
+  const diagonal = { ...first, origin: { x: 25, y: 21 }, velocity: { x: -752, y: -440 } };
+  const corner = { ...diagonal, origin: { x: 776, y: 460 } };
+  assert.deepEqual(position(corner, 1000), { x: 24, y: 20 });
+  assert.deepEqual(position(corner, 1500), { x: 400, y: 240 });
+  assert.deepEqual(position(corner, 10000), corner.origin);
+  assert.deepEqual(position(diagonal, 1000), { x: 775, y: 459 });
+  for (const l of sample)
+    for (let t = 0; t <= 11000; t += 17) {
+      const p = position(l, t);
+      assert.ok(p.x >= 24 && p.x <= 776 && p.y >= 20 && p.y <= 460);
+    }
+});
+test('phase boundaries are half-open', () => {
+  assert.deepEqual([0, 2999.999, 3000, 5999.99, 6000, 10999.99, 11000, 15000].map(phase), [
+    'track',
+    'track',
+    'dark',
+    'dark',
+    'catch',
+    'catch',
+    'timeout',
+    'timeout',
+  ]);
+});
+test('client coordinates map to logical points with offsets and fractional scaling', () => {
+  for (const scale of [0.326, 1, 2.1]) {
+    const rect = { left: 20, top: 75, width: field.width * scale, height: field.height * scale };
+    const p = mapInput({ x: rect.width / 2 + 20, y: rect.height / 4 + 75 }, rect)!;
+    assert.ok(Math.abs(p.x - 400) < 1e-8 && Math.abs(p.y - 120) < 1e-8);
+    assert.equal(mapInput({ x: 19, y: 100 }, rect), null);
+    assert.equal(mapInput({ x: 100, y: rect.height + 76 }, rect), null);
+  }
+});
+test('distance follows the body, eyes and wings, not a bounding circle', () => {
+  const fly = { x: 0, y: 0 };
+  for (const p of [fly, { x: 12, y: -4 }, { x: -17, y: -4 }, { x: -9, y: -13 }])
+    assert.equal(distanceToFly(p, fly), 0);
+  assert.ok(distanceToFly({ x: 17, y: 15 }, fly) > 0);
+  // Rightmost eye ends at 190+34 in the SVG.
+  assert.ok(Math.abs(distanceToFly({ x: 30, y: -3 }, fly) - 9.2) < 1e-6);
+});
+test('zones use center radii, points use nearest hitbox distance and timeout has no measurement', () => {
+  const p = position(first, 6600);
+  const attempt = (offset: number) => evaluate('r', first, 6600, { x: p.x - offset, y: p.y });
+  assert.deepEqual(
+    [0, 82, 82.1, 155, 155.01].map((d) => attempt(d).outcome),
+    ['PERFECT', 'CAUGHT', 'CLOSE', 'CLOSE', 'MISS'],
+  );
+  assert.equal(attempt(0).points, 1000);
+  assert.ok(attempt(60).points > points(60));
+  assert.ok(validResult(attempt(0)));
+  const timeout = evaluate('r', first, 11000, null);
+  assert.equal(timeout.points, 0);
+  assert.equal(timeout.distance, null);
+  assert.equal(timeout.outcome, 'MISS');
+  assert.ok(!validResult({ ...timeout, outcome: 'OTHER' }));
+});
+test('falloff stays bounded and monotone across the whole field', () => {
+  let previous = 1000;
+  for (let d = 0; d <= Math.hypot(field.width, field.height); d += 0.125) {
+    const value = points(d);
+    assert.ok(value >= 0 && value <= previous);
+    previous = value;
+  }
+  assert.equal(points(null), 0);
+});
