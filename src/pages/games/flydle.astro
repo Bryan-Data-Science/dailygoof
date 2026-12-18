@@ -5,8 +5,7 @@ import Reset from '../../components/Reset.astro';
 import Ad from '../../components/Ad.astro';
 import { flydle as game } from '../../games/flydle/meta';
 import { numberText } from '../../platform/games';
-import { readFileSync } from 'node:fs';
-const Fly = readFileSync('public/games/flydle/fly.svg', 'utf8');
+import Fly from '../../games/flydle/fly.svg?raw';
 import '../../games/flydle/game.css';
 ---
 

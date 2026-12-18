@@ -3,10 +3,9 @@ import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 const folder = new URL('../../../public/games/flydle/', import.meta.url);
 const svg = async (name) =>
-  (await readFile(new URL(name + '.svg', folder), 'utf8')).replace(
-    '<svg ',
-    '<svg preserveAspectRatio="none" ',
-  );
+  (
+    await readFile(new URL(name + '.svg', name === 'fly' ? import.meta.url : folder), 'utf8')
+  ).replace('<svg ', '<svg preserveAspectRatio="none" ');
 const kitchen = await svg('kitchen'),
   fly = await svg('fly'),
   sticks = await svg('sticks');
