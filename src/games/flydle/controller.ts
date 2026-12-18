@@ -2,7 +2,7 @@ import { utcDay, dayNumber } from '../../platform/daily.ts';
 import { browserStore, finish, fresh, start } from '../../platform/storage.ts';
 import { share, shareText } from '../../platform/share.ts';
 import { flydle as game } from './meta.ts';
-import { timing, phase, levels, type Point } from './simulation.ts';
+import { defaults, timing, phase, levels, type Point } from './simulation.ts';
 import { distanceText, evaluate, validResult, symbols, type Result } from './scoring.ts';
 import { renderer, get } from './renderer.ts';
 import { listenForCatch } from './input.ts';
@@ -29,6 +29,29 @@ export function mount() {
   let loaded = false;
   let lastPhase = '';
   let practiceCount = 0;
+  const tuning = get<HTMLFormElement>('#tuning');
+  const settings = { ...defaults };
+  let practiceSeed = '';
+  function tune() {
+    if (!practice || stage !== 'ready') return;
+    for (const key of Object.keys(settings) as (keyof typeof settings)[]) {
+      const input = tuning.elements.namedItem(key) as HTMLInputElement;
+      settings[key] = input.valueAsNumber;
+      get('#value-' + key).textContent = input.value;
+    }
+    challenge = levels(practiceSeed, settings);
+    get('#actual-speed').textContent = settings.speed + 25 * p.rounds.length + ' px/s this round';
+    view.ready(p, challenge[p.rounds.length]!, true);
+  }
+  tuning.addEventListener('input', tune, { signal });
+  get('#restore').addEventListener(
+    'click',
+    () => {
+      tuning.reset();
+      tune();
+    },
+    { signal },
+  );
   let waiting: number | undefined;
   function clearWait() {
     window.clearTimeout(waiting);
@@ -48,6 +71,7 @@ export function mount() {
     get('#challenge').textContent = practice ? 'Practice' : '#' + dayNumber(p.day);
     mode.textContent = practice ? 'Back to daily' : 'Try practice';
     mode.disabled = !loaded;
+    tuning.hidden = !practice || stage !== 'ready';
     mode.hidden = stage === 'running' || stage === 'reveal';
     policy.textContent = practice ? 'Unlimited practice · No daily scores or streaks' : policyText;
     policy.hidden = stage === 'results' && !practice;
@@ -59,7 +83,8 @@ export function mount() {
   }
   function ready() {
     stage = 'ready';
-    view.ready(p);
+    if (practice) tune();
+    else view.ready(p, challenge[p.rounds.length]!, false);
     action.disabled = !loaded;
     refreshControls();
   }
@@ -111,7 +136,7 @@ export function mount() {
     announce();
     practice = true;
     p = fresh<Result>(game, utcDay());
-    challenge = levels(p.challenge + ':practice:' + Date.now() + ':' + ++practiceCount);
+    practiceSeed = p.challenge + ':practice:' + Date.now() + ':' + ++practiceCount;
     ready();
   }
   function settle(click: Point | null, elapsed: number) {
@@ -133,7 +158,7 @@ export function mount() {
   function draw() {
     if (started === null) return;
     const elapsed = performance.now() - started;
-    const state = phase(elapsed);
+    const state = phase(elapsed, challenge[p.rounds.length]!.clock);
     if (state === 'timeout') {
       settle(null, timing.end);
       return;
@@ -193,7 +218,13 @@ export function mount() {
     },
     { signal },
   );
-  listenForCatch(view.fieldEl, () => started, settle, signal);
+  listenForCatch(
+    view.fieldEl,
+    () => challenge[p.rounds.length]!,
+    () => started,
+    settle,
+    signal,
+  );
   mode.addEventListener('click', () => (practice ? openDaily() : openPractice()), { signal });
   get('#again').addEventListener('click', openPractice, { signal });
   get('#today').addEventListener('click', openDaily, { signal });

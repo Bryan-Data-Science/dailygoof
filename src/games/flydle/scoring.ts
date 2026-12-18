@@ -19,8 +19,8 @@ const model = [
   [196, 23, 175, 52, 4],
 ] as const;
 
-export function distanceToFly(click: Point, fly: Point) {
-  const scale = sprite.width / 240;
+export function distanceToFly(click: Point, fly: Point, size = sprite.width) {
+  const scale = size / 240;
   const x = (click.x - fly.x) / scale + 120,
     y = (click.y - fly.y) / scale + 100;
   let distance = Infinity;
@@ -45,10 +45,17 @@ export interface Result extends Round {
   elapsed: number;
 }
 export function evaluate(id: string, level: Level, elapsed: number, click: Point | null): Result {
-  if (!click || phase(elapsed) !== 'catch')
-    return { id, outcome: 'MISS', elapsed: timing.end, points: 0, distance: null, click: null };
+  if (!click || phase(elapsed, level.clock) !== 'catch')
+    return {
+      id,
+      outcome: 'MISS',
+      elapsed: level.clock.end,
+      points: 0,
+      distance: null,
+      click: null,
+    };
   const fly = position(level, elapsed);
-  const distance = distanceToFly(click, fly);
+  const distance = distanceToFly(click, fly, level.size);
   const radius = Math.hypot(fly.x - click.x, fly.y - click.y);
   const outcome =
     distance === 0

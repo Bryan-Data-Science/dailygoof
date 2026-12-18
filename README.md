@@ -69,15 +69,15 @@ The store validates schema v1, migrates legacy v0 attempt/settings flags on read
 
 ## Flydle tuning
 
-The field is 800 × 480 logical pixels. In `simulation.ts`, `sprite` defines the 48 × 40 model. Keep the CSS size, SVG aspect ratio and model coordinates aligned when changing it. The v1 difficulty rows are initial playtesting values.
+The field is 800 × 480 logical pixels. In `simulation.ts`, `sprite` defines the 48 × 40 model. Keep the CSS size, SVG aspect ratio and model coordinates aligned when changing it. The v2 defaults below apply to new daily challenges. In practice, adjust fly width, starting speed, watch time and wait time before each round. Speed increases by 25 logical px/s per round. Sliders keep their values until reset or page reload.
 
 | Round | Speed (px/s) | Catch radius | Close radius |
 | --- | ---: | ---: | ---: |
-| 1 | 106 | 82 | 155 |
-| 2 | 135 | 74 | 143 |
-| 3 | 164 | 68 | 132 |
+| 1 | 130 | 82 | 155 |
+| 2 | 155 | 74 | 143 |
+| 3 | 180 | 68 | 132 |
 
-The trajectory folds each linear axis into the legal center interval with a triangular wave. Only room edges reflect. The simulation reads monotonic elapsed time. Rendering samples it once per animation frame. Pointer coordinates are scaled from the actual field rectangle, and the event timestamp determines the exact freeze point. The visible interval is [0, 3) seconds, blackout is [3, 6), one catch is allowed in [6, 11), and 11 seconds is a timeout.
+The v2 generator samples three distinct rooms from a 4 × 4 grid with one corner or two opposite corners removed. Each room keeps 12–15 tiles and at least a two-tile-wide path. Motion is calculated from the start by finding successive wall impacts, allowing for the width and height of the fly. Striped tiles reject taps. Existing v1 games finish on their original rectangular field. The simulation reads monotonic elapsed time. Rendering samples it once per animation frame. Pointer coordinates are scaled from the actual field rectangle, and the event timestamp determines the exact freeze point. With default settings, the visible interval is [0, 3) seconds, blackout is [3, 6), one catch is allowed in [6, 11), and 11 seconds is a timeout.
 
 In `scoring.ts`, capsules approximate the body, eyes, wings, antennae and feet in the SVG’s resting pose. Wing flutter is decorative. Distance `d` is the minimum nonnegative distance to any capsule surface in logical pixels. A direct hit gives zero distance and PERFECT. Otherwise, center distance selects CAUGHT, CLOSE or MISS using the two inclusive radii. The rings explain the categories only after the reveal.
 

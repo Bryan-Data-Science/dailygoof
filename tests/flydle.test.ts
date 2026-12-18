@@ -7,12 +7,31 @@ import {
   phase,
   position,
   reflect,
+  playable,
   mapInput,
 } from '../src/games/flydle/simulation.ts';
 import { points, distanceToFly, evaluate, validResult } from '../src/games/flydle/scoring.ts';
 
 const id = challengeId('flydle', '2026-06-30', 1);
 const sample = levels(id);
+test('v2 rooms are distinct, reproducible and contain the whole moving fly', () => {
+  for (let day = 1; day <= 60; day++) {
+    const seed = 'flydle:' + day + ':v2';
+    const maps = levels(seed, { size: 84, watch: 8, wait: 6, speed: 240 });
+    assert.equal(new Set(maps.map((l) => JSON.stringify(l.cuts))).size, 3);
+    assert.deepEqual(
+      maps.map((l) => l.cuts),
+      levels(seed).map((l) => l.cuts),
+    );
+    for (const l of maps) {
+      for (let ms = 0; ms <= l.clock.end; ms += 73) {
+        const pt = position(l, ms);
+        assert.ok(playable(pt, l.cuts, l.size - 0.001));
+        assert.ok(pt.x >= 41.999 && pt.x <= 758.001 && pt.y >= 34.999 && pt.y <= 445.001);
+      }
+    }
+  }
+});
 const first = sample[0]!;
 test('UTC day, numbering and countdown have a single midnight boundary', () => {
   const t = Date.parse('2026-12-31T18:59:59.900-05:00');
@@ -71,16 +90,10 @@ test('reflections preserve speed including negative travel and multiple bounces'
     }
 });
 test('phase boundaries are half-open', () => {
-  assert.deepEqual([0, 2999.999, 3000, 5999.99, 6000, 10999.99, 11000, 15000].map(phase), [
-    'track',
-    'track',
-    'dark',
-    'dark',
-    'catch',
-    'catch',
-    'timeout',
-    'timeout',
-  ]);
+  assert.deepEqual(
+    [0, 2999.999, 3000, 5999.99, 6000, 10999.99, 11000, 15000].map((ms) => phase(ms)),
+    ['track', 'track', 'dark', 'dark', 'catch', 'catch', 'timeout', 'timeout'],
+  );
 });
 test('client coordinates map to logical points with offsets and fractional scaling', () => {
   for (const scale of [0.326, 1, 2.1]) {

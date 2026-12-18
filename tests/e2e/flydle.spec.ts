@@ -3,7 +3,40 @@ import { levels, position } from '../../src/games/flydle/simulation.ts';
 
 const route = '/games/flydle/';
 const day = '2026-06-30';
-const challenge = levels('flydle:' + day + ':v1');
+test('practice sliders update size, timing and speed, and cutouts reject taps', async ({
+  page,
+}) => {
+  await visit(page);
+  await step(page, 'Try practice');
+  for (const [key, value] of [
+    ['watch', '1'],
+    ['wait', '0.5'],
+    ['size', '72'],
+    ['speed', '180'],
+  ] as const) {
+    await page.locator('#' + key).evaluate((input: HTMLInputElement, v) => {
+      input.value = v;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+  }
+  await expect(page.locator('#actual-speed')).toContainText('180 px/s');
+  await step(page, 'Start round');
+  const field = (await page.locator('#field').boundingBox())!;
+  expect((await page.locator('#target').boundingBox())!.width / field.width).toBeCloseTo(0.09, 3);
+  await page.clock.fastForward(1100);
+  await expect(page.locator('#board')).toHaveAttribute('data-phase', 'dark');
+  await page.clock.fastForward(550);
+  await page.locator('.cut').first().click();
+  await expect(page.locator('#board')).toHaveAttribute('data-phase', 'catch');
+  await page.mouse.click(field.x + field.width * 0.53, field.y + field.height * 0.53);
+  if (await page.locator('#feedback').isHidden())
+    await page.mouse.click(field.x + field.width * 0.47, field.y + field.height * 0.47);
+  await step(page, 'Next round');
+  await expect(page.locator('#actual-speed')).toContainText('205 px/s');
+  await step(page, 'Reset defaults');
+  await expect(page.locator('#actual-speed')).toContainText('155 px/s');
+});
+const challenge = levels('flydle:' + day + ':v2');
 
 async function visit(page: Page, url = route, at = '12:00:00') {
   const time = Date.parse(day + 'T' + at + 'Z');

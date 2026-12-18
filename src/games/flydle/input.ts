@@ -1,7 +1,8 @@
-import { mapInput, phase, type Point } from './simulation.ts';
+import { mapInput, playable, phase, type Level, type Point } from './simulation.ts';
 
 export function listenForCatch(
   field: HTMLElement,
+  level: () => Level,
   started: () => number | null,
   attempt: (point: Point, time: number) => void,
   signal: AbortSignal,
@@ -16,9 +17,9 @@ export function listenForCatch(
       const timestamp =
         event.timeStamp > 1e12 ? event.timeStamp - performance.timeOrigin : event.timeStamp;
       const elapsed = timestamp - start;
-      if (phase(elapsed) !== 'catch') return;
+      if (phase(elapsed, level().clock) !== 'catch') return;
       const click = mapInput({ x: event.clientX, y: event.clientY }, field.getBoundingClientRect());
-      if (click) attempt(click, elapsed);
+      if (click && playable(click, level().cuts)) attempt(click, elapsed);
     },
     { signal },
   );

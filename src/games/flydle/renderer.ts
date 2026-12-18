@@ -1,7 +1,7 @@
 import { flydle } from './meta.ts';
 import { numberText } from '../../platform/games.ts';
 import { total, type Progress, type Stats } from '../../platform/storage.ts';
-import { field, sprite, position, timing, maxTotal, type Level, type Point } from './simulation.ts';
+import { field, position, maxTotal, type Level, type Point } from './simulation.ts';
 import { distanceText, type Result } from './scoring.ts';
 
 export const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -28,13 +28,13 @@ export function renderer() {
     progress = get('.progress div');
   const explain = get('#explain'),
     feedback = get('#feedback');
-  const initial = explain.cloneNode(true);
+
   function button(label: string) {
     action.hidden = false;
     action.disabled = false;
     text('#action span', label);
   }
-  function ready(p: Progress) {
+  function ready(p: Progress, level: Level, practice: boolean) {
     board.hidden = false;
     summary.hidden = true;
     delete board.dataset.outcome;
@@ -44,13 +44,39 @@ export function renderer() {
     text('#total', numberText(total(p)));
     mark.hidden = feedback.hidden = true;
     explain.hidden = false;
-    explain.replaceChildren(...initial.cloneNode(true).childNodes);
+    const { track, catch: open } = level.clock;
+    explain.textContent =
+      'Watch ' + track / 1000 + 's · Wait ' + (open - track) / 1000 + 's · Tap in the dark (5s)';
+    fieldEl.style.setProperty('--size', level.size / 8 + '%');
+    get('#cuts').replaceChildren(
+      ...level.cuts.map((c) => {
+        const wall = document.createElement('div');
+        wall.className = 'cut';
+        wall.style.cssText =
+          (c.top ? 'top' : 'bottom') +
+          ':0;' +
+          (c.left ? 'left' : 'right') +
+          ':0;width:' +
+          c.width / 8 +
+          '%;height:' +
+          c.height / 4.8 +
+          '%';
+        return wall;
+      }),
+    );
     target.removeAttribute('style');
+    if (practice) place(target, level.origin);
+    else {
+      const large = level.cuts.find((c) => c.width === 400 && c.height === 240);
+      if (large) target.style.top = large.top ? '65%' : '35%';
+    }
+    fieldEl.classList.toggle('shaped', practice || level.cuts.length > 0);
     button('Start round');
   }
   function showPhase(state: 'track' | 'dark' | 'catch', elapsed: number, level: Level) {
     if (board.dataset.phase !== state) {
       board.dataset.phase = state;
+      target.removeAttribute('style');
       action.hidden = true;
       explain.textContent = {
         track: 'Watch the fly. Remember its path!',
@@ -58,6 +84,7 @@ export function renderer() {
         catch: 'Tap once inside the dark kitchen!',
       }[state];
     }
+    const timing = level.clock;
     const [name, end, length] = {
       track: ['Watch', timing.track, timing.track],
       dark: ['Wait', timing.catch, timing.catch - timing.track],
@@ -67,7 +94,7 @@ export function renderer() {
     if (state === 'track') {
       const { x, y } = position(level, elapsed);
       // Transform in sprite-relative units so resizing never requires a layout read.
-      target.style.transform = `translate3d(${((x - field.width / 2) * 100) / sprite.width}%,${((y - field.height / 2) * 100) / sprite.height}%,0)`;
+      target.style.transform = `translate3d(${((x - field.width / 2) * 100) / level.size}%,${((y - field.height / 2) * 100) / ((level.size * 5) / 6)}%,0)`;
     }
     progress.style.transform = 'scaleX(' + (end - elapsed) / length + ')';
   }
@@ -78,8 +105,8 @@ export function renderer() {
     place(target, fly);
     board.dataset.phase = 'reveal';
     board.dataset.outcome = result.outcome;
-    get('.inner').style.width = (level.catchRadius * 200) / sprite.width + '%';
-    get('.outer').style.width = (level.closeRadius * 200) / sprite.width + '%';
+    get('.inner').style.width = (level.catchRadius * 200) / level.size + '%';
+    get('.outer').style.width = (level.closeRadius * 200) / level.size + '%';
     // Approach from the longer side of the field so the sticks stay in view.
     get('#target .sticks').style.transform =
       'rotate(' + (fly.x > field.width / 2 ? 180 : 0) + 'deg)';
