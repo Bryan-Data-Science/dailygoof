@@ -1,0 +1,125 @@
+---
+const palettes = [
+  ['#cd4457', '#8f2f4a', '#483864', '#5b507e'],
+  ['#45ae9c', '#238585', '#993550', '#de4e52'],
+  ['#8181ce', '#545294', '#253e6c', '#355b8e'],
+  ['#ed9554', '#be5440', '#166477', '#258592'],
+  ['#5398cc', '#4066a1', '#943155', '#c94b6b'],
+];
+const roofs = [
+  'M-162 59L0 0L162 59V72H-162Z',
+  'M-154 64L-116 0H116L154 64V74H-154Z',
+  'M-161 63L-88 0L-16 55L61 9L160 63V74H-161Z',
+  'M-162 59L-135 11H55L94 0L164 60V74H-162Z',
+  'M-161 61Q-101 -5 0 0Q103 -5 161 61V74H-161Z',
+];
+const caps = [
+  'M-162 59L0 0L162 59',
+  'M-154 64L-116 0H116L154 64',
+  'M-161 63L-88 0L-16 55L61 9L160 63',
+  'M-162 59L-135 11H55L94 0L164 60',
+  'M-161 61Q-101 -5 0 0Q103 -5 161 61',
+];
+---
+
+<defs>
+  <linearGradient id="lit" x2="0" y2="1">
+    <stop stop-color="#ff9f48" />
+    <stop offset="1" stop-color="#fffca3" />
+  </linearGradient>
+  <pattern id="lights" width="100" height="20" patternUnits="userSpaceOnUse">
+    <path d="M0 2H100M12 2v7M37 2v7M62 2v7M87 2v7" stroke="#212849" stroke-width="3" />
+    {['#ff5466', '#fff675', '#6cffd4', '#ffd157'].map((c, i) => (
+      <circle cx={12 + i * 25} cy="10" r="6" fill={c} stroke="#202245" stroke-width="2" />
+    ))}
+  </pattern>
+  <pattern id="brick" width="45" height="24" patternUnits="userSpaceOnUse">
+    <rect width="45" height="24" fill="#ab3e42" />
+    <path d="M0 1H45M0 13H45M22 1V13M1 13V24" stroke="#e77455" stroke-width="2.5" />
+  </pattern>
+  <g id="garland" stroke="#143951" stroke-width="3">
+    <circle r="19" fill="#197551" />
+    <circle r="9" fill="#7d333e" />
+    <path d="M-11-14L-17-25L0-21L17-25L11-14Z" fill="#ff4346" />
+    <circle cx="11" cy="8" r="4" fill="#ffe367" stroke="none" />
+    <circle cx="-13" cy="4" r="4" fill="#ff525b" stroke="none" />
+  </g>
+  {Array.from({ length: 20 }, (_, id) => {
+    const shape = id % 5,
+      style = Math.floor(id / 5);
+    const [wall, shadow, tile, trim] = palettes[(shape + style * 2) % 5]!;
+    const windows = [
+      [-93, -31, 31, 93],
+      [-90, 90],
+      [-102, -50, 50, 102],
+      [-95, 0, 95],
+    ][style]!;
+    const w = [39, 61, 32, 53][style]!;
+    return (
+      <g
+        id={'home-' + id}
+        stroke="#202149"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="4"
+      >
+        <rect x="-140" y="42" width="280" height="218" fill={wall} />
+        {Array.from({ length: 8 }, (_, i) => (
+          <path d={`M-137 ${95 + 18 * i}h274`} stroke={shadow} stroke-width="3" />
+        ))}
+        <path d="M-131 76V254M131 76V254" stroke={shadow} stroke-width="12" />
+        <path d={roofs[shape]} fill={tile} />
+        <path d="M-145 60L145 60V70H-145Z" fill={trim} stroke="none" />
+        <path d={caps[shape]} stroke-width="22" />
+        <path d={caps[shape]} stroke="#c7e6ff" stroke-width="15" />
+        <path d={caps[shape]} transform="translate(0 -3)" stroke="#fff" stroke-width="10" />
+        {style === 2 && (
+          <path d="M-136 85V245M-19 85V245M19 85V245M136 85V245" stroke={tile} stroke-width="9" />
+        )}
+        {windows.map((x) => (
+          <g transform={`translate(${x} 120)`}>
+            <rect
+              x={-w / 2}
+              y="-24"
+              width={w}
+              height="60"
+              rx={style === 3 ? 22 : 4}
+              fill="url(#lit)"
+            />
+            <path d={`M0-23V36M${-w / 2} 3h${w}`} stroke-width="3" />
+            <rect
+              x={-w / 2 - 6}
+              y="32"
+              width={w + 12}
+              height="9"
+              rx="4"
+              fill="#f2fbff"
+              stroke-width="3"
+            />
+          </g>
+        ))}
+        {(style === 1 || style === 2) && (
+          <g>
+            <rect x="-24" y="95" width="48" height="118" rx="8" fill={tile} />
+            <use href="#garland" y="125" />
+          </g>
+        )}
+        <rect
+          x="-151"
+          width="302"
+          height="19"
+          transform="translate(0 72)"
+          fill="url(#lights)"
+          stroke="none"
+        />
+        {(shape === 1 || shape === 4) && (
+          <g>
+            <circle cy="32" r="20" fill="url(#lit)" />
+            <path d="M-19 32H19M0 14V50" />
+          </g>
+        )}
+        {shape === 2 && <use href="#garland" x="-88" y="43" />}
+      </g>
+    );
+  })}
+</defs>

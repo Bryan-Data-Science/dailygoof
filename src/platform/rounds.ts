@@ -196,7 +196,10 @@ export function mountRounds<
     refreshControls();
     if (sound) {
       if (result.outcome === 'PERFECT' || result.outcome === 'CAUGHT') sounds.play(550, 720, 960);
-      else if (['SAVED', 'SHORT', 'OVER', 'CLEAN'].includes(result.outcome) && result.points > 0)
+      else if (
+        ['SAVED', 'SHORT', 'OVER', 'CLEAN', 'SENT'].includes(result.outcome) &&
+        result.points > 0
+      )
         sounds.play(370, 495);
       else sounds.play(300, 215);
     }

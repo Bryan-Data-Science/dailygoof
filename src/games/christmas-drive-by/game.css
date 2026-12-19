@@ -1,0 +1,150 @@
+@import '../../styles/rounds.css';
+#christmas-drive-by #field {
+  background: #1d183e;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#christmas-drive-by #field svg {
+  display: block;
+  width: 100%;
+  font-family: var(--display);
+}
+#christmas-drive-by [data-phase='running'] #field {
+  touch-action: none;
+  cursor: pointer;
+}
+#christmas-drive-by #progress {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  gap: 5px;
+  margin: 0;
+}
+#progress li {
+  display: grid;
+  place-content: center;
+  width: clamp(20px, 3vw, 29px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #2b2035;
+  background: #f6eadb;
+  font-weight: 900;
+  line-height: 1;
+}
+#progress li[data-state='hit'] {
+  background: #75e1ae;
+}
+#progress li[data-state='miss'] {
+  background: #ff9389;
+}
+#christmas-drive-by [data-phase='running'] .controls {
+  gap: 20px;
+}
+#christmas-drive-by .controls {
+  min-height: 76px;
+}
+#christmas-drive-by [data-phase='running'] .controls {
+  justify-content: center;
+}
+#christmas-drive-by #explain {
+  font-weight: 750;
+}
+#christmas-drive-by #round-call {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: #fff7cf;
+  text-align: center;
+  background: #133762;
+  border: 4px solid #ffca65;
+  border-radius: 24px;
+  padding: clamp(12px, 2vw, 24px) clamp(16px, 4vw, 44px);
+  white-space: nowrap;
+  box-shadow: 0 5px #14102b;
+  font-weight: 750;
+}
+#round-points {
+  display: block;
+  font: clamp(2.3rem, 5vw, 4rem) var(--display);
+  color: #ffda51;
+}
+#christmas-drive-by #speed {
+  width: 100%;
+  accent-color: #633884;
+  cursor: pointer;
+  height: 32px;
+}
+#christmas-drive-by #results li {
+  grid-template-columns: 0.92fr 1fr 1.4fr 0.64fr;
+}
+#christmas-drive-by [data-type='SENT'] {
+  color: #146859;
+}
+@media (max-width: 700px) {
+  #christmas-drive-by .game-heading {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  #christmas-drive-by .tools {
+    gap: 4px;
+  }
+  #christmas-drive-by [data-phase='running'] .controls {
+    flex-direction: column;
+    gap: 7px;
+  }
+  #christmas-drive-by #explain {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 450px) {
+  #christmas-drive-by .tools a {
+    font-size: 0;
+  }
+  #christmas-drive-by .tools a svg {
+    display: block;
+  }
+}
+@media (max-width: 700px) {
+  #christmas-drive-by .scene #action {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 13px;
+    gap: 6px;
+    font-size: 0.92rem;
+  }
+  #christmas-drive-by .controls {
+    flex-direction: row;
+    padding: 10px;
+    min-height: 72px;
+    font-size: 0.86rem;
+    gap: 6px;
+  }
+  #christmas-drive-by .controls #action {
+    width: auto;
+    font-size: 0.89rem;
+    padding: 8px 13px;
+  }
+  #christmas-drive-by #results li {
+    font-size: 0.75rem;
+  }
+  #christmas-drive-by #results .outcome {
+    font-size: 0.95rem;
+  }
+  #christmas-drive-by #round-call {
+    font-size: 0.87rem;
+  }
+  #christmas-drive-by h1 {
+    font-size: clamp(1.35rem, 6vw, 2.12rem);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #christmas-drive-by.game {
+    width: min(92%, max(340px, calc((100svh - 115px) * 800 / 520)));
+  }
+  #christmas-drive-by .controls {
+    min-height: 56px;
+    padding: 4px 8px;
+  }
+}

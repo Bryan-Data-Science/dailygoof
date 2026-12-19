@@ -1,0 +1,31 @@
+<defs>
+ <g id="trunk" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-8-5H113L91 49L124 32L165 31L123 59L89 83L96 145V416L127 455L157 481L61 459L14 485H-8" fill="#603047" stroke="#20182e" stroke-width="6"/>
+  <path d="M38 0L65 85L40 171L50 254L18 369L12 289L31 214L13 167L28 106L0 48M63 314L46 432L8 469L34 410M74 336L81 421L126 466L67 444" fill="#36203c"/>
+  <path d="M90 368V250L80 223L73 294L64 156L81 75L69 161L89 210L82 119L92 151M50 79L83 1H55L59 54" fill="#b25849"/>
+  <path d="M80 86L109 61M87 128L91 158V206M88 313V395M59 365L50 423" stroke="#f19659" stroke-width="5"/>
+  <path d="M58 284Q9 254 36 182Q70 191 58 284" stroke="#a04d46" fill="#381b32" stroke-width="6"/>
+  <path d="M5 0V122Q39 124 55 76Q79 83 95 47Q127 65 148 33Q200 42 235-2Z" stroke="#171d35" stroke-width="5" fill="#164358"/>
+  <path d="M0 66Q29 91 52 39Q83 51 103 24Q163 32 169 1H0" fill="#286965"/>
+  <path d="M42 80L24 98M72 55L85 42M105 40L126 37" stroke="#4db68f" stroke-width="6"/>
+  <use href="#tuft" transform="translate(83 468) scale(1.4)"/>
+  <use href="#cap" transform="translate(40 464) rotate(-14) scale(1.6)"/>
+  <use href="#cap" transform="translate(68 472) rotate(12)"/>
+ </g>
+ <g id="trolley" stroke="#20192e" stroke-width="4">
+  <path d="M-10 -24H10V14H-10Z" fill="#e19558"/>
+  <rect x="-57" y="-1" width="114" height="16" rx="6" fill="#d84e44"/>
+  <circle cx="-36" cy="15" r="12" fill="#ffbe55"/><circle cx="36" cy="15" r="12" fill="#ffbe55"/>
+  <path d="M-37 15h2M35 15h2" stroke-width="7" stroke-linecap="round"/>
+ </g>
+ <pattern id="ties" width="50" height="32" patternUnits="userSpaceOnUse">
+  <rect x="8" width="21" height="32" rx="4" fill="#79404a" stroke="#241932" stroke-width="4"/>
+ </pattern>
+ <g id="track">
+  <path d="M0 443H800V489H0" fill="#36223a"/>
+  <rect y="436" width="800" height="40" fill="url(#ties)"/>
+  <path d="M0 447H800M0 477H800" stroke="#19172e" stroke-width="17"/>
+  <path d="M0 445H800M0 475H800" stroke="#9d8ba0" stroke-width="8"/>
+  <path d="M0 443H800M0 473H800" stroke="#ffdd9e" stroke-width="3"/>
+ </g>
+</defs>

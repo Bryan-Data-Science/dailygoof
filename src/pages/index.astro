@@ -226,61 +226,37 @@ import Reset from '../components/Reset.astro';
       aspect-ratio: 2.04;
     }
   }
-  @media (min-width: 1250px) {
-    .cta {
-      padding-inline: 8px;
-      gap: 8px;
-      font-size: 1.08rem;
-    }
-    .home {
-      width: min(1440px, 96%);
-    }
-    .games {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 16px;
-    }
+  .feature h2 {
+    font-size: clamp(2rem, 3.2vw, 2.7rem);
+  }
+  #christmas-drive-by h2 {
+    font-size: clamp(1.65rem, 2.65vw, 2.25rem);
+  }
+  @media (min-width: 980px) {
     .feature-copy {
-      padding: 18px 16px 20px;
+      padding: 16px 19px 20px;
     }
-    .eyebrow {
-      font-size: 0.81rem;
-      gap: 9px;
-    }
-    .daily-number {
-      padding: 4px 9px;
-      font-size: 0.74rem;
-    }
-    h2 {
-      font-size: clamp(1.93rem, 2.48vw, 2.34rem);
+    .poster {
+      aspect-ratio: 2.04;
     }
     .feature p {
       font-size: 1rem;
     }
     .facts {
-      gap: 16px;
-      font-size: 0.89rem;
-    }
-    .poster {
-      aspect-ratio: 1.56;
+      margin: 12px 0 16px;
     }
   }
   @media (min-width: 701px) and (max-width: 979px) {
     .games {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    #christmas-drive-by h2 {
+      font-size: 1.87rem;
+    }
   }
-  @media (min-width: 980px) and (max-width: 1249px) {
-    .games {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-    .feature {
-      grid-column: span 2;
-    }
-    .feature:nth-child(4) {
-      grid-column: 2 / span 2;
-    }
-    h2 {
-      font-size: 2.25rem;
+  @media (max-width: 700px) {
+    #christmas-drive-by h2 {
+      font-size: clamp(1.65rem, 7.5vw, 2.5rem);
     }
   }
   @media (max-width: 1100px) {

@@ -1,17 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
-import { levels, slots, type Target } from '../../src/games/high-moon/simulation.ts';
+import { levels, position, slots, type Target } from '../../src/games/high-moon/simulation.ts';
 
-const daily = levels('high-moon:2026-06-30:v1');
+const daily = levels('high-moon:2026-06-03:v2');
 async function open(page: Page) {
-  const t = Date.parse('2026-06-30T12:00:00Z');
+  const t = Date.parse('2026-06-03T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
   await page.clock.pauseAt(t);
   await page.goto('/games/high-moon/');
   await expect(page.locator('#action')).toBeEnabled();
 }
-async function aim(page: Page, target: Target, touch = false) {
+async function aim(page: Page, target: Target, time: number, touch = false) {
   const rect = (await page.locator('#field').boundingBox())!;
-  const slot = slots[target.slot]!;
+  const slot = position(target, time);
   const x = rect.x + (rect.width * slot.x) / 800;
   const y = rect.y + (rect.height * (slot.y - 70)) / 520;
   if (touch) await page.touchscreen.tap(x, y);
@@ -27,25 +27,27 @@ test('moon gallery awards wolf hits, penalizes dogs and saves a complete day', a
   const first = daily[0]!;
   await page.clock.fastForward(1850);
   await page.screenshot({ path: info.outputPath('playing.png') });
-  await aim(page, first.targets[0]!);
+  await aim(page, first.targets[0]!, 1850);
   await page.clock.fastForward(60);
   await page.screenshot({ path: info.outputPath('hit.png') });
   await expect(page.locator('#total')).toHaveText('100');
   await page.clock.fastForward(250);
-  await page.keyboard.press(slots[first.targets[1]!.slot]!.key);
+  await aim(page, first.targets[1]!, 2160);
   await page.clock.fastForward(60);
   await expect(page.locator('#total')).toHaveText('0');
-  await expect(page.locator('#award-5')).toHaveText('−100');
+  await expect(page.locator('#award-4')).toHaveText('−100');
   await page.clock.fastForward(first.clock.end);
   await expect(page.locator('#recap')).toHaveText('1/10 wolves · −100');
   await page.click('#action');
   for (const level of daily.slice(1)) {
     await page.click('#action');
     let t = 0;
-    for (const target of level.targets) {
+    for (const target of level.targets.toSorted((a, b) => a.start + a.end - (b.start + b.end))) {
       if (target.kind !== 'wolf') continue;
-      await page.clock.fastForward(target.start + 300 - t);
-      t = target.start + 300;
+      const middle = Math.round((target.start + target.end) / 2);
+      const next = Math.max(t + 250, middle);
+      await page.clock.fastForward(next - t);
+      t = next;
       await page.keyboard.press(slots[target.slot]!.key);
     }
     await page.clock.fastForward(level.clock.end - t + 30);
@@ -69,7 +71,7 @@ test('touch aim, interruption and practice pace', async ({ browser }, info) => {
   await page.screenshot({ path: info.outputPath('phone.png') });
   await page.tap('#action');
   await page.clock.fastForward(1000);
-  await aim(page, daily[0]!.targets[0]!, true);
+  await aim(page, daily[0]!.targets[0]!, 1000, true);
   await page.clock.fastForward(80);
   await expect(page.locator('#total')).toHaveText('100');
   await page.reload();

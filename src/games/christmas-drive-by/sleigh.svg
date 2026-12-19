@@ -1,0 +1,60 @@
+<defs>
+ <g id="parcel" stroke="#281938" stroke-width="3.4" stroke-linejoin="round">
+  <path d="M0-27C-29-46-2-51 0-31C2-51 29-46 0-27" fill="#ffbf24"/>
+  <rect x="-16" y="-23" width="32" height="23" rx="3" fill="#ff3c49"/>
+  <rect x="-19" y="-31" width="38" height="10" rx="2" fill="#ff6561"/>
+  <path d="M-4-30H4V-1H-4Z" fill="#ffdc35" stroke-width="1.7"/>
+  <path d="M-12-16V-7" stroke="#ff9f7b" stroke-width="3"/>
+ </g>
+ <g id="sled" stroke="#271737" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Polished runners -->
+  <path d="M-59-19L-74 2M47-19L60 2M-111 1H71Q98 0 92-19Q87-29 81-20" stroke-width="12"/>
+  <path d="M-59-19L-74 2M47-19L60 2M-111 1H71Q98 0 92-19Q87-29 81-20" stroke="#ffbd34" stroke-width="6"/>
+  <path d="M-102-1H66" stroke="#fff299" stroke-width="2"/>
+  <!-- Sack of toys -->
+  <path d="M-78-62Q-99-75-88-86L-75-81L-69-92L-54-83L-45-89L-38-79L-58-63Q-27-62-31-24H-104Q-116-50-78-62" fill="#32946e"/>
+  <path d="M-91-50Q-76-54-73-60M-52-76L-62-69M-82-33L-61-55" stroke="#65d385" stroke-width="6"/>
+  <path d="M-81-65L-56-62" stroke="#ffcc37" stroke-width="7"/>
+  <use href="#parcel" transform="translate(-91 -50) rotate(-20) scale(.82)"/>
+  <!-- Santa -->
+  <path d="M-48-18Q-48-59-2-60Q17-62 32-49L46-59L57-43L19-20Z" fill="#d81938"/>
+  <path d="M41-61L48-76Q57-83 62-75L65-66Q76-64 65-53L55-46" fill="#278168"/>
+  <path d="M40-65L61-50L54-39L32-54Z" fill="white"/>
+  <path d="M-47-60Q-57-80-29-88L6-87Q33-83 26-62Q43-53 31-40Q34-25 16-25Q6-9-11-21Q-26-17-33-32Q-54-29-49-47Q-60-54-47-60" fill="#fffdf2"/>
+  <path d="M-34-63Q-31-86-5-86Q23-84 24-62L20-48H-26Z" fill="#ffbc89" stroke-width="3"/>
+  <path d="M-35-58Q-47-69-47-56Q-42-46-32-50" fill="#ff9663" stroke-width="3"/>
+  <path d="M-41-78Q-49-100-27-103Q4-112 22-83L-14-75L-44-83L-61-66Q-65-90-41-98" fill="#f02b43"/>
+  <path d="M-44-78Q-39-91-20-92L16-87Q32-85 24-70L-28-73Q-43-62-44-78" fill="#fffdf2"/>
+  <circle cx="-60" cy="-69" r="11" fill="#fffdf2"/>
+  <path d="M-17-64V-61M11-64V-61" stroke-width="6"/>
+  <path d="M-26-56h6M15-56h4" stroke="#ed6a5f" stroke-width="5"/>
+  <path d="M-12-46Q0-21 13-46Z" fill="#ad293e" stroke-width="3"/>
+  <path d="M0-55Q-11-57-19-48L-26-47Q-21-35 0-44Q16-34 25-46Q20-46 15-52Q8-58 0-55" fill="white" stroke-width="2.6"/>
+  <ellipse cy="-54" rx="9" ry="6" fill="#ff8461" stroke-width="2.5"/>
+  <!-- Carved red sleigh -->
+  <path d="M-111-49Q-107-61-85-58Q-54-56-43-37L46-36Q45-60 68-56Q87-53 83-38L70-38L60-13H-69Q-88-15-95-46Z" fill="#d91b40"/>
+  <path d="M-85-43L-66-22H45L53-33H-49L-66-45Z" fill="#fd4951" stroke="none"/>
+  <path d="M-106-48Q-96-59-79-53Q-60-53-46-35H50Q52-54 66-52Q79-50 77-41" stroke="#ffce43" stroke-width="6"/>
+  <path d="M-72-18H55" stroke="#ffa337" stroke-width="4"/>
+  <path d="M-10-36L-7-28L2-28L-5-23L-3-14L-10-19L-18-14L-16-23L-24-28H-14Z" fill="#fff397" stroke-width="2"/>
+ </g>
+ <g id="stag" stroke="#281936" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-27-6Q-55-16-55-32Q-29-33-24-18" fill="#fff5d8"/>
+  <path d="M-35-11Q-29-29-3-23Q19-17 22-45L45-37Q45-8 21-1Q-33 19-35-11" fill="#c87239"/>
+  <path d="M-25-3Q26 1 24-33L39-23Q27 3-4 4Q-16 6-25-3" fill="#ffdfac" stroke="none"/>
+  <path d="M12-22L35-9" stroke="#e43540" stroke-width="9"/>
+  <circle cx="21" cy="-8" r="7" fill="#ffd640" stroke-width="2.5"/>
+  <path d="M26-54Q9-66 4-88M11-71Q-2-67-9-79M14-68L18-85M40-56L49-87M45-74L60-82" stroke-width="11"/>
+  <path d="M26-54Q9-66 4-88M11-71Q-2-67-9-79M14-68L18-85M40-56L49-87M45-74L60-82" stroke="#f7c276" stroke-width="5"/>
+  <path d="M18-48Q-6-42-8-63Q5-68 19-57Q30-73 46-65Q56-61 57-51L68-46Q70-21 38-24Q17-24 18-48" fill="#ce8047"/>
+  <path d="M34-34Q44-53 67-45Q68-22 45-26Q37-28 34-34" fill="#ffdbab" stroke="none"/>
+  <path d="M39-50v3" stroke-width="7"/>
+  <path d="M43-38Q48-31 55-36" stroke-width="3"/>
+  <circle cx="66" cy="-48" r="10" fill="#fc3947"/><circle cx="63" cy="-52" r="3" fill="white" stroke="none"/>
+  <path d="M-18-15h1M-6-13h1" stroke="#ffdda0" stroke-width="6"/>
+ </g>
+ <g id="hoof" stroke-linecap="round">
+  <path d="M0 0L2 17L-7 29" stroke="#251635" stroke-width="13"/>
+  <path d="M0 0L2 17L-4 24" stroke="#cb7842" stroke-width="7"/>
+ </g>
+</defs>

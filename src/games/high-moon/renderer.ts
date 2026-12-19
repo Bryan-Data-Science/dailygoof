@@ -2,11 +2,11 @@ import { get } from '../../platform/roundResults.ts';
 import { total, type Progress } from '../../platform/storage.ts';
 import { numberText } from '../../platform/games.ts';
 import type { soundEffects } from '../../platform/sound.ts';
-import { height, slots, visibleHeight, type Level, type Shot, type Kind } from './simulation.ts';
+import { height, slots, position, type Level, type Shot, type Kind } from './simulation.ts';
 import { recap, tally, type Result } from './scoring.ts';
 
 type Audio = ReturnType<typeof soundEffects>;
-const cast: (Kind | null)[] = ['wolf', null, 'bear', 'ranger', null, 'dog'];
+const cast: (Kind | null)[] = ['wolf', null, 'bear', null, 'dog', null];
 
 // A spring-loaded cork pop with a quick pitch drop.
 function pop(ctx: AudioContext) {
@@ -35,6 +35,7 @@ export function renderer(shots: Shot[]) {
     explain = get('#explain');
   const flash = fieldEl.querySelector<SVGGElement>('#flash')!;
   const lanes = slots.map((_, i) => ({
+    carrier: fieldEl.querySelector<SVGGElement>('#carrier-' + i)!,
     figure: fieldEl.querySelector<SVGUseElement>('#figure-' + i)!,
     award: fieldEl.querySelector<SVGTextElement>('#award-' + i)!,
   }));
@@ -43,7 +44,8 @@ export function renderer(shots: Shot[]) {
     processed = 0;
   function reset() {
     set(flash, 'visibility', 'hidden');
-    for (const { figure, award } of lanes) {
+    for (const { carrier, figure, award } of lanes) {
+      set(carrier, 'visibility', 'hidden');
       set(figure, 'visibility', 'hidden');
       award.textContent = '';
     }
@@ -59,8 +61,10 @@ export function renderer(shots: Shot[]) {
     phase.textContent = 'Get ready';
     score.textContent = numberText(bank);
     reset();
-    lanes.forEach(({ figure }, i) => {
+    lanes.forEach(({ carrier, figure }, i) => {
       if (!cast[i]) return;
+      set(carrier, 'visibility', 'visible');
+      set(carrier, 'transform', i === 4 ? 'translate(184 0)' : 'translate(0 0)');
       set(figure, 'href', '#' + cast[i]);
       set(figure, 'transform', 'translate(0 -' + height + ')');
       set(figure, 'visibility', 'visible');
@@ -85,7 +89,7 @@ export function renderer(shots: Shot[]) {
       score.textContent = numberText(bank + tally(level, shots).points);
       processed = shots.length;
     }
-    lanes.forEach(({ figure, award }, lane) => {
+    lanes.forEach(({ carrier, figure, award }, lane) => {
       const index = level.targets.findIndex(
         (t) => t.slot === lane && time >= t.start && time < t.end,
       );
@@ -96,16 +100,25 @@ export function renderer(shots: Shot[]) {
         const good = level.targets[hit.index]!.kind === 'wolf';
         const points = good ? '+100' : '−100';
         if (award.textContent !== points) award.textContent = points;
+        const dx = position(level.targets[hit.index]!, hit.time).x - slots[lane]!.x;
+        set(award, 'x', String(Math.max(-240, Math.min(240, dx))));
         set(award, 'fill', good ? '#ffe54d' : '#ff8078');
         set(award, 'y', String(reduced.matches ? -76 : -50 - age * 0.1));
       } else if (award.textContent) award.textContent = '';
+      set(carrier, 'visibility', target ? 'visible' : 'hidden');
+      if (target)
+        set(
+          carrier,
+          'transform',
+          'translate(' + (position(target, time).x - slots[lane]!.x) + ' 0)',
+        );
       const struck = hit?.index === index;
       if (!target || (struck && (age >= 155 || reduced.matches))) {
         set(figure, 'visibility', 'hidden');
         return;
       }
       const scale = struck ? 1 - (age / 155) ** 2 : 1;
-      const rise = visibleHeight(target, struck ? hit.time : time);
+      const rise = position(target, struck ? hit.time : time).shown;
       set(figure, 'href', '#' + target.kind);
       set(figure, 'transform', `scale(1 ${scale}) translate(0 ${-rise})`);
       set(figure, 'visibility', 'visible');

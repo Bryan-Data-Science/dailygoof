@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   levels,
+  position,
   visibleHeight,
   shoot,
   slots,
@@ -74,4 +75,32 @@ test('friendly hits cost 100, misses are free and interrupted rounds score zero'
     assert.ok(validResult(score(shots)));
     assert.ok(!validResult({ ...score(shots), points: 900 }));
   }
+});
+
+test('rail targets move in both directions, are masked by trees and share a single track', () => {
+  const directions = new Set();
+  for (const level of levels('high-moon:2026-06-03:v2')) {
+    let end = 0;
+    const rides = level.targets.filter((t) => t.direction);
+    assert.ok(rides.length >= 5);
+    for (const t of rides) {
+      assert.ok(t.start > end);
+      end = t.end;
+      directions.add(t.direction);
+      const middle = (t.start + t.end) / 2;
+      const pos = position(t, middle);
+      assert.equal(pos.x, 400);
+      const start = position(t, t.start + 5);
+      const shots: Shot[] = [];
+      assert.equal(
+        shoot(level, shots, { x: start.x, y: start.y - 70 }, t.start + 5, inside)?.index,
+        -1,
+      );
+      assert.equal(
+        shoot(level, shots, { x: pos.x, y: pos.y - 70 }, middle, inside)?.index,
+        level.targets.indexOf(t),
+      );
+    }
+  }
+  assert.equal(directions.size, 2);
 });

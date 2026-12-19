@@ -1,14 +1,14 @@
 export const highMoon = {
   id: 'high-moon',
   name: 'High Moon',
-  version: 1,
+  version: 2,
   route: '/games/high-moon/',
   available: true,
   rounds: 3,
   maxPoints: 1000,
   duration: '1 min',
   thumbnail: '/games/high-moon/poster.webp',
-  description: 'Pick off the werewolves in a moonlit shooting gallery. Watch out for the locals!',
+  description: 'Hunt werewolves in the moonlight. Watch the rocks and the rail!',
   instructions: [
     {
       title: 'Spot the wolf',
@@ -16,7 +16,7 @@ export const highMoon = {
     },
     {
       title: 'Take your shot',
-      text: 'Click or tap the cardboard cutout as it pops up. On a keyboard, use Q, W, E for the back row and A, S, D for the front row.',
+      text: 'Click or tap a wolf as it pops up or rolls past. Trees block your shots. Use Q, W, E above the rocks or A, S, D as a wolf crosses those marks on the rail.',
     },
     {
       title: 'Watch the clock',

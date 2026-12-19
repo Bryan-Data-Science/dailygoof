@@ -7,7 +7,8 @@ import Ad from '../../components/Ad.astro';
 import { highMoon as game } from '../../games/high-moon/meta';
 import Forest from '../../games/high-moon/forest.svg?raw';
 import Targets from '../../games/high-moon/targets.svg?raw';
-import { slots } from '../../games/high-moon/simulation';
+import Stage from '../../games/high-moon/stage.svg?raw';
+import { slots, leftEdge, rightEdge } from '../../games/high-moon/simulation';
 import '../../games/high-moon/game.css';
 ---
 
@@ -55,29 +56,64 @@ import '../../games/high-moon/game.css';
         <div
           id="field"
           role="group"
-          aria-label="Shooting gallery. Press Q, W, E for the back row or A, S, D for the front row."
+          aria-label="Shooting gallery. Press Q, W, E for the back row or A, S, D along the rail."
           aria-describedby="explain"
         >
           <svg viewBox="0 0 800 520" fill="none" aria-hidden="true">
             <Fragment set:html={Forest} />
             <Fragment set:html={Targets} />
+            <Fragment set:html={Stage} />
             <defs>
               <clipPath id="opening">
                 <rect x="-90" y="-166" width="180" height="166" />
               </clipPath>
+              <clipPath id="clearing">
+                <rect x={leftEdge} width={rightEdge - leftEdge} height="490" />
+              </clipPath>
             </defs>
+            <g clip-path="url(#clearing)">
+              {[0, 2, 1, 3, 4, 5].map((i) => {
+                const s = slots[i]!;
+                return (
+                  <g transform={`translate(${s.x} ${s.y})`}>
+                    {i === 3 && <use href="#track" x={-s.x} y={-s.y} />}
+                    <g id={`carrier-${i}`} visibility="hidden">
+                      {i >= 3 && <use href="#trolley" />}
+                      <g clip-path="url(#opening)">
+                        <use id={`figure-${i}`} />
+                      </g>
+                    </g>
+                    {'cover' in s && (
+                      <use
+                        href={'#' + s.cover}
+                        transform={
+                          i === 1
+                            ? 'scale(1.35 1.65)'
+                            : i === 0
+                              ? 'scale(1.72 2.16)'
+                              : 'scale(-1.65 1.92)'
+                        }
+                        stroke-linejoin="round"
+                        stroke-linecap="round"
+                      />
+                    )}
+                    <g transform={`translate(0 ${i === 1 ? 52 : i < 3 ? 65 : 46})`}>
+                      <circle r="16" stroke="#21192f" stroke-width="3" fill="#ffbe62" />
+                      <circle r="12" fill="#362338" />
+                      <text y="6" fill="#fff1b7" text-anchor="middle" font-size="18">
+                        {s.key}
+                      </text>
+                    </g>
+                  </g>
+                );
+              })}
+            </g>
+            <use href="#trunk" />
+            <use href="#trunk" transform="translate(800 0) scale(-1 1)" />
+            <use href="#bush" transform="translate(0 455) scale(1.65 1)" />
+            <use href="#bush" transform="translate(800 455) scale(1.65 1)" />
             {slots.map((s, i) => (
               <g transform={`translate(${s.x} ${s.y})`}>
-                <ellipse cy="53" rx="119" ry="13" fill="#13132e" opacity=".6" />
-                <g clip-path="url(#opening)">
-                  <use id={`figure-${i}`} visibility="hidden" />
-                </g>
-                <use href={'#' + s.cover} stroke-linejoin="round" stroke-linecap="round" />
-                <circle cy="32" r="18" stroke="#21192f" stroke-width="4" fill="#ffbe62" />
-                <circle cy="32" r="13.5" fill="#362338" />
-                <text y="39" fill="#fff1b7" text-anchor="middle" font-size="20">
-                  {s.key}
-                </text>
                 <text
                   id={`award-${i}`}
                   text-anchor="middle"
