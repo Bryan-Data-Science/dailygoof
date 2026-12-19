@@ -26,7 +26,7 @@ export function soundEffects() {
     });
   }
   let song: AudioBufferSourceNode | undefined;
-  let buzz: AudioBufferSourceNode | undefined;
+  let effect: AudioBufferSourceNode | undefined;
   function loop(buffer: AudioBuffer) {
     const source = audio!.createBufferSource();
     source.buffer = buffer;
@@ -42,23 +42,27 @@ export function soundEffects() {
     tune = round;
     song = loop(render(audio));
   }
+  function stopEffect() {
+    effect?.stop();
+    effect = undefined;
+  }
+  function playEffect(render: (ctx: AudioContext) => AudioBuffer) {
+    if (audio && !effect) effect = loop(render(audio));
+  }
   function buzzing(on: boolean) {
-    if (!on) {
-      buzz?.stop();
-      buzz = undefined;
-      return;
-    }
-    if (!audio || buzz) return;
-    const buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) {
-      const t = (2 * Math.PI * i) / samples.length;
-      const phase = 211 * t + 4 * Math.sin(3 * t) + 0.6 * Math.sin(17 * t);
-      samples[i] =
-        (0.014 + 0.005 * Math.sin(29 * t)) *
-        (Math.sin(phase) + 0.65 * Math.sin(phase * 2) + 0.4 * Math.sin(phase * 3));
-    }
-    buzz = loop(buffer);
+    if (!on) return stopEffect();
+    playEffect((audio) => {
+      const buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) {
+        const t = (2 * Math.PI * i) / samples.length;
+        const phase = 211 * t + 4 * Math.sin(3 * t) + 0.6 * Math.sin(17 * t);
+        samples[i] =
+          (0.014 + 0.005 * Math.sin(29 * t)) *
+          (Math.sin(phase) + 0.65 * Math.sin(phase * 2) + 0.4 * Math.sin(phase * 3));
+      }
+      return buffer;
+    });
   }
   let theme: HTMLAudioElement | undefined;
   function track(url: string) {
@@ -70,7 +74,7 @@ export function soundEffects() {
   }
   function stopMusic() {
     theme?.pause();
-    buzzing(false);
+    stopEffect();
     song?.stop();
     song = undefined;
   }
@@ -107,5 +111,5 @@ export function soundEffects() {
     );
     return resume;
   }
-  return { bindMusic, play, close, track, music, buzzing };
+  return { bindMusic, play, close, track, music, buzzing, playEffect, stopEffect };
 }

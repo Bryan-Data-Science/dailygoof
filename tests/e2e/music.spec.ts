@@ -73,4 +73,14 @@ test('music follows the sound preference through menus, reveals and game changes
   expect(next).not.toBe(tune);
   await page.click('#audio');
   await expect(root).toHaveAttribute('data-loops', '');
+  await page.goto('/games/measurable/');
+  await page.click('#audio');
+  await expect(root).toHaveAttribute('data-track', /measurable\/theme.mp3$/);
+  await page.locator('#field').hover();
+  await page.mouse.down();
+  await expect(root).toHaveAttribute('data-loops', '3');
+  await page.clock.fastForward(1000);
+  await page.mouse.up();
+  await expect(root).toHaveAttribute('data-loops', '');
+  await expect(root).toHaveAttribute('data-track', /measurable\/theme.mp3$/);
 });

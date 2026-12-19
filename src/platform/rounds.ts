@@ -28,7 +28,9 @@ interface TimedGame<L, R extends Round, S extends Record<string, number>, Input>
     start: () => number | null,
     settle: (input: Input | null, t: number) => void,
     signal: AbortSignal,
+    begin: (timestamp: number) => void,
   ) => void;
+  timeoutInput?: Input;
   music: (audio: Audio, round: number) => void;
   load?: () => Promise<void>;
 }
@@ -157,6 +159,7 @@ export function mountRounds<
       if (remaining > 0 && remaining <= deadline() + 1000) {
         ready();
         action.disabled = true;
+        if (view.fieldEl instanceof HTMLButtonElement) view.fieldEl.disabled = true;
         announce(
           'A daily round is in progress. Finish it in the original tab or wait for its timer.',
         );
@@ -187,25 +190,26 @@ export function mountRounds<
     const result = evaluate(p.active, level, elapsed, click);
     p = finish(p, result);
     if (!practice) db.save(game, p);
-    sounds.buzzing(false);
+    sounds.stopEffect();
     stage = 'reveal';
     view.reveal(p, level);
     refreshControls();
     if (sound) {
       if (result.outcome === 'PERFECT' || result.outcome === 'CAUGHT') sounds.play(550, 720, 960);
-      else if (result.outcome === 'SAVED') sounds.play(370, 495);
+      else if (['SAVED', 'SHORT', 'OVER'].includes(result.outcome) && result.points > 0)
+        sounds.play(370, 495);
       else sounds.play(300, 215);
     }
   }
   function draw() {
     if (started === null) return;
     const elapsed = performance.now() - started;
-    if (elapsed >= deadline()) return settle(null, deadline());
+    if (elapsed >= deadline()) return settle(config.timeoutInput ?? null, deadline());
     config.draw(challenge[p.rounds.length]!, elapsed, sound ? sounds : null);
     frame = requestAnimationFrame(draw);
   }
-  function begin() {
-    if (!loaded || document.hidden) return;
+  function begin(timestamp?: number) {
+    if (!loaded || document.hidden || action.disabled || stage !== 'ready') return;
     if (!practice) {
       if (!p.rounds.length && p.day !== utcDay()) {
         openDaily();
@@ -231,7 +235,7 @@ export function mountRounds<
     if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
       view.board.scrollIntoView({ block: 'center', behavior: 'instant' });
     }
-    started = performance.now();
+    started = timestamp ?? performance.now();
     draw();
   }
   action.addEventListener(
@@ -245,7 +249,7 @@ export function mountRounds<
           get('#summary').focus({ preventScroll: true });
         } else {
           ready();
-          action.focus({ preventScroll: true });
+          (action.hidden ? view.fieldEl : action).focus({ preventScroll: true });
         }
       }
     },
@@ -257,6 +261,7 @@ export function mountRounds<
     () => started,
     settle,
     signal,
+    begin,
   );
   mode.addEventListener('click', () => (practice ? openDaily() : openPractice()), { signal });
   get('#again').addEventListener('click', openPractice, { signal });

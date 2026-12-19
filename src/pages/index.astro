@@ -226,7 +226,37 @@ import Reset from '../components/Reset.astro';
       aspect-ratio: 2.04;
     }
   }
-  @media (min-width: 701px) and (max-width: 960px) {
+  @media (min-width: 1121px) {
+    .games {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .feature-copy {
+      padding: 18px 16px 20px;
+    }
+    .eyebrow {
+      font-size: 0.81rem;
+      gap: 9px;
+    }
+    .daily-number {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+    }
+    h2 {
+      font-size: clamp(2rem, 2.9vw, 2.34rem);
+    }
+    .feature p {
+      font-size: 1rem;
+    }
+    .facts {
+      gap: 16px;
+      font-size: 0.89rem;
+    }
+    .poster {
+      aspect-ratio: 1.56;
+    }
+  }
+  @media (min-width: 701px) and (max-width: 1120px) {
     .games {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

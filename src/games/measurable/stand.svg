@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7ce1ed"/><stop offset="1" stop-color="#f4ffcf"/></linearGradient>
+ <linearGradient id="lemonade" x2="0" y2="1"><stop stop-color="#fff459"/><stop offset=".6" stop-color="#ffda21"/><stop offset="1" stop-color="#ffb119"/></linearGradient>
+ <linearGradient id="glass-shine"><stop stop-color="#c4edf2" stop-opacity=".87"/><stop offset=".23" stop-color="#fff" stop-opacity=".65"/><stop offset=".77" stop-color="#edfeff" stop-opacity=".58"/><stop offset="1" stop-color="#90d7eb" stop-opacity=".86"/></linearGradient>
+ <pattern id="cloth" width="64" height="64" patternUnits="userSpaceOnUse"><path fill="#fff5db" d="M0 0h64v64H0Z"/><path fill="#ff7169" opacity=".46" d="M0 0h32v64H0Z"/><path fill="#fa7665" opacity=".44" d="M0 0h64v32H0Z"/></pattern>
+ <pattern id="plank" width="400" height="69" patternUnits="userSpaceOnUse" y="280">
+   <path fill="#ec8745" d="M0 0H400V69H0Z"/><path d="M0 4H400" stroke="#ffbc68" stroke-width="7"/><path d="M0 68H400" stroke="#984733" stroke-width="5"/>
+   <path d="M0 44Q118 30 180 47T400 44M213 24Q270 35 356 21M80 17C120 14 125 38 78 29C61 25 62 19 80 17" stroke="#cd6237" stroke-width="4"/>
+ </pattern>
+ <g id="spark" fill="#fffdec"><path d="M0-22Q4-3 17 0Q4 3 0 22Q-3 4-17 0Q-4-4 0-22"/></g>
+ <g id="leaf" stroke="#303336" stroke-width="5">
+   <path fill="#48b969" d="M0 0Q-3-62 85-56Q66 4 0 0Z"/>
+   <path d="M3-2Q27-24 57-39" stroke="#137350" stroke-width="4"/>
+ </g>
+ <g id="fruit" stroke="#362538" stroke-width="5.5">
+   <path d="M-98 0Q-100-17-85-19C-51-84 53-79 85-19Q101-16 99 0Q98 13 85 18C44 86-56 78-86 16Q-99 13-98 0Z" fill="#ffdc2c"/>
+   <path d="M-79 11C-52 48 43 57 82 7C54 76-44 77-79 11Z" stroke="none" fill="#ffaf17"/>
+   <path d="M-62-23Q-47-40-23-42M-9-44h5" stroke="#fff9a3" stroke-width="9"/>
+   <path d="M62 15l2-3M54 26l1-2M68 4l1-2" stroke="#ec8e1b" stroke-width="4"/>
+ </g>
+ <g id="sunny">
+   <use href="#leaf" transform="translate(43 -43) rotate(-32) scale(.77)"/>
+   <use href="#leaf" transform="translate(48 -43) rotate(24) scale(.85)"/>
+   <use href="#fruit"/>
+   <g stroke="#302436" fill="#302436" stroke-width="6">
+    <path d="M-67-16H-9Q-9 17-37 17Q-64 17-67-16ZM9-16H67Q64 17 37 17Q9 17 9-16ZM-9-9Q0-15 9-9M-73-16H73"/>
+    <path stroke="#7784b0" d="M-52-8l-4 6m20-6-10 14M25-8l-4 6m20-6L31 6"/>
+    <path d="M-19 23Q0 28 19 23Q14 43 0 42Q-14 42-19 23Z" stroke-width="4"/>
+   </g>
+   <path fill="#fb8386" d="M-9 36Q0 29 9 36Q0 44-9 36"/>
+   <path stroke="#ff8860" stroke-width="8" d="M-58 20l8 2M50 22l8-2"/>
+ </g>
+ <g id="slice">
+   <circle r="54" fill="#ffcc21" stroke="#362538" stroke-width="5"/>
+   <circle r="44" fill="#ffdc53" stroke="#fffade" stroke-width="9"/>
+   <path d="M-43 0H43M0-43V43M-32-32L32 32M32-32L-32 32" stroke="#fffade" stroke-width="5"/>
+   <circle r="8" fill="#fffae4"/>
+ </g>
+ <g id="flower" fill="#fffde7"><path d="M0-5C-8-25 11-21 6-6C26-16 23 6 7 4C21 21 0 23 0 7C-14 25-22 6-8 3C-27-4-13-17 0-5"/><circle r="5" fill="#ffc832"/></g>
+ <clipPath id="jug-clip"><path id="jug-mask"/></clipPath>
+ <clipPath id="cup-clip"><rect x="497" y="290" width="106" height="198" rx="7"/></clipPath>
+</defs>
+<rect width="800" height="520" fill="url(#sky)"/>
+<path fill="#fffef0" d="M0 38Q53 22 66 59Q112 50 140 80H0ZM324 121Q346 83 392 88Q438 28 491 71Q518 57 544 86Q593 78 614 121ZM800 130Q759 108 731 156Q687 143 669 185H800Z"/>
+<path d="M0 174Q98 120 209 201T447 199Q668 110 800 230V410H0Z" fill="#bde877"/>
+<path fill="#75ce88" d="M0 185Q49 168 62 222Q132 177 167 247L431 247Q475 200 513 232Q574 184 605 246Q669 177 726 212Q747 167 800 171V412H0Z"/>
+<path d="M0 266Q38 233 73 292L401 292Q478 249 528 319Q605 301 632 334Q646 267 702 283Q742 231 800 250V420H0Z" fill="#35a880"/>
+<use href="#flower" transform="translate(26 216) rotate(-10) scale(.73)"/>
+<use href="#flower" transform="translate(680 250) scale(.9)"/>
+<use href="#flower" transform="translate(738 312) rotate(27) scale(1.2)"/>
+<use href="#flower" transform="translate(710 332) scale(.65)"/>
+<use href="#flower" transform="translate(775 287) scale(.55)"/>
+<use href="#spark" transform="translate(508 154)"/>
+<use href="#spark" transform="translate(753 57) scale(.79)"/>
+<use href="#spark" transform="translate(720 184) scale(.6)"/>
+<use href="#spark" transform="translate(78 124) scale(.65)"/>
+<path d="M0 364H800V520H0Z" fill="url(#cloth)"/>
+<path d="M0 364H800" stroke="#293440" stroke-width="5"/>
+<use href="#sunny" transform="translate(634 133) rotate(-10) scale(1.01)"/>
+<!-- Crate and tap shelf -->
+<ellipse cx="257" cy="471" rx="239" ry="29" fill="#9e4d44" opacity=".36"/>
+<g stroke="#43283a" stroke-width="6">
+ <rect x="70" y="265" width="382" height="211" rx="8" fill="url(#plank)"/>
+ <rect x="70" y="270" width="35" height="203" rx="4" fill="#ffae5f"/>
+ <rect x="416" y="270" width="36" height="203" rx="4" fill="#ffae5f"/>
+ <rect x="55" y="256" width="414" height="24" rx="7" fill="#ffc07b"/>
+ <path d="M68 264H454" stroke="#ffde95" stroke-width="6"/>
+ <path d="M87 304v1m347-1v1M87 451v1m347-1v1" stroke-width="10"/>
+</g>
+<use href="#leaf" transform="translate(75 432) rotate(-82) scale(.9)"/>
+<use href="#leaf" transform="translate(75 432) rotate(-30) scale(.7)"/>
+<use href="#fruit" transform="translate(87 457) rotate(15) scale(.71)"/>
+<use href="#slice" transform="translate(155 467) rotate(15) scale(.76)"/>
+<use href="#leaf" transform="translate(716 425) rotate(-21) scale(.94)"/>
+<use href="#leaf" transform="translate(710 424) rotate(-79) scale(.78)"/>
+<use href="#fruit" transform="translate(730 436) rotate(-23) scale(.85)"/>
+<use href="#slice" transform="translate(683 452) rotate(-15)"/>
+<!-- Pitcher -->
+<g stroke="#233047" stroke-width="5">
+ <path id="handle" stroke-width="24"/>
+ <path id="handle-glint" stroke="#d5fcff" stroke-width="14"/>
+ <path id="jug" fill="url(#glass-shine)"/>
+ <g clip-path="url(#jug-clip)" stroke="none">
+  <rect id="jug-juice" y="52" x="60" width="400" height="200" fill="url(#lemonade)"/>
+  <ellipse id="jug-top" ry="6" fill="#fff886" stroke="#ed9b16" stroke-width="3"/>
+  <path id="jug-glint" stroke="#fff" opacity=".81" stroke-width="11"/>
+  <path id="jug-shade" stroke="#2183a5" opacity=".18" stroke-width="13"/>
+ </g>
+ <path id="jug-edge"/>
+ <path id="base" stroke-width="12"/>
+ <path id="base-shine" stroke="#cbf7ff" stroke-width="5"/>
+ <path id="lip" fill="#dffbff"/>
+</g>
+<!-- Tumbler -->
+<ellipse cx="550" cy="488" rx="82" ry="16" fill="#b75c48" opacity=".45"/>
+<rect x="494" y="289" width="112" height="207" rx="12" fill="url(#glass-shine)" stroke="#233047" stroke-width="5"/>
+<g clip-path="url(#cup-clip)">
+ <rect id="cup-juice" x="497" y="488" width="106" height="0" fill="url(#lemonade)"/>
+ <ellipse id="cup-top" cx="550" cy="488" rx="53" ry="6" fill="#fff886" stroke="#ea9810" stroke-width="3"/>
+</g>
+<path d="M510 308v84m0 14v20" stroke="#fff" stroke-width="9" opacity=".85"/>
+<path d="M591 309V466" stroke="#2183a5" stroke-width="9" opacity=".18"/>
+<ellipse cx="550" cy="290" rx="56" ry="7" stroke="#233047" stroke-width="5" fill="#efffff" fill-opacity=".6"/>
+<g id="stream" visibility="hidden">
+ <path id="jet" stroke="#cb7219" stroke-width="22"/>
+ <path id="flowing" stroke="#ffda24" stroke-width="16"/>
+ <path id="foam" stroke="#fff798" stroke-width="6" stroke-dasharray="12 23"/>
+ <g id="splash" stroke="#ffae12" stroke-width="6"><path d="M-19-6l-6-9M18-7l10-9M7-14l2-10"/></g>
+</g>
+<!-- Chrome tap and coral lever -->
+<g stroke="#26314a" stroke-width="5">
+ <path id="pipe" stroke-width="28"/>
+ <path id="pipe-metal" stroke-width="18" stroke="#8cbbcf"/>
+ <path id="pipe-shine" stroke-width="5" stroke="#fff"/>
+ <rect x="469" y="212" width="35" height="43" rx="7" fill="#a9d4e6"/>
+ <path d="M479 222v21" stroke="#edfeff" stroke-width="7"/>
+ <rect x="532" y="252" width="36" height="16" rx="4" fill="#b7e7f1"/>
+ <g id="lever">
+  <path d="M486 212V182" stroke-width="18"/>
+  <path d="M486 212V182" stroke="#b2dbe9" stroke-width="9"/>
+  <rect x="450" y="167" width="72" height="24" rx="11" fill="#fc5848"/>
+  <path d="M460 175h32" stroke="#ffb88d" stroke-width="5"/>
+ </g>
+</g>
+</svg>

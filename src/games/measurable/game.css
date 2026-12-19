@@ -1,0 +1,119 @@
+@import '../../styles/rounds.css';
+#measurable #challenge {
+  background: #acf1d3;
+}
+#measurable #phase {
+  font: 1.3em var(--display);
+}
+#measurable #field {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 800/520;
+  padding: 0;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+  background: #bbf1ed;
+}
+#measurable #field > * {
+  pointer-events: none;
+}
+#measurable #field:focus-visible {
+  outline-offset: -6px;
+}
+#measurable #field:disabled {
+  cursor: default;
+  color: var(--ink);
+  opacity: 1;
+}
+#measurable #field svg {
+  display: block;
+  width: 100%;
+}
+#measurable #sign,
+.measure {
+  position: absolute;
+  left: 32.5%;
+  top: 70%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font: 5cqw/1 var(--display);
+  border: 0.64cqw solid var(--ink);
+  border-radius: 6cqw;
+  padding: 1.95cqw 2.55cqw;
+  background: var(--yellow);
+  box-shadow: 0 0.8cqw var(--ink);
+}
+#measurable [data-phase='playing'] #sign {
+  background: #fff4c3;
+  box-shadow: 0 0.3cqw var(--ink);
+}
+#measurable [data-phase='reveal'] #sign {
+  background: #fff9ed;
+}
+#measurable #sign[data-type='PERFECT'] {
+  color: #7c26ad;
+}
+#measurable #sign:is([data-type='SPILL'], [data-type='MISS']) {
+  color: #c92b2d;
+}
+#measurable .measure {
+  top: 21%;
+  font-size: 3.7cqw;
+  background: var(--card);
+  padding: 1.3cqw;
+  border-width: 0.43cqw;
+  box-shadow: 0 0.45cqw var(--ink);
+}
+#measurable #poured {
+  top: 74%;
+  left: 68.75%;
+}
+#measurable #board:not([data-phase='reveal']) .measure {
+  display: none;
+}
+#measurable #explain {
+  font-weight: 700;
+}
+#measurable [data-phase='playing'] .controls {
+  justify-content: center;
+  text-align: center;
+}
+#measurable #flow {
+  display: block;
+  width: 100%;
+  accent-color: #158064;
+  height: 32px;
+  cursor: pointer;
+}
+#measurable #results li {
+  grid-template-columns: 1fr 1.15fr 1.2fr 0.62fr;
+}
+@media (max-width: 700px) {
+  #measurable h1 {
+    font-size: clamp(1.23rem, 6.5vw, 2.23rem);
+  }
+  #measurable .tools {
+    font-size: 0.78rem;
+  }
+  #measurable #phase {
+    font-size: 1.08em;
+  }
+  #measurable .controls {
+    min-height: 114px;
+  }
+  #measurable #results .outcome {
+    font-size: 1.04rem;
+  }
+}
+@media (max-width: 360px) {
+  #measurable .tools a {
+    font-size: 0;
+  }
+  #measurable .tools a svg {
+    display: block;
+  }
+}
