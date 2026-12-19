@@ -1,40 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none" stroke="#242338" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
- <ellipse cx="486" cy="296" rx="52" ry="7" fill="#483535" stroke="none" opacity=".4"/>
- <g id="rear-leg">
-  <path d="M464 236L454 264L442 289H453L475 265L487 244" fill="#e94c40"/>
-  <path d="M466 228L451 262L464 270L486 245" fill="#f4f1e7"/>
-  <path d="M441 284L456 287L460 296L435 294Z" fill="#293750"/>
- </g>
- <g id="front-leg">
-  <path d="M474 239L491 264L503 291H516L507 252L491 231" fill="#f5eee0"/>
-  <path d="M493 266L503 292H516L510 264Z" fill="#ed453a"/>
-  <path d="M500 289L505 298H527Q528 291 512 288Z" fill="#334565"/>
-  <path d="M493 240L504 259" stroke="#e74b42" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none" stroke="#212843" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="481" cy="295" rx="44" ry="6" fill="#693421" stroke="none" opacity=".42"/>
+ <!-- Planted leg and cleat -->
+ <path d="M469 241L463 266L458 288L469 290L486 249" fill="#eee6d9"/>
+ <path d="M462 270L458 289H470L475 270Z" fill="#ee4140"/>
+ <path d="M459 286L470 287L471 294H447Q445 288 459 286" fill="#283655"/>
+ <g id="stride">
+  <path id="leg-line" d="M486 246L493 268L500 290" stroke-width="17"/>
+  <path id="leg-fill" d="M486 246L493 268L500 290" stroke="#fff5e0" stroke-width="11"/>
+  <path id="sock" d="M494 273L500 290" stroke="#e9423e" stroke-width="10"/>
+  <path id="shoe" d="M-6 -3H6L15 2Q18 7 11 7H-7Z" fill="#293756" transform="translate(500 290)"/>
  </g>
  <g id="torso">
-  <g id="throw-arm">
-   <path d="M465 203L441 209L432 178" stroke-width="15"/>
-   <path d="M465 203L441 209L432 178" stroke="#ce7748" stroke-width="9"/>
-   <path d="M463 204L445 209" stroke="#e34739" stroke-width="10"/>
-   <circle cx="431" cy="176" r="7" fill="#f7a767"/>
-   <circle id="held" cx="432" cy="170" r="7" fill="#fffcee"/>
-  </g>
-  <path d="M466 187L444 197L450 214L460 212L460 240Q479 247 500 237L500 210L511 213L518 196L492 184Z" fill="#fffcdf"/>
-  <path d="M452 199L457 208M507 196L503 206M473 190L481 207L491 189M481 207V235" stroke="#df4037" stroke-width="3.5"/>
-  <path d="M489 212h7l-6 11" stroke="#bb3e3c" stroke-width="3.8"/>
-  <path d="M461 235Q479 241 500 234V241Q480 248 461 241Z" fill="#534055"/>
+  <path d="M473 202Q457 206 455 220L464 224L465 245Q481 251 496 245L497 223L506 220Q505 206 489 202Z" fill="#fff9ea"/>
+  <path d="M467 220L469 243H479" stroke="#d8d6cd" stroke-width="4"/>
+  <path d="M472 204L480 215L490 204M480 215V241M486 220h6l-5 9" stroke="#d63635"/>
+  <path d="M465 239Q481 243 496 239V245Q481 249 465 245Z" fill="#303e5c"/>
+  <rect x="477" y="241" width="7" height="5" stroke="none" fill="#edb24e"/>
+  <!-- Head and cap -->
+  <path d="M461 187Q455 185 458 194L463 197Q466 207 481 208Q494 207 498 197Q505 191 501 187L497 188V175H462Z" fill="#f6a974"/>
+  <path d="M462 184L465 194L468 183M498 184L495 194L492 183" fill="#433044"/>
+  <path d="M473 191v3m14-3v3M477 201q4 2 7-1"/>
+  <path d="M459 183Q457 163 480 163Q502 163 501 183Z" fill="#f4433c"/>
+  <path d="M471 179Q472 168 480 165" stroke="#ff8771"/>
+  <path d="M461 182Q480 177 500 182L494 187Q479 184 465 187Z" fill="#b42e37"/>
+  <path d="M479 169h3q6 4 0 7h-3Z" stroke="#fff9dc" stroke-width="2"/>
+  <!-- Throwing arm and glove -->
+  <path id="arm-line" d="M465 214L457 232L478 218" stroke-width="14"/>
+  <path id="arm-fill" d="M465 214L457 232L478 218" stroke="#faab73" stroke-width="8"/>
+  <path id="sleeve" d="M465 214L460 225" stroke="#ea3b37" stroke-width="10"/>
+  <circle id="held" cx="478" cy="218" r="7" fill="#fffdf0"/>
   <g id="glove">
-   <path d="M510 205Q524 226 504 227L489 216" stroke-width="15"/>
-   <path d="M510 205Q524 226 504 227L489 216" stroke="#e84c43" stroke-width="9"/>
-   <path d="M497 220Q484 226 475 209Q473 198 480 199L485 205L484 194Q486 189 490 194Q494 188 498 195Q511 193 507 207Z" fill="#95522f"/>
-   <path d="M489 196L491 203M497 197V204M484 211L490 216" stroke="#ffbd64" stroke-width="2.5"/>
+   <path d="M497 215L504 231L485 226" stroke-width="14"/>
+   <path d="M497 215L504 231L485 226" stroke="#e23f39" stroke-width="8"/>
+   <path d="M493 230Q479 235 471 218Q469 212 475 212L478 215L477 207Q480 203 483 207Q487 201 491 207Q497 205 498 214Q501 223 493 230Z" fill="#964926"/>
+   <path d="M483 209L485 215M490 209L491 215M478 219L483 224" stroke="#ffc16c" stroke-width="2"/>
   </g>
-  <rect x="458" y="155" width="45" height="39" rx="16" fill="#f9ae73"/>
-  <path d="M460 162L466 178L458 176M501 165L496 178L503 174" fill="#433143"/>
-  <path d="M454 162Q451 133 479 133Q506 134 506 163Q479 155 454 162Z" fill="#f2463d"/>
-  <path d="M480 135Q465 138 467 156" stroke="#ff9770"/>
-  <path d="M457 159Q479 153 505 161L493 167L454 166Q446 165 457 159Z" fill="#b6383e"/>
-  <path d="M478 142H483Q492 148 483 152H478Z" stroke="white" stroke-width="2.8"/>
-  <path d="M467 170L474 173M492 170L486 173M471 174V177M489 174V177M477 185H483" stroke-width="3"/>
  </g>
 </svg>

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { pitches, windup } from '../../src/games/homerundle/simulation.ts';
 const day = '2026-06-30';
-const lineup = pitches('homerundle:' + day + ':v1');
+const lineup = pitches('homerundle:' + day + ':v2');
 async function visit(page: Page) {
   const time = Date.parse(day + 'T12:00:00Z');
   await page.clock.install({ time: time - 10000 });
@@ -18,6 +18,11 @@ test('a centered swing goes deep and ten pitches complete the daily', async ({ p
   const pitch = lineup[0]!;
   await page.clock.fastForward(windup + pitch.flight);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'contact');
+  const meter = (await page.locator('#meter').boundingBox())!;
+  const zone = (await page.locator('#zone').boundingBox())!;
+  expect(meter.y).toBeGreaterThan(zone.y + zone.height);
+  expect(meter.y).toBeLessThan(zone.y + zone.height + box.height * 0.06);
+  expect(meter.x + meter.width / 2).toBeCloseTo(zone.x + zone.width / 2, 0);
   await page.mouse.click(
     box.x + (box.width * pitch.target.x) / 960,
     box.y + (box.height * pitch.target.y) / 600,
@@ -26,12 +31,13 @@ test('a centered swing goes deep and ten pitches complete the daily', async ({ p
   await expect(page.locator('#score')).toHaveText('5,000');
   await page.clock.fastForward(2000);
   for (const p of lineup.slice(1)) {
-    await page.clock.fastForward(windup + p.flight + 200);
+    await page.clock.fastForward(windup + p.flight + p.settings.window + 50);
     await page.clock.fastForward(2000);
   }
   await expect(page.locator('#recap li')).toHaveCount(10);
   await expect(page.locator('#final-score')).toHaveText('5,000 pts');
   await page.reload();
+  await expect(page.locator('#recap small').first()).toContainText('150 ft past the fence');
   await expect(page.locator('#final-hr')).toHaveText('1 / 10');
   await page.goto('/');
   await expect(page.locator('#homerundle [data-status]')).toHaveText('Completed');
@@ -62,4 +68,18 @@ test('mobile tuning is isolated and leaving a live daily forfeits one pitch', as
   await expect(page.locator('#count')).toHaveText('2 / 10');
   await expect(page.locator('#start')).toHaveText('Resume');
   await page.close();
+});
+test('a swing on gold reports timing separately from aim', async ({ page }) => {
+  await visit(page);
+  await page.locator('#start').click();
+  const pitch = lineup[0]!;
+  await page.clock.fastForward(windup + pitch.flight - 160);
+  await expect(page.locator('#board')).toHaveAttribute('data-phase', 'contact');
+  await page.locator('#park').click({ position: { x: 12, y: 12 } });
+  await expect(page.locator('#hint')).toContainText('On time · Off target');
+  await page.clock.fastForward(2000);
+  await page.clock.fastForward(windup + lineup[1]!.flight - 300);
+  await expect(page.locator('#board')).toHaveAttribute('data-phase', 'flight');
+  await page.locator('#park').click();
+  await expect(page.locator('#hint')).toContainText('Too early');
 });

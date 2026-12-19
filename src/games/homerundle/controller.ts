@@ -6,8 +6,16 @@ import { soundEffects } from '../../platform/sound.ts';
 import { homerundle as game } from './meta.ts';
 import { battingInput } from './input.ts';
 import { fieldView, get } from './renderer.ts';
-import { score, labels, summary, validResult, type Result } from './scoring.ts';
-import { center, defaults, pitches, sliders, windup, type Pitch } from './simulation.ts';
+import { score, contactDetails, labels, summary, validResult, type Result } from './scoring.ts';
+import {
+  center,
+  dailySettings,
+  defaults,
+  pitches,
+  sliders,
+  windup,
+  type Pitch,
+} from './simulation.ts';
 
 export function mount() {
   const lifecycle = new AbortController(),
@@ -29,9 +37,10 @@ export function mount() {
     aim = center,
     raf = 0,
     timer = 0;
-  const config = () => (practice ? settings : defaults);
+  const config = () => (practice ? settings : dailySettings(seed));
   const lineup = () => pitches(seed, config());
   function stop() {
+    audio.stopMusic();
     cancelAnimationFrame(raf);
     clearTimeout(timer);
     running = false;
@@ -80,6 +89,11 @@ export function mount() {
         cell.textContent = value;
         row.append(cell);
       });
+      if (r.distance) {
+        const detail = document.createElement('small');
+        detail.textContent = contactDetails(r);
+        row.append(detail);
+      }
       list.append(row);
     });
     get('#results .metrics').hidden = get('#share').hidden = practice;
@@ -212,7 +226,10 @@ export function mount() {
     () => {
       play.blur();
       get('#board').scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      if (sound) audio.unlock();
+      if (sound) {
+        audio.unlock();
+        audio.music('homerundle');
+      }
       deliver();
     },
     { signal },
@@ -231,6 +248,7 @@ export function mount() {
       if (sound) {
         audio.unlock();
         audio.play(440, 660);
+        if (running) audio.music('homerundle');
       } else audio.close();
     },
     { signal },

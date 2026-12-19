@@ -26,17 +26,21 @@ test('practice sliders update size, timing and speed, and cutouts reject taps', 
   await page.clock.fastForward(1100);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'dark');
   await page.clock.fastForward(550);
-  await page.locator('.cut').first().click();
+  const cut = (await page.locator('.cut').first().boundingBox())!;
+  await page.mouse.click(
+    cut.x + (cut.x > field.x + 1 ? cut.width - 10 : 10),
+    cut.y + (cut.y > field.y + 1 ? cut.height - 10 : 10),
+  );
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'catch');
   await page.mouse.click(field.x + field.width * 0.53, field.y + field.height * 0.53);
   if (await page.locator('#feedback').isHidden())
     await page.mouse.click(field.x + field.width * 0.47, field.y + field.height * 0.47);
   await step(page, 'Next round');
-  await expect(page.locator('#actual-speed')).toContainText('205 px/s');
+  await expect(page.locator('#actual-speed')).toContainText('230 px/s');
   await step(page, 'Reset defaults');
-  await expect(page.locator('#actual-speed')).toContainText('155 px/s');
+  await expect(page.locator('#actual-speed')).toContainText('310 px/s');
 });
-const challenge = levels('flydle:' + day + ':v2');
+const challenge = levels('flydle:' + day + ':v3');
 
 async function visit(page: Page, url = route, at = '12:00:00') {
   const time = Date.parse(day + 'T' + at + 'Z');

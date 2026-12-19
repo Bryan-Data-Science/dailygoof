@@ -1,5 +1,5 @@
 import { flydle } from './meta.ts';
-import { position, phase, sprite, timing, field, type Point, type Level } from './simulation.ts';
+import { motion, phase, sprite, timing, field, type Point, type Level } from './simulation.ts';
 import type { Round } from '../../platform/storage.ts';
 
 // Capsules in fly.svg coordinates, including the eyes, abdomen, resting wings and feet.
@@ -19,9 +19,9 @@ const model = [
   [196, 23, 175, 52, 4],
 ] as const;
 
-export function distanceToFly(click: Point, fly: Point, size = sprite.width) {
+export function distanceToFly(click: Point, fly: Point, size = sprite.width, left = false) {
   const scale = size / 240;
-  const x = (click.x - fly.x) / scale + 120,
+  const x = ((left ? -1 : 1) * (click.x - fly.x)) / scale + 120,
     y = (click.y - fly.y) / scale + 100;
   let distance = Infinity;
   for (const [a, b, c, d, r] of model) {
@@ -54,8 +54,8 @@ export function evaluate(id: string, level: Level, elapsed: number, click: Point
       distance: null,
       click: null,
     };
-  const fly = position(level, elapsed);
-  const distance = distanceToFly(click, fly, level.size);
+  const fly = motion(level, elapsed);
+  const distance = distanceToFly(click, fly, level.size, fly.left);
   const radius = Math.hypot(fly.x - click.x, fly.y - click.y);
   const outcome =
     distance === 0

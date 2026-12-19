@@ -1,7 +1,7 @@
 import { flydle } from './meta.ts';
 import { numberText } from '../../platform/games.ts';
 import { total, type Progress, type Stats } from '../../platform/storage.ts';
-import { field, position, maxTotal, type Level, type Point } from './simulation.ts';
+import { field, motion, maxTotal, type Level, type Point } from './simulation.ts';
 import { distanceText, type Result } from './scoring.ts';
 
 export const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -22,6 +22,7 @@ export function renderer() {
   const board = get('#board'),
     fieldEl = get('#field'),
     target = get('#target'),
+    sprite = get('.fly'),
     mark = get('#mark'),
     action = get<HTMLButtonElement>('#action'),
     summary = get('#results'),
@@ -61,13 +62,21 @@ export function renderer() {
           '%;height:' +
           c.height / 4.8 +
           '%';
+        if (c.diagonal) {
+          wall.style.clipPath = 'polygon(0 0,100% 0,0 100%)';
+          wall.style.scale = (c.left ? 1 : -1) + ' ' + (c.top ? 1 : -1);
+          wall.style.backgroundImage =
+            'linear-gradient(to bottom right,transparent 49%,#fff1c1 49%),' +
+            'repeating-linear-gradient(135deg,#514554 0 8px,#5c505f 8px 16px)';
+        }
         return wall;
       }),
     );
     target.removeAttribute('style');
+    sprite.style.scale = '';
     if (practice) place(target, level.origin);
     else {
-      const large = level.cuts.find((c) => c.width === 400 && c.height === 240);
+      const large = level.cuts.find((c) => !c.diagonal && c.width === 400 && c.height === 240);
       if (large) target.style.top = large.top ? '65%' : '35%';
     }
     fieldEl.classList.toggle('shaped', practice || level.cuts.length > 0);
@@ -92,7 +101,8 @@ export function renderer() {
     }[state] as [string, number, number];
     text('#phase', name + ' · ' + Math.ceil((end - elapsed) / 1000) + 's');
     if (state === 'track') {
-      const { x, y } = position(level, elapsed);
+      const { x, y, left } = motion(level, elapsed);
+      sprite.style.scale = left ? '-1 1' : '1 1';
       // Transform in sprite-relative units so resizing never requires a layout read.
       target.style.transform = `translate3d(${((x - field.width / 2) * 100) / level.size}%,${((y - field.height / 2) * 100) / ((level.size * 5) / 6)}%,0)`;
     }
@@ -100,7 +110,8 @@ export function renderer() {
   }
   function reveal(p: Progress<Result>, level: Level) {
     const result = p.rounds.at(-1)!;
-    const fly = position(level, result.elapsed);
+    const fly = motion(level, result.elapsed);
+    sprite.style.scale = fly.left ? '-1 1' : '1 1';
     target.style.transform = '';
     place(target, fly);
     board.dataset.phase = 'reveal';

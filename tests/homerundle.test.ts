@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ballAt, pitches, defaults, box, center } from '../src/games/homerundle/simulation.ts';
-import { score, validResult } from '../src/games/homerundle/scoring.ts';
+import { score, contactDetails, validResult } from '../src/games/homerundle/scoring.ts';
 const seed = 'homerundle:2026-06-30:v1';
 const lineup = pitches(seed);
 test('daily pitch lineup has six styles and reproducible timing', () => {
@@ -43,4 +43,39 @@ test('distance, fence bonus, fouls, misses and timing', () => {
       assert.equal(miss.points, 0);
     }
   }
+});
+
+test('v2 defaults and the gold timing window agree at both edges', () => {
+  const current = pitches('homerundle:2026-06-30:v2');
+  assert.deepEqual(
+    current.map((p) => p.flight),
+    [601, 793, 954, 1128, 822, 1205, 1059, 625, 815, 974],
+  );
+  assert.deepEqual(defaults, {
+    speed: 120,
+    box: 75,
+    movement: 100,
+    gap: 2,
+    radius: 35,
+    window: 250,
+  });
+  for (const pitch of current) {
+    for (const offset of [-251, -250, -125, 0, 125, 250, 251]) {
+      const t = pitch.flight + offset;
+      const result = score('1', pitch, t, ballAt(pitch, t));
+      assert.equal(result.outcome !== 'miss', Math.abs(offset) <= 250);
+    }
+  }
+});
+
+test('the instructions and batting feedback match actual distances', () => {
+  const p = pitches('homerundle:2026-06-30:v2')[0]!;
+  const t = p.flight - 100;
+  const ball = ballAt(p, t);
+  const homer = score('h', p, t, ball);
+  const hit = score('h', p, t, { x: ball.x, y: ball.y + 25 });
+  assert.equal(homer.distance, 423);
+  assert.equal(hit.distance, 326);
+  assert.equal(contactDetails(hit), '24 ft short · 25 px off center · Swing 100 ms later');
+  assert.equal(contactDetails(homer), '73 ft past the fence · Centered · 100 ms from perfect');
 });

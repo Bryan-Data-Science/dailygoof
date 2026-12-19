@@ -2,8 +2,15 @@ import { randomSequence } from '../../platform/daily.ts';
 import { flydle } from './meta.ts';
 
 export type Point = { x: number; y: number };
-export type Cut = { left: boolean; top: boolean; width: number; height: number };
-export const defaults = { size: 48, speed: 130, watch: 3, wait: 3 };
+export type Cut = {
+  left: boolean;
+  top: boolean;
+  width: number;
+  height: number;
+  diagonal?: boolean;
+};
+const classic = { size: 48, speed: 130, watch: 3, wait: 3 };
+export const defaults = { ...classic, size: 75, speed: 260 };
 export type Level = {
   cuts: Cut[];
   size: number;
@@ -44,18 +51,46 @@ function rooms(rand: () => number) {
   return difficulty.map(() => choices.splice(Math.floor(rand() * choices.length), 1)[0]!);
 }
 
-export function playable({ x, y }: Point, cuts: Cut[], size = 0) {
-  return !cuts.some(
-    (c) =>
-      (c.left ? x : field.width - x) < c.width + size / 2 &&
-      (c.top ? y : field.height - y) < c.height + (size * 5) / 12,
-  );
+// Each v3 room removes four tile equivalents. Opposite corners leave
+// an open center lane even with the largest practice sprite.
+function angledRooms(rand: () => number) {
+  const choices: Cut[][] = [];
+  for (const left of [true, false])
+    for (const top of [true, false]) {
+      const slope = { left, top, width: 400, height: 240, diagonal: true };
+      for (const [width, height] of [
+        [200, 240],
+        [400, 120],
+      ] as const) {
+        choices.push([slope, { left: !left, top: !top, width, height }]);
+      }
+      if (left) choices.push([slope, { ...slope, left: false, top: !top }]);
+      choices.push([
+        { ...slope, width: 400, height: 360 },
+        { left: !left, top: !top, width: 200, height: 120 },
+      ]);
+    }
+  return difficulty.map(() => choices.splice(Math.floor(rand() * choices.length), 1)[0]!);
 }
 
-export function levels(seed: string, settings = defaults): Level[] {
+export function playable({ x, y }: Point, cuts: Cut[], size = 0) {
+  return !cuts.some((c) => {
+    const u = (c.left ? x : field.width - x) - size / 2;
+    const v = (c.top ? y : field.height - y) - (size * 5) / 12;
+    return c.diagonal ? u / c.width + v / c.height < 1 : u < c.width && v < c.height;
+  });
+}
+
+export function levels(seed: string, settings?: typeof defaults): Level[] {
   const legacy = seed.endsWith(':v1');
-  const maps = legacy ? null : rooms(randomSequence(seed + ':rooms'));
-  const { size, watch, wait } = legacy ? defaults : settings;
+  const v2 = seed.endsWith(':v2');
+  const maps = legacy ? null : (v2 ? rooms : angledRooms)(randomSequence(seed + ':rooms'));
+  const {
+    size,
+    watch,
+    wait,
+    speed: baseSpeed,
+  } = legacy ? classic : (settings ?? (v2 ? classic : defaults));
   const clock = {
     track: watch * 1000,
     catch: (watch + wait) * 1000,
@@ -63,13 +98,13 @@ export function levels(seed: string, settings = defaults): Level[] {
   };
   const rand = randomSequence(seed);
   return difficulty.map(([oldSpeed, catchRadius, closeRadius], i) => {
-    const speed = legacy ? oldSpeed : settings.speed + i * 25;
+    const speed = legacy ? oldSpeed : baseSpeed + i * (v2 ? 25 : 50);
     const cuts = maps?.[i] ?? [];
     const origin = { x: 100 + Math.floor(rand() * 600), y: 80 + Math.floor(rand() * 320) };
-    if (!playable(origin, cuts, 84)) {
+    if (!playable(origin, cuts, v2 ? 84 : 85)) {
       origin.x = field.width - origin.x;
-      if (!playable(origin, cuts, 84)) {
-        origin.x = cuts[0]!.left ? 500 : 300;
+      if (!playable(origin, cuts, v2 ? 84 : 85)) {
+        origin.x = v2 ? (cuts[0]!.left ? 500 : 300) : 400;
         origin.y = 240;
       }
     }
@@ -98,13 +133,31 @@ function bounce(level: Level, seconds: number) {
     hy = (level.size * 5) / 12;
   const epsilon = 1e-9;
   while (seconds > 0) {
-    let tx = ((vx > 0 ? field.width - hx : hx) - x) / vx;
-    let ty = ((vy > 0 ? field.height - hy : hy) - y) / vy;
+    let tx = vx === 0 ? Infinity : ((vx > 0 ? field.width - hx : hx) - x) / vx;
+    let ty = vy === 0 ? Infinity : ((vy > 0 ? field.height - hy : hy) - y) / vy;
+    let slope = Infinity,
+      nx = 0,
+      ny = 0;
     for (const cut of level.cuts) {
       const sx = cut.left ? 1 : -1,
         sy = cut.top ? 1 : -1;
       const dx = (cut.left ? x : field.width - x) - cut.width - hx;
       const dy = (cut.top ? y : field.height - y) - cut.height - hy;
+      if (cut.diagonal) {
+        // Inward normal of the sloped edge. Test the nearest sprite corner.
+        const a = sx * cut.height,
+          b = sy * cut.width;
+        const approach = a * vx + b * vy;
+        if (approach < -epsilon) {
+          const hit = -(dx * cut.height + dy * cut.width + cut.width * cut.height) / approach;
+          if (hit >= -epsilon && hit < slope) {
+            slope = hit;
+            nx = a;
+            ny = b;
+          }
+        }
+        continue;
+      }
       const hitX = -dx / (sx * vx),
         hitY = -dy / (sy * vy);
       if (vx * sx < 0 && hitX >= -epsilon && dy + hitX * vy * sy <= epsilon)
@@ -112,21 +165,33 @@ function bounce(level: Level, seconds: number) {
       if (vy * sy < 0 && hitY >= -epsilon && dx + hitY * vx * sx <= epsilon)
         ty = Math.min(ty, hitY);
     }
-    const dt = Math.max(0, Math.min(seconds, tx, ty));
+    const dt = Math.max(0, Math.min(seconds, tx, ty, slope));
     x += vx * dt;
     y += vy * dt;
     seconds -= dt;
+    if (slope <= dt + epsilon) {
+      if (Math.min(tx, ty) <= dt + epsilon) {
+        vx = -vx;
+        vy = -vy;
+      } else {
+        const factor = (2 * (vx * nx + vy * ny)) / (nx * nx + ny * ny);
+        vx -= factor * nx;
+        vy -= factor * ny;
+      }
+      continue;
+    }
     if (tx <= dt + epsilon) vx = -vx;
     if (ty <= dt + epsilon) vy = -vy;
   }
-  return { x, y };
+  return { x, y, left: vx < 0 };
 }
 
 // Fold the unbounded trajectory into a rectangle. No simulation step or accumulated error.
-export function position(level: Level, ms: number): Point {
+export function motion(level: Level, ms: number) {
   if (level.cuts.length) return bounce(level, ms / 1000);
   const { origin, velocity } = level;
   return {
+    left: false, // Original rectangular challenges always faced right.
     x: reflect(
       origin.x + (velocity.x * ms) / 1000,
       sprite.width / 2,
@@ -138,6 +203,10 @@ export function position(level: Level, ms: number): Point {
       field.height - sprite.height / 2,
     ),
   };
+}
+export function position(level: Level, ms: number): Point {
+  const { x, y } = motion(level, ms);
+  return { x, y };
 }
 export function phase(ms: number, timingOverride = timing) {
   if (ms < timingOverride.track) return 'track';

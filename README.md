@@ -69,15 +69,15 @@ The store validates schema v1, migrates legacy v0 attempt/settings flags on read
 
 ## Flydle tuning
 
-The field is 800 × 480 logical pixels. In `simulation.ts`, `sprite` defines the 48 × 40 model. Keep the CSS size, SVG aspect ratio and model coordinates aligned when changing it. The v2 defaults below apply to new daily challenges. In practice, adjust fly width, starting speed, watch time and wait time before each round. Speed increases by 25 logical px/s per round. Sliders keep their values until reset or page reload.
+The field is 800 × 480 logical pixels. In `simulation.ts`, `sprite` defines the 48 × 40 model. Keep the CSS size, SVG aspect ratio and model coordinates aligned when changing it. The v3 fly is 75 logical pixels wide. Its orientation and hitbox follow horizontal travel. In practice, adjust fly width, starting speed, watch time and wait time before each round. Speed increases by 50 logical px/s per round. Sliders keep their values until reset or page reload.
 
 | Round | Speed (px/s) | Catch radius | Close radius |
 | --- | ---: | ---: | ---: |
-| 1 | 130 | 82 | 155 |
-| 2 | 155 | 74 | 143 |
-| 3 | 180 | 68 | 132 |
+| 1 | 260 | 82 | 155 |
+| 2 | 310 | 74 | 143 |
+| 3 | 360 | 68 | 132 |
 
-The v2 generator samples three distinct rooms from a 4 × 4 grid with one corner or two opposite corners removed. Each room keeps 12–15 tiles and at least a two-tile-wide path. Motion is calculated from the start by finding successive wall impacts, allowing for the width and height of the fly. Striped tiles reject taps. Existing v1 games finish on their original rectangular field. The simulation reads monotonic elapsed time. Rendering samples it once per animation frame. Pointer coordinates are scaled from the actual field rectangle, and the event timestamp determines the exact freeze point. With default settings, the visible interval is [0, 3) seconds, blackout is [3, 6), one catch is allowed in [6, 11), and 11 seconds is a timeout.
+The v3 generator selects three distinct rooms with opposite corners cut away, including at least one diagonal edge. The cutouts cover four of sixteen tiles by area. Angled walls reflect velocity along the wall normal. Motion is calculated from the start by finding successive wall impacts, allowing for the width and height of the fly. Striped tiles reject taps. Existing v1 and v2 games keep their original layouts and speeds. The simulation reads monotonic elapsed time. Rendering samples it once per animation frame. Pointer coordinates are scaled from the actual field rectangle, and the event timestamp determines the exact freeze point. With default settings, the visible interval is [0, 3) seconds, blackout is [3, 6), one catch is allowed in [6, 11), and 11 seconds is a timeout.
 
 In `scoring.ts`, capsules approximate the body, eyes, wings, antennae and feet in the SVG’s resting pose. Wing flutter is decorative. Distance `d` is the minimum nonnegative distance to any capsule surface in logical pixels. A direct hit gives zero distance and PERFECT. Otherwise, center distance selects CAUGHT, CLOSE or MISS using the two inclusive radii. The rings explain the categories only after the reveal.
 
@@ -99,7 +99,7 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-The ballpark, pitcher, baseball, bat, sun logo, kitchen, fly, chopsticks, splat and icons are original vector artwork. Sound cues are synthesized locally with Web Audio after opt-in. Run `npm run poster` to regenerate the checked-in WebP thumbnail after editing the SVGs. Sharp is only used at development time.
+The ballpark, pitcher, baseball, bat, sun logo, kitchen, fly, chopsticks, splat and icons are original vector artwork. The music, buzz and sound cues are synthesized locally with Web Audio after opt-in. Each game loops its own tune during play. The fly buzz stops when the kitchen goes dark. Run `npm run poster` to regenerate the checked-in WebP thumbnail after editing the SVGs. Sharp is only used at development time.
 
 [Lilita One](https://fontsource.org/fonts/lilita-one) and [DM Sans](https://fontsource.org/fonts/dm-sans) are bundled locally from Fontsource under the SIL Open Font License 1.1. Copyright and license texts are included in [public/licenses](public/licenses).
 
@@ -107,4 +107,4 @@ The ballpark, pitcher, baseball, bat, sun logo, kitchen, fly, chopsticks, splat 
 
 [Homerundle](src/pages/games/homerundle.astro) gives you ten pitches from behind home plate. Move the circle with the mouse and click or press Space to swing. Touch players tap the ball directly. The gold strike zone marks the timing window. Fair hits earn one point per foot, with a 10× multiplier at 350 feet or more. The maximum is 500 feet and 5,000 points per pitch. Misses and fouls earn zero.
 
-The v1 generator shuffles six pitch families, varying speed, break direction and target. The renderer and scorer sample the same trajectory in a 960 × 600 field. Practice settings apply to the next pitch and stay in memory. Defaults are 100% speed, 2 seconds of feedback before the next windup, 100% box size and movement, a 50-unit sweet spot radius and ±150 ms timing tolerance. Each windup lasts 850 ms. Simulation, input, rendering and scoring live in `src/games/homerundle/`. Both games share the sound helper in `src/platform/`.
+The v2 generator shuffles six pitch families, varying speed, break direction and target. The renderer and scorer sample the same trajectory in a 960 × 600 field. Practice settings apply to the next pitch and stay in memory. Defaults are 120% speed, 2 seconds of feedback before the next windup, 75% box size, 100% movement, a 35 px sweet spot radius and ±250 ms timing tolerance. Saved v1 games retain their original settings. The timing bar beneath the box and scoring use the same gold window. A fair hit travels `round(20 + 480 × (1 − timing²) × (1 − error²))` feet. Timing is the offset divided by tolerance. Error is the distance from the ball center divided by the sum of the sweet spot radius and 16 px of contact allowance. The recap shows distance relative to the fence, aim error and timing feedback. Each windup lasts 850 ms. Simulation, input, rendering and scoring live in `src/games/homerundle/`. Both games share the sound helper in `src/platform/`.

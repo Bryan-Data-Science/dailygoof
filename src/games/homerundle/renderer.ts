@@ -1,6 +1,15 @@
 import { numberText } from '../../platform/games.ts';
-import { ballAt, box, windup, type Settings, type Point, type Pitch } from './simulation.ts';
-import { labels, type Result } from './scoring.ts';
+import {
+  ballAt,
+  inWindow,
+  release,
+  box,
+  windup,
+  type Settings,
+  type Point,
+  type Pitch,
+} from './simulation.ts';
+import { contactDetails, labels, type Result } from './scoring.ts';
 
 export const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -26,16 +35,48 @@ export function fieldView() {
     aim.style.width = xPct(2 * s.radius);
     zone.style.width = xPct(size.width);
     zone.style.height = yPct(size.height);
+    meter.style.top = yPct(375 + size.height / 2 + 19);
   }
-  function pose(time: number) {
-    const lift = reduced.matches ? 0 : Math.sin(Math.PI * Math.min(1, Math.max(0, -time / windup)));
-    const follow = reduced.matches ? 0 : Math.min(1, Math.max(0, time / 180));
-    get('#throw-arm').setAttribute(
-      'transform',
-      'rotate(' + (-85 * lift - 110 * follow) + ' 465 203)',
+  // Move the joints through set, knee lift, stride, release and follow-through.
+  // The ball leaves the hand at the trajectory's exact starting coordinate.
+  function pose(time: number, origin = release) {
+    const ease = (from: number, to: number) => {
+      const u = Math.max(0, Math.min(1, (time - from) / (to - from)));
+      return reduced.matches ? 0 : u * u * (3 - 2 * u);
+    };
+    const lift = ease(-windup, -465) - ease(-465, -60);
+    const stride = ease(-450, 0) - ease(300, 660);
+    const load = ease(-480, -115);
+    const throwBall = ease(-115, 0);
+    const follow = ease(0, 210);
+    const lean = 7 * lift - 9 * follow;
+    const attr = (id: string, key: string, value: string) => get('#' + id).setAttribute(key, value);
+    const kx = 493 - 22 * lift + 4 * stride,
+      ky = 268 - 30 * lift;
+    const fx = 500 - 20 * lift + 10 * stride,
+      fy = 290 - 31 * lift + 3 * stride;
+    const leg = 'M486 246L' + kx + ' ' + ky + 'L' + fx + ' ' + fy;
+    attr('leg-line', 'd', leg);
+    attr('leg-fill', 'd', leg);
+    attr(
+      'sock',
+      'd',
+      'M' + (kx * 0.75 + fx * 0.25) + ' ' + (ky * 0.75 + fy * 0.25) + 'L' + fx + ' ' + fy,
     );
-    get('#front-leg').setAttribute('transform', 'rotate(' + -52 * lift + ' 483 237)');
-    get('#torso').setAttribute('transform', 'rotate(' + (12 * lift - 8 * follow) + ' 480 237)');
+    attr('shoe', 'transform', 'translate(' + fx + ' ' + fy + ')');
+    attr('torso', 'transform', 'rotate(' + lean + ' 480 245)');
+    attr('glove', 'transform', 'rotate(' + (-40 * stride + 12 * lift) + ' 497 215)');
+    const ex = 457 - 14 * load + 8 * throwBall + 10 * follow,
+      ey = 232 - 21 * load - 10 * lift + 14 * follow;
+    const hx = 478 - 44 * load + (origin.x - 434) * throwBall + (485 - origin.x) * follow;
+    const hy =
+      218 - 23 * load - 8 * lift + (origin.y - 195) * throwBall + (233 - origin.y) * follow;
+    const arm = 'M465 214L' + ex + ' ' + ey + 'L' + hx + ' ' + hy;
+    attr('arm-line', 'd', arm);
+    attr('arm-fill', 'd', arm);
+    attr('sleeve', 'd', 'M465 214L' + (465 + ex) / 2 + ' ' + (214 + ey) / 2);
+    attr('held', 'cx', String(hx));
+    attr('held', 'cy', String(hy));
     get('#held').style.visibility = time >= 0 ? 'hidden' : 'visible';
   }
   function draw(p: Point, radius: number, time: number) {
@@ -56,17 +97,21 @@ export function fieldView() {
     get('#start').hidden = !ready;
     bar.style.transform = '';
     needle.style.left = '0%';
-    if (ready) cue('Aim the dark circle at the ball', 'Click or tap as the box turns gold.');
+    if (ready)
+      cue('Aim the dark circle at the ball', 'Swing when the needle reaches the center mark.');
     else cue('Windup…', 'Watch the pitcher.');
   }
   function frame(p: Pitch, t: number) {
-    pose(t);
+    pose(t, p.origin);
     if (t < 0) return;
     const offset = t - p.flight;
-    const phase = Math.abs(offset) <= p.settings.window ? 'contact' : 'flight';
+    const phase = inWindow(p, t) ? 'contact' : 'flight';
     if (board.dataset.phase !== phase) {
       board.dataset.phase = phase;
-      cue(phase === 'contact' ? 'Swing!' : 'Track the ball', 'Aim and click, tap or press Space.');
+      cue(
+        phase === 'contact' ? 'In range!' : 'Track the ball',
+        'Swing as the needle crosses the center mark.',
+      );
     }
     const point = ballAt(p, t);
     ball.hidden = shadow.hidden = false;
@@ -81,25 +126,29 @@ export function fieldView() {
   function feedback(p: Pitch, t: number, r: Result, point: Point) {
     board.dataset.phase = 'feedback';
     shadow.hidden = true;
-    const timing =
+    const reason =
       r.offset === null
         ? 'No swing'
-        : r.offset === 0
-          ? 'On time'
-          : Math.abs(r.offset) + ' ms ' + (r.offset < 0 ? 'early' : 'late');
-    cue(p.kind + ' · ' + labels[r.outcome], timing + ' · +' + numberText(r.points) + ' pts');
+        : !inWindow(p, t)
+          ? t < p.flight
+            ? 'Too early'
+            : 'Too late'
+          : r.outcome === 'miss'
+            ? 'On time · Off target'
+            : 'Outside the lines';
+    cue(p.kind + ' · ' + labels[r.outcome], contactDetails(r) || reason + ' · 0 pts');
     call.dataset.outcome = r.outcome;
     get('#call strong').textContent = labels[r.outcome];
     get('#call span').textContent = r.distance
       ? r.distance + ' ft · +' + numberText(r.points)
-      : timing + ' · 0 pts';
+      : reason + ' · 0 pts';
     if (r.offset !== null && !reduced.matches)
       get('#bat').animate(
         [
-          { rotate: '60deg', left: '77%', top: '52%' },
-          { rotate: '12deg', left: xPct(point.x - 58), top: yPct(point.y - 32), offset: 0.22 },
-          { rotate: '-95deg', left: '10%', top: '60%', offset: 0.63 },
-          { rotate: '60deg', left: '77%', top: '52%' },
+          { rotate: '112deg', left: '5%', top: '63%' },
+          { rotate: '171deg', left: xPct(point.x - 58), top: yPct(point.y - 32), offset: 0.22 },
+          { rotate: '255deg', left: '77%', top: '60%', offset: 0.63 },
+          { rotate: '112deg', left: '5%', top: '63%' },
         ],
         { duration: 440, easing: 'ease-out' },
       );

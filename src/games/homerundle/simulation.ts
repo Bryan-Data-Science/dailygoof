@@ -4,14 +4,14 @@ import { homerundle } from './meta.ts';
 export type Point = { x: number; y: number };
 export const field = { width: 960, height: 600 };
 export const center = { x: 480, y: 375 };
-export const release = { x: 432, y: 170 };
+export const release = { x: 448, y: 185 };
 export const windup = 850;
 export const sliders = [
-  { key: 'speed', title: 'Pitch speed', unit: '%', min: 50, max: 180, step: 5, value: 100 },
+  { key: 'speed', title: 'Pitch speed', unit: '%', min: 50, max: 180, step: 5, value: 120 },
   { key: 'gap', title: 'Time between pitches', unit: ' s', min: 1, max: 6, step: 0.25, value: 2 },
-  { key: 'box', title: 'Box size', unit: '%', min: 65, max: 125, step: 5, value: 100 },
+  { key: 'box', title: 'Box size', unit: '%', min: 65, max: 125, step: 5, value: 75 },
   { key: 'movement', title: 'Pitch movement', unit: '%', min: 0, max: 175, step: 5, value: 100 },
-  { key: 'radius', title: 'Sweet spot radius', unit: ' px', min: 20, max: 85, step: 5, value: 50 },
+  { key: 'radius', title: 'Sweet spot radius', unit: ' px', min: 20, max: 85, step: 5, value: 35 },
   {
     key: 'window',
     title: 'Timing tolerance',
@@ -19,7 +19,7 @@ export const sliders = [
     min: 70,
     max: 250,
     step: 10,
-    value: 150,
+    value: 250,
   },
 ] as const;
 export type Settings = Record<(typeof sliders)[number]['key'], number>;
@@ -41,6 +41,7 @@ const profiles = {
 };
 export type Kind = keyof typeof profiles;
 export type Pitch = {
+  origin: Point;
   kind: Kind;
   target: Point;
   side: number;
@@ -50,7 +51,15 @@ export type Pitch = {
   settings: Settings;
 };
 
-export function pitches(seed: string, settings = defaults): Pitch[] {
+export function dailySettings(seed: string) {
+  return seed.endsWith(':v1')
+    ? { ...defaults, speed: 100, box: 100, radius: 50, window: 150 }
+    : defaults;
+}
+export function inWindow(p: Pitch, t: number) {
+  return Math.abs(t - p.flight) <= p.settings.window;
+}
+export function pitches(seed: string, settings = dailySettings(seed)): Pitch[] {
   const random = randomSequence(seed);
   const bag: Kind[] = [
     'Fastball',
@@ -70,6 +79,7 @@ export function pitches(seed: string, settings = defaults): Pitch[] {
     const profile = profiles[kind];
     const breakScale = (settings.movement / 100) * (0.82 + 0.36 * random());
     return {
+      origin: seed.endsWith(':v1') ? { x: 432, y: 170 } : release,
       kind,
       settings: { ...settings },
       side: profile.side * breakScale * (random() < 0.5 ? -1 : 1),
@@ -102,11 +112,11 @@ export function ballAt(p: Pitch, elapsed: number) {
   const past = Math.max(0, elapsed - p.flight) / 150;
   return {
     x:
-      release.x +
-      (p.target.x - release.x) * depth +
+      p.origin.x +
+      (p.target.x - p.origin.x) * depth +
       p.side * bend +
       (p.target.x - center.x) * past * 0.18,
-    y: release.y + (p.target.y - release.y) * depth - p.lift * arc + past * 36,
+    y: p.origin.y + (p.target.y - p.origin.y) * depth - p.lift * arc + past * 36,
     radius: 7 + 19 * depth + past * 18,
   };
 }

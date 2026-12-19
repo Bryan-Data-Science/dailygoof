@@ -4,6 +4,7 @@ import { challengeId, utcDay, nextReset, timeLeft, dayNumber } from '../src/plat
 import {
   field,
   levels,
+  motion,
   phase,
   position,
   reflect,
@@ -136,4 +137,40 @@ test('falloff stays bounded and monotone across the whole field', () => {
     previous = value;
   }
   assert.equal(points(null), 0);
+});
+
+test('v3 angled rooms keep the fly inside at full speed and mirror its hitbox', () => {
+  const daily = levels('flydle:2026-06-30:v3');
+  assert.deepEqual(
+    daily.map((l) => Math.round(Math.hypot(l.velocity.x, l.velocity.y))),
+    [260, 310, 360],
+  );
+  assert.ok(daily.every((l) => l.size === 75));
+  for (let day = 0; day < 100; day++) {
+    const maps = levels('flydle:' + day + ':v3', { size: 84, speed: 450, watch: 8, wait: 6 });
+    for (const level of maps) {
+      assert.equal(
+        level.cuts.reduce((sum, c) => sum + c.width * c.height * (c.diagonal ? 0.5 : 1), 0),
+        (field.width * field.height) / 4,
+      );
+      for (let t = 0; t < 19000; t += 87) {
+        const pt = motion(level, t);
+        assert.ok(playable(pt, level.cuts, level.size - 0.001));
+        assert.ok(pt.x >= 41.999 && pt.x <= 758.001 && pt.y >= 34.999 && pt.y <= 445.001);
+        const next = motion(level, t + 0.001);
+        assert.equal(pt.left, next.x < pt.x);
+      }
+    }
+  }
+  const l = {
+    ...daily[0]!,
+    origin: { x: 500, y: 240 },
+    velocity: { x: 100, y: 0 },
+    cuts: [{ left: true, top: true, width: 400, height: 240, diagonal: true }],
+  };
+  assert.equal(motion(l, 2600).left, false);
+  assert.equal(motion(l, 2700).left, true);
+  const fly = motion(l, 6600);
+  const click = { x: fly.x - 28, y: fly.y - 6 };
+  assert.equal(evaluate('1', l, 6600, click).distance, distanceToFly(click, fly, l.size, true));
 });

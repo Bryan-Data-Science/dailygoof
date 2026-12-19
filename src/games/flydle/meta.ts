@@ -1,7 +1,7 @@
 export const flydle = {
   id: 'flydle',
   name: 'Flydle',
-  version: 2,
+  version: 3,
   route: '/games/flydle/',
   available: true,
   rounds: 3,

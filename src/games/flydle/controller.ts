@@ -40,7 +40,7 @@ export function mount() {
       get('#value-' + key).textContent = input.value;
     }
     challenge = levels(practiceSeed, settings);
-    get('#actual-speed').textContent = settings.speed + 25 * p.rounds.length + ' px/s this round';
+    get('#actual-speed').textContent = settings.speed + 50 * p.rounds.length + ' px/s this round';
     view.ready(p, challenge[p.rounds.length]!, true);
   }
   tuning.addEventListener('input', tune, { signal });
@@ -147,6 +147,7 @@ export function mount() {
     const result = evaluate(p.active, level, elapsed, click);
     p = finish(p, result);
     if (!practice) db.save(game, p);
+    sounds.stopMusic();
     stage = 'reveal';
     view.reveal(p, level);
     refreshControls();
@@ -164,6 +165,7 @@ export function mount() {
       return;
     }
     if (sound && state !== lastPhase) {
+      sounds.buzzing(state === 'track');
       if (state === 'dark') sounds.play(320);
       if (state === 'catch') sounds.play(770, 920);
     }
@@ -188,7 +190,10 @@ export function mount() {
       if (p.rounds.length === game.rounds) return;
     }
     announce();
-    if (sound) sounds.unlock();
+    if (sound) {
+      sounds.unlock();
+      sounds.music('flydle');
+    }
     p = start(game, p, Date.now() + timing.end);
     if (!practice) db.save(game, p);
     stage = 'running';
@@ -250,6 +255,10 @@ export function mount() {
       if (sound) {
         sounds.unlock();
         sounds.play(580);
+        if (started !== null) {
+          sounds.music('flydle');
+          sounds.buzzing(lastPhase === 'track');
+        }
       } else sounds.close();
     },
     { signal },

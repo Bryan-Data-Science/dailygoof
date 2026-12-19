@@ -1,7 +1,7 @@
 export const homerundle = {
   id: 'homerundle',
   name: 'Homerundle',
-  version: 1,
+  version: 2,
   route: '/games/homerundle/',
   available: true,
   rounds: 10,
@@ -16,8 +16,8 @@ export const homerundle = {
       text: 'Move your mouse to aim the dark circle. On a phone, tap directly on the ball to aim and swing in one move.',
     },
     {
-      title: 'Swing on gold',
-      text: 'Click or press Space when the ball crosses the plate. The box turns gold during the hitting window. Each pitch gives you one swing.',
+      title: 'Time your swing',
+      text: 'Click, tap or press Space once per pitch. The box turns gold when you can hit. Aim for the middle of the gold band on the bar below it.',
     },
     {
       title: 'Go deep',
