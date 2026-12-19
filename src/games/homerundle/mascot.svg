@@ -10,7 +10,7 @@
  <path d="M143 169L184 181M232 178L263 164" stroke-width="12"/>
  <path d="M159 258Q216 272 264 243Q253 305 211 303Q178 302 159 258Z" fill="#211d2c"/>
  <path d="M186 286Q210 268 241 285Q218 310 186 286Z" fill="#ff8479" stroke="none"/>
- <path d="M151 265l14-17M287 238l12-8m-9 19 14-9" stroke-width="7"/>
+ <path d="M151 265l14-17" stroke-width="7"/>
  <path d="M40 157Q31 32 163 28Q261 26 281 125Q162 117 40 157" fill="#f44435"/>
  <path d="M51 132Q63 37 164 35C129 50 102 91 107 122Z" stroke="none" fill="#bb313b"/>
  <path d="M101 133Q94 68 155 31M166 29Q209 32 231 107" stroke-width="5"/>

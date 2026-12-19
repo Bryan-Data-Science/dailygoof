@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Astro. The routes are `/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
+Open the local address printed by Astro. The routes are `/`, `/games/hotdog-boy/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
 
 ## Verify
 
@@ -99,7 +99,11 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-The ballpark, pitcher, baseball, bat, sun logo, kitchen, fly, chopsticks, splat and icons are original vector artwork. The music, buzz and sound cues are synthesized locally with Web Audio after opt-in. Flydle has a distinct tune per round. Homerundle loops an original ballpark rock arrangement. The fly buzz stops when the kitchen goes dark. Run `npm run poster` to regenerate the checked-in WebP thumbnail after editing the SVGs. Sharp is only used at development time.
+All three games use original vector artwork. Sound is opt-in. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. No commercial recordings are used.
+
+The two local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
+
+ Run `npm run poster` to regenerate the checked-in WebP thumbnails after editing the SVGs. Sharp is only used at development time.
 
 [Lilita One](https://fontsource.org/fonts/lilita-one) and [DM Sans](https://fontsource.org/fonts/dm-sans) are bundled locally from Fontsource under the SIL Open Font License 1.1. Copyright and license texts are included in [public/licenses](public/licenses).
 
@@ -107,4 +111,13 @@ The ballpark, pitcher, baseball, bat, sun logo, kitchen, fly, chopsticks, splat 
 
 [Homerundle](src/pages/games/homerundle.astro) gives you ten pitches from behind home plate. Move the circle with the mouse and click or press Space to swing. Touch players tap the ball directly. The gold strike zone marks the timing window. Fair hits earn one point per foot, with a 10× multiplier at 350 feet or more. The maximum is 500 feet and 5,000 points per pitch. Misses and fouls earn zero.
 
-The v2 generator shuffles six pitch families, varying speed, break direction and target. The renderer and scorer sample the same trajectory in a 960 × 600 field. Practice settings apply to the next pitch and stay in memory. Defaults are 120% speed, 2 seconds of feedback before the next windup, 75% box size, 100% movement, a 35 px sweet spot radius and ±250 ms timing tolerance. Saved v1 games retain their original settings. The timing bar beneath the box and scoring use the same gold window. A fair hit travels `round(20 + 480 × (1 − timing²) × (1 − error²))` feet. Timing is the offset divided by tolerance. Error is the distance from the ball center divided by the sum of the sweet spot radius and 16 px of contact allowance. The field shows swing timing directly beneath the result, with distance for fair balls or an off-target indication for missed aim. The recap lists pitch, result, distance and points. Each windup lasts 850 ms. Simulation, input, rendering and scoring live in `src/games/homerundle/`. Both games share the sound helper in `src/platform/`.
+The v2 generator shuffles six pitch families, varying speed, break direction and target. The renderer and scorer sample the same trajectory in a 960 × 600 field. Practice settings apply to the next pitch and stay in memory. Defaults are 120% speed, 2 seconds of feedback before the next windup, 75% box size, 100% movement, a 35 px sweet spot radius and ±250 ms timing tolerance. Saved v1 games retain their original settings. The timing bar beneath the box and scoring use the same gold window. A fair hit travels `round(20 + 480 × (1 − timing²) × (1 − error²))` feet. Timing is the offset divided by tolerance. Error is the distance from the ball center divided by the sum of the sweet spot radius and 16 px of contact allowance. The field shows swing timing directly beneath the result, with distance for fair balls or an off-target indication for missed aim. The recap lists pitch, result, distance and points. Each windup lasts 850 ms. Simulation, input, rendering and scoring live in `src/games/homerundle/`. All games share the sound helper in `src/platform/`.
+
+
+## Hotdog Boy
+
+[Hotdog Boy](src/pages/games/hotdog-boy.astro) and Flydle share round controls, persistence, timeout recovery, results and sharing in `src/platform/rounds.ts` and `src/platform/roundResults.ts`. Each game supplies its own simulation, input, audio and rendering. The game navigation in `GameRail.astro` lists the other available games and switches to horizontal scrolling on narrow screens.
+
+Hotdog Boy v1 uses an 800 × 500 field. After a 480 ms squeeze and 350 ms launch, the hot dog stays above the screen for 1.8 seconds plus or minus 0.2, 0.75 or 1.45 seconds, selected by the daily seed. It returns at 550, 790 or 1,030 logical px/s with 480 px/s² acceleration. One tap, click or Space press freezes the result at the event timestamp. A tap before re-entry or a timeout scores zero.
+
+Distance is measured vertically from the bun center. Up to 20% of the 64 px range earns PERFECT and 1,000 points. Up to 60% earns CAUGHT. Less than 100% beyond that earns SAVED. Both partial outcomes score `round(1000 × (1 − distance / range))`, with a minimum of one. Anything else is a drop. Practice sliders adjust the starting speed, increase per round, mean wait, variation and catch range. Variation is capped to allow at least 150 ms above the screen.

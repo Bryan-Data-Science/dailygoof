@@ -1,0 +1,54 @@
+---
+import { numberText, type Game } from '../platform/games';
+import Icon from './Icon.astro';
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+---
+
+<section id="results" class="panel" aria-labelledby="summary" hidden>
+  <h2 id="summary" tabindex="-1">
+    Daily results
+  </h2>
+  <p class="grand">
+    <strong id="score"></strong> / {numberText(game.maxPoints * game.rounds)}
+  </p>
+  <ol>
+    {Array.from({ length: game.rounds }, (_, i) => (
+      <li>
+        <span>Round {i + 1}</span>
+        <b class="outcome"></b>
+        <span class="measurement"></span>
+        <strong></strong>
+      </li>
+    ))}
+  </ol>
+  <dl class="metrics">
+    <div>
+      <dt>Day streak</dt>
+      <dd id="streak"></dd>
+    </div>
+    <div>
+      <dt>Personal best</dt>
+      <dd id="best"></dd>
+    </div>
+    <div>
+      <dt>Daily average</dt>
+      <dd id="average"></dd>
+    </div>
+    <div>
+      <dt>Days played</dt>
+      <dd id="played"></dd>
+    </div>
+  </dl>
+  <button class="cta" id="share">
+    <Icon name="share" />
+    Share results
+  </button>
+  <span role="status" id="share-note"></span>
+  <textarea aria-label="Results to copy" id="manual" rows="9" readonly hidden></textarea>
+  <button class="cta" id="again" hidden>
+    Practice again
+  </button>
+</section>

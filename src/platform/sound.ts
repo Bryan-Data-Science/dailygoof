@@ -57,7 +57,15 @@ export function soundEffects() {
     }
     buzz = loop(buffer);
   }
+  let theme: HTMLAudioElement | undefined;
+  function track(url: string) {
+    theme ??= new Audio(url);
+    theme.volume = 0.42;
+    theme.loop = true;
+    void theme.play().catch(() => {});
+  }
   function stopMusic() {
+    theme?.pause();
     buzzing(false);
     song?.stop();
     song = undefined;
@@ -67,5 +75,5 @@ export function soundEffects() {
     if (audio) void audio.close().catch(() => {});
     audio = undefined;
   }
-  return { unlock, play, close, music, buzzing, stopMusic };
+  return { unlock, play, close, track, music, buzzing, stopMusic };
 }

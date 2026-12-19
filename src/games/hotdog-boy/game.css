@@ -1,0 +1,103 @@
+@import '../../styles/rounds.css';
+#hotdog-boy #challenge {
+  background: #bceafc;
+}
+#hotdog-boy .hud {
+  background: #fffefa;
+}
+#hotdog-boy #phase {
+  font: 1.4em var(--display);
+}
+#hotdog-boy #field {
+  position: relative;
+  aspect-ratio: 8/5;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  background: #75d5fa;
+}
+#field svg {
+  width: 100%;
+  display: block;
+  pointer-events: none;
+}
+[data-phase='playing'] #field {
+  touch-action: none;
+  cursor: pointer;
+}
+#hotdog-boy [data-phase='playing'] .controls {
+  justify-content: center;
+  text-align: center;
+}
+#hotdog-boy .scene {
+  container-type: inline-size;
+}
+#hotdog-boy #action {
+  white-space: nowrap;
+}
+#hotdog-boy .controls {
+  min-height: 90px;
+}
+#hotdog-boy .controls #explain {
+  font-weight: 750;
+}
+#hotdog-boy #call {
+  position: absolute;
+  inset: 11% 3% auto;
+  text-align: center;
+  rotate: -5deg;
+  font: 11cqw/0.96 var(--display);
+  -webkit-text-stroke: 1.65cqw white;
+  paint-order: stroke fill;
+  filter: drop-shadow(0.5cqw 0.7cqw 0 #33202c);
+  animation: cheer 0.21s ease-out;
+}
+#hotdog-boy [data-type='DROPPED'] {
+  color: #d72329;
+}
+#hotdog-boy #call[data-type='DROPPED'] {
+  font-size: 8cqw;
+  text-wrap: balance;
+}
+#hotdog-boy #call[data-type='SAVED'] {
+  color: #201921;
+}
+#hotdog-boy #call[data-type='CAUGHT'] {
+  color: #ffdb26;
+  -webkit-text-stroke-color: #33202c;
+  filter: drop-shadow(0 0.5cqw 0 #fff);
+}
+@keyframes cheer {
+  from {
+    scale: 0.7;
+    opacity: 0.2;
+  }
+}
+#hotdog-boy #results li {
+  grid-template-columns: 1fr 1.3fr 1.4fr 0.8fr;
+}
+@media (max-width: 700px) {
+  #hotdog-boy h1 {
+    font-size: clamp(1.26rem, 6.3vw, 2.23rem);
+  }
+  #hotdog-boy .tools {
+    font-size: 0.78rem;
+  }
+  #hotdog-boy #phase {
+    font-size: 1.15em;
+  }
+  #hotdog-boy #results .outcome {
+    font-size: clamp(0.85rem, 3.5vw, 1.2rem);
+  }
+  #hotdog-boy .controls {
+    min-height: 115px;
+  }
+}
+@media (max-width: 355px) {
+  #hotdog-boy .tools a {
+    font-size: 0;
+  }
+  #hotdog-boy .tools a svg {
+    display: block;
+  }
+}

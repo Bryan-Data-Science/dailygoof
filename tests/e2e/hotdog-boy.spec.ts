@@ -1,0 +1,72 @@
+import { test, expect, type Page } from '@playwright/test';
+import { levels } from '../../src/games/hotdog-boy/simulation.ts';
+const date = '2026-06-30';
+const daily = levels('hotdog-boy:' + date + ':v1');
+async function open(page: Page) {
+  const t = Date.parse(date + 'T12:00:00Z');
+  await page.clock.install({ time: t - 10000 });
+  await page.clock.pauseAt(t);
+  await page.goto('/games/hotdog-boy/');
+  await expect(page.locator('#action')).toBeEnabled();
+}
+test('a perfect catch, a partial catch, and a drop persist on the daily', async ({
+  page,
+}, info) => {
+  await open(page);
+  await expect(page.getByRole('navigation', { name: 'Other games' }).getByRole('link')).toHaveCount(
+    2,
+  );
+  await page.click('#audio');
+  for (const [i, l] of daily.entries()) {
+    await page.click('#action');
+    await page.clock.fastForward(420);
+    if (i === 0) await page.screenshot({ path: info.outputPath('squeeze.png') });
+    await page.clock.fastForward(500);
+    await expect(page.locator('#phase')).toHaveText('Wait…');
+    if (i === 2) await page.clock.fastForward(l.clock.end);
+    else {
+      await page.clock.fastForward(Math.round(l.center) - 920 + (i === 0 ? 0 : 26));
+      if (!i) await page.locator('#field').click();
+      else await page.keyboard.press('Space');
+    }
+    await expect(page.locator('#call')).toHaveText(
+      ['PERFECT', 'CAUGHT', 'YOU DROPPED YOUR GLIZZY!'][i]!,
+    );
+    await page.screenshot({ path: info.outputPath('catch-' + i + '.png') });
+    await page.click('#action');
+  }
+  await expect(page.locator('#results')).toBeVisible();
+  const score = await page.locator('#score').innerText();
+  await page.reload();
+  await expect(page.locator('#score')).toHaveText(score);
+  await expect(page.locator('#played')).toHaveText('1');
+  await page.getByRole('link', { name: 'Homerundle' }).click();
+  await expect(page.locator('#start')).toBeEnabled();
+});
+test('mobile practice uses custom timing without spending a daily attempt', async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 375, height: 812 },
+  });
+  await open(page);
+  await page.tap('#mode');
+  await page.locator('#variance').press('Home');
+  await page.locator('#speed').press('End');
+  await expect(page.locator('#actual-speed')).toContainText('1050 px/s');
+  await page.tap('#action');
+  await page.clock.fastForward(910);
+  await page.tap('#field');
+  await expect(page.locator('#call')).toHaveText('YOU DROPPED YOUR GLIZZY!');
+  await page.screenshot({ path: info.outputPath('phone.png') });
+  await page.tap('#action');
+  await page.tap('#mode');
+  await expect(page.locator('#round')).toHaveText('Round 1 / 3');
+  await page.tap('#action');
+  await page.reload();
+  await page.clock.fastForward(5000);
+  await expect(page.locator('#round')).toHaveText('Round 2 / 3');
+  await page.close();
+});

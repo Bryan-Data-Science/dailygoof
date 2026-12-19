@@ -1,0 +1,476 @@
+.game {
+  width: min(800px, 92%);
+  margin: 24px auto 60px;
+}
+.game-heading {
+  margin: 0 0 17px;
+}
+.game h1 {
+  font-size: 3.1rem;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+#challenge {
+  font:
+    800 0.96rem 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: 0;
+  border-radius: 30px;
+  background: #ffdec7;
+  border: 1.8px solid;
+  padding: 5px 12px;
+}
+.tools,
+.tools a,
+.points,
+.under-game,
+#feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 750;
+}
+.tools a {
+  gap: 6px;
+  min-height: 44px;
+}
+.tools a:hover {
+  text-decoration: underline;
+}
+#audio {
+  border: 2px solid;
+  background: var(--card);
+}
+#audio[aria-pressed='true'] svg:first-child,
+#audio[aria-pressed='false'] svg:last-child {
+  display: none;
+}
+#notice {
+  padding: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+  background: #ffdec7;
+  border-radius: 10px;
+}
+#board {
+  overflow: hidden;
+}
+.hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  height: 54px;
+  padding: 0 22px;
+  font-size: 1.07rem;
+}
+#phase {
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.points {
+  justify-content: end;
+  gap: 5px;
+}
+.scene {
+  position: relative;
+  border-block: var(--border);
+}
+#tuning {
+  margin: 24px auto 0;
+  padding: 12px 20px;
+  background: #fffefa;
+  border: 2px solid;
+  border-radius: 18px;
+}
+#tuning h3 {
+  font-size: 1.4rem;
+}
+#actual-speed {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 32px;
+  font-weight: 650;
+}
+.sliders input {
+  width: 100%;
+  accent-color: #684697;
+  height: 30px;
+  cursor: pointer;
+  margin: 0;
+}
+.sliders b {
+  font-variant-numeric: tabular-nums;
+  color: #593f79;
+}
+.tune-note {
+  text-align: center;
+  color: #675758;
+  font-size: 0.9rem;
+  margin: -12px auto 20px;
+}
+.game:has(#mode[hidden]) .tune-note,
+.game:has(#tuning:not([hidden])) .tune-note,
+.game:has(#again:not([hidden])) .tune-note {
+  display: none;
+}
+@media (max-width: 530px) {
+  .sliders {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  #tuning {
+    padding: 10px 14px;
+  }
+  .tune-note {
+    margin-top: 0;
+  }
+}
+.controls {
+  min-height: 93px;
+  padding: 16px 22px 20px;
+  font-size: 1.07rem;
+}
+#explain {
+  font-weight: 550;
+}
+#action span {
+  white-space: nowrap;
+}
+#action:not([disabled]):not(:first-child) {
+  flex-shrink: 0;
+}
+#feedback {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.outcome {
+  font: 1.9rem var(--display);
+  color: #151215;
+}
+[data-type='PERFECT'] {
+  color: #7830b5;
+}
+[data-type='MISS'] {
+  color: #cd2525;
+}
+[data-type='CAUGHT'] {
+  color: #ffdc32;
+  -webkit-text-stroke: 3px #32261d;
+  paint-order: stroke fill;
+}
+#points {
+  font-weight: 850;
+}
+.under-game {
+  color: #695e59;
+  justify-content: center;
+  min-height: 44px;
+  margin: 15px auto 22px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: center;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.text-button {
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 44px;
+}
+#rules {
+  margin-top: 38px;
+  padding-top: 32px;
+  border-top: 1.5px solid #d8c7b3;
+  scroll-margin: 10px;
+}
+#rules h2 {
+  font-size: 2rem;
+}
+#rules ol {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+  counter-reset: steps;
+}
+#rules li {
+  counter-increment: steps;
+}
+#rules li h3:before {
+  content: counter(steps);
+  display: inline-grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  background: var(--yellow);
+  border: 1.7px solid;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+#rules h3 {
+  font-size: 1.27rem;
+  letter-spacing: 0;
+}
+#rules p {
+  line-height: 1.6;
+  margin-top: 10px;
+  color: #594c48;
+}
+#results {
+  text-align: center;
+  padding: 35px 6%;
+}
+#results h2 {
+  font-size: 2rem;
+  outline: none;
+}
+.grand {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 12px 0 20px;
+}
+.grand strong {
+  font: 4rem/1.1 var(--display);
+}
+#results ol {
+  padding: 0;
+  margin: 0 auto 24px;
+  max-width: 560px;
+}
+#results li {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  font-weight: 650;
+  border-top: 1px solid #d8c7b3;
+  align-items: center;
+  min-height: 56px;
+}
+#results li > *:first-child {
+  text-align: left;
+}
+#results li strong {
+  text-align: right;
+}
+#results .outcome {
+  font-size: 1.38rem;
+}
+#results .cta {
+  margin: 16px auto 6px;
+  min-width: 240px;
+}
+#results .metrics {
+  max-width: 570px;
+  background: #fff3db;
+  border-radius: 15px;
+  padding: 14px 0;
+}
+#manual {
+  display: block;
+  width: 100%;
+  max-width: 450px;
+  margin: 16px auto;
+  font-size: 1rem;
+}
+@media (max-width: 700px) {
+  .game {
+    margin: 18px auto 36px;
+  }
+  .game-heading {
+    margin: 0 0 10px;
+  }
+  .game h1 {
+    font-size: 2.23rem;
+    gap: 7px;
+  }
+  #challenge {
+    font-size: 0.78rem;
+    padding: 4px 7px;
+  }
+  .tools {
+    gap: 6px;
+    font-size: 0.84rem;
+  }
+  .tools a svg {
+    display: none;
+  }
+  #audio {
+    border: none;
+    background: none;
+    min-width: 34px;
+  }
+  .hud {
+    font-size: 0.87rem;
+    gap: 4px;
+    padding: 0 12px;
+    height: 45px;
+  }
+  .points {
+    font-size: 0.81rem;
+    gap: 3px;
+  }
+  .points svg {
+    width: 16px;
+  }
+  .controls {
+    min-height: 123px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 14px 18px;
+    font-size: 0.96rem;
+    gap: 13px;
+    text-align: center;
+  }
+  #action {
+    width: 100%;
+  }
+  #feedback {
+    gap: 10px;
+    justify-content: center;
+    font-size: 0.91rem;
+  }
+  .outcome {
+    font-size: 1.46rem;
+  }
+  #rules ol {
+    display: block;
+  }
+  #rules li {
+    margin-top: 20px;
+  }
+  #rules p {
+    margin-top: 5px;
+  }
+  .under-game {
+    font-size: 0.86rem;
+    margin: 18px auto 10px;
+  }
+  #results {
+    padding: 26px 12px;
+  }
+  #results li {
+    font-size: 0.85rem;
+    grid-template-columns: 1fr 1fr 1.24fr 0.68fr;
+  }
+  #results .outcome {
+    font-size: 1.08rem;
+  }
+  #results .metrics dt {
+    font-size: 0.74rem;
+  }
+  #results .metrics dd {
+    font-size: 1.34rem;
+  }
+  #results .cta {
+    width: 90%;
+  }
+  .grand strong {
+    font-size: 3.2rem;
+  }
+}
+@media (max-height: 850px) and (min-width: 701px) {
+  .game {
+    width: min(92%, max(605px, calc((100svh - 355px) * 5 / 3)));
+    margin-top: 14px;
+  }
+  .game-heading {
+    margin-bottom: 12px;
+  }
+  .game h1 {
+    font-size: 2.5rem;
+  }
+  .controls {
+    font-size: 1rem;
+    padding: 12px 15px 16px;
+    min-height: 83px;
+  }
+  .hud {
+    height: 46px;
+  }
+}
+@media (max-width: 365px) {
+  .hud {
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+  .points {
+    font-size: 0.75rem;
+  }
+  .game h1 {
+    font-size: 1.9rem;
+  }
+  .tools {
+    font-size: 0.78rem;
+    gap: 0;
+  }
+  #feedback {
+    font-size: 0.78rem;
+    gap: 7px;
+  }
+  #results .metrics dt {
+    font-size: 0.66rem;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .game {
+    width: min(92%, max(360px, calc((100svh - 126px) * 5 / 3)));
+  }
+  .controls {
+    min-height: 65px;
+    flex-direction: row;
+    padding: 7px 12px 11px;
+    font-size: 0.86rem;
+  }
+  #action {
+    width: auto;
+    min-height: 44px;
+    font-size: 0.9rem;
+    padding: 6px 12px;
+  }
+  .hud {
+    height: 40px;
+  }
+  .controls #feedback {
+    gap: 5px;
+    font-size: 0.74rem;
+  }
+  .outcome {
+    font-size: 1.1rem;
+  }
+}
+
+#results h2:before,
+#results h2:after {
+  content: '✦';
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 1.5rem;
+  color: var(--yellow);
+  -webkit-text-stroke: 1.5px var(--ink);
+  margin: 0 12px;
+}
+@media (max-width: 400px) {
+  #results h2 {
+    font-size: 1.65rem;
+  }
+  #results h2:before,
+  #results h2:after {
+    font-size: 1.1rem;
+    margin: 0 7px;
+  }
+  #explain {
+    font-size: 0.88rem;
+  }
+}
+@media (max-width: 350px) {
+  #explain {
+    font-size: 0.76rem;
+  }
+}

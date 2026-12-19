@@ -360,3 +360,42 @@ dialog li {
     animation: none !important;
   }
 }
+.page {
+  min-width: 0;
+}
+@media (min-width: 951px) {
+  .arcade {
+    display: grid;
+    grid-template-columns: clamp(160px, 16vw, 210px) minmax(0, 1fr);
+    width: min(100%, 1320px);
+    margin-inline: auto;
+    padding-right: clamp(0px, calc(100vw - 1090px), 210px);
+  }
+}
+.field-wrap {
+  position: relative;
+}
+.field-wrap #start,
+.scene #action {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: auto;
+  white-space: nowrap;
+  min-width: min(195px, 78%);
+  font-size: clamp(1rem, 2.2vw, 1.26rem);
+  border-radius: 100px;
+  box-shadow:
+    0 4px 0 var(--ink),
+    0 0 0 5px #fff9;
+}
+#board[data-phase='ready'] .commentary,
+#board[data-phase='ready'] .controls {
+  justify-content: center;
+  text-align: center;
+}
+#board[data-phase='ready'] #aim {
+  visibility: hidden;
+}

@@ -1,6 +1,7 @@
 ---
 import Shell from '../../layouts/Shell.astro';
 import Icon from '../../components/Icon.astro';
+import RoundResults from '../../components/RoundResults.astro';
 import Reset from '../../components/Reset.astro';
 import Ad from '../../components/Ad.astro';
 import { flydle as game } from '../../games/flydle/meta';
@@ -108,6 +109,10 @@ import '../../games/flydle/game.css';
           <div id="cuts" aria-hidden="true"></div>
           <div id="mark" hidden></div>
         </div>
+        <button class="cta" id="action" disabled>
+          <Icon name="play" size={17} />
+          <span>Start round</span>
+        </button>
         <div class="progress">
           <div></div>
         </div>
@@ -121,57 +126,9 @@ import '../../games/flydle/game.css';
           <span id="distance"></span>
           <b id="points"></b>
         </div>
-        <button class="cta" id="action" disabled>
-          <Icon name="play" size={17} />
-          <span>Start round</span>
-        </button>
       </div>
     </section>
-    <section id="results" class="panel" aria-labelledby="summary" hidden>
-      <h2 id="summary" tabindex="-1">
-        Daily results
-      </h2>
-      <p class="grand">
-        <strong id="score"></strong> / {numberText(game.maxPoints * game.rounds)}
-      </p>
-      <ol>
-        {Array.from({ length: game.rounds }, (_, i) => (
-          <li>
-            <span>Round {i + 1}</span>
-            <b class="outcome"></b>
-            <span class="measurement"></span>
-            <strong></strong>
-          </li>
-        ))}
-      </ol>
-      <dl class="metrics">
-        <div>
-          <dt>Day streak</dt>
-          <dd id="streak"></dd>
-        </div>
-        <div>
-          <dt>Personal best</dt>
-          <dd id="best"></dd>
-        </div>
-        <div>
-          <dt>Daily average</dt>
-          <dd id="average"></dd>
-        </div>
-        <div>
-          <dt>Days played</dt>
-          <dd id="played"></dd>
-        </div>
-      </dl>
-      <button class="cta" id="share">
-        <Icon name="share" />
-        Share results
-      </button>
-      <span role="status" id="share-note"></span>
-      <textarea aria-label="Results to copy" id="manual" rows="9" readonly hidden></textarea>
-      <button class="cta" id="again" hidden>
-        Practice again
-      </button>
-    </section>
+    <RoundResults game={game} />
     <form id="tuning" hidden>
       <div class="row">
         <h3>Practice settings</h3>

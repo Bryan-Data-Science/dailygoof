@@ -53,36 +53,38 @@ import '../../games/homerundle/game.css';
           Score <strong id="score">0</strong>
         </div>
       </div>
-      <div
-        id="park"
-        role="img"
-        aria-label="Behind home plate. Follow the incoming ball and click or tap to swing when the box turns gold."
-      >
-        <img class="stadium" fetchpriority="high" src="/games/homerundle/park.svg" alt="" />
-        <div id="pitcher" set:html={pitcher} aria-hidden="true" />
-        <div id="zone"></div>
-        <div id="meter" hidden>
-          <span></span>
-          <i></i>
+      <div class="field-wrap">
+        <div
+          id="park"
+          role="img"
+          aria-label="Behind home plate. Follow the incoming ball and click or tap to swing when the box turns gold."
+        >
+          <img class="stadium" fetchpriority="high" src="/games/homerundle/park.svg" alt="" />
+          <div id="pitcher" set:html={pitcher} aria-hidden="true" />
+          <div id="zone"></div>
+          <div id="meter" hidden>
+            <span></span>
+            <i></i>
+          </div>
+          <div id="shadow" hidden></div>
+          <img id="baseball" src="/games/homerundle/ball.svg" alt="" hidden />
+          <div id="aim"></div>
+          <img id="bat" src="/games/homerundle/bat.svg" alt="" />
+          <div id="call" hidden>
+            <strong></strong>
+            <span></span>
+          </div>
         </div>
-        <div id="shadow" hidden></div>
-        <img id="baseball" src="/games/homerundle/ball.svg" alt="" hidden />
-        <div id="aim"></div>
-        <img id="bat" src="/games/homerundle/bat.svg" alt="" />
-        <div id="call" hidden>
-          <strong></strong>
-          <span></span>
-        </div>
+        <button id="start" class="cta" disabled>
+          <Icon name="play" size={17} />
+          <span>Play ball</span>
+        </button>
       </div>
       <div class="row commentary">
         <div role="status" aria-live="polite">
           <b id="cue">Aim the dark circle at the ball</b>
           <span id="hint">Swing when the needle reaches the center mark.</span>
         </div>
-        <button id="start" class="cta" disabled>
-          <Icon name="play" size={17} />
-          <span>Play ball</span>
-        </button>
       </div>
     </section>
     <section id="results" class="panel" hidden aria-labelledby="summary">

@@ -81,7 +81,7 @@ import Reset from '../components/Reset.astro';
 </script>
 <style>
   .home {
-    width: min(950px, 92%);
+    width: min(1180px, 94%);
     margin: clamp(25px, 4vh, 56px) auto 40px;
     text-align: center;
   }
@@ -115,8 +115,8 @@ import Reset from '../components/Reset.astro';
   }
   .games {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 28px);
     margin-bottom: 30px;
   }
   .sr {
@@ -189,7 +189,7 @@ import Reset from '../components/Reset.astro';
     border: 2px solid var(--ink);
   }
   h2 {
-    font-size: clamp(2.8rem, 5vw, 3.55rem);
+    font-size: clamp(2.1rem, 3.7vw, 3.35rem);
     letter-spacing: -0.035em;
     margin: 10px 0 6px;
   }
@@ -226,7 +226,12 @@ import Reset from '../components/Reset.astro';
       aspect-ratio: 2.04;
     }
   }
-  @media (max-width: 830px) {
+  @media (min-width: 701px) and (max-width: 960px) {
+    .games {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 1100px) {
     .feature-copy {
       padding: 20px;
     }

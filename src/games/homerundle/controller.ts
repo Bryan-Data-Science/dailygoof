@@ -1,4 +1,3 @@
-import { ballparkTune } from './music.ts';
 import { utcDay, dayNumber } from '../../platform/daily.ts';
 import { browserStore, fresh, start, finish, total } from '../../platform/storage.ts';
 import { numberText } from '../../platform/games.ts';
@@ -224,7 +223,7 @@ export function mount() {
       get('#board').scrollIntoView({ block: 'nearest', behavior: 'instant' });
       if (sound) {
         audio.unlock();
-        audio.music(ballparkTune);
+        audio.track('/games/homerundle/theme.mp3');
       }
       deliver();
     },
@@ -244,7 +243,7 @@ export function mount() {
       if (sound) {
         audio.unlock();
         audio.play(440, 660);
-        if (running) audio.music(ballparkTune);
+        if (running) audio.track('/games/homerundle/theme.mp3');
       } else audio.close();
     },
     { signal },

@@ -1,11 +1,10 @@
 import { flydle } from './meta.ts';
 import { numberText } from '../../platform/games.ts';
-import { total, type Progress, type Stats } from '../../platform/storage.ts';
-import { field, motion, maxTotal, type Level, type Point } from './simulation.ts';
+import { total, type Progress } from '../../platform/storage.ts';
+import { field, motion, type Level, type Point } from './simulation.ts';
 import { distanceText, type Result } from './scoring.ts';
 
-export const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
-  document.querySelector<T>(selector)!;
+import { get } from '../../platform/roundResults.ts';
 const text = (selector: string, value: string) => {
   const el = get(selector);
   if (el.textContent !== value) el.textContent = value;
@@ -80,6 +79,7 @@ export function renderer() {
       if (large) target.style.left = large.left ? '63%' : '37%';
     }
     fieldEl.classList.toggle('shaped', practice || level.cuts.length > 0);
+    get('.scene').append(action);
     button('Start round');
   }
   function showPhase(state: 'track' | 'dark' | 'catch', elapsed: number, level: Level) {
@@ -135,26 +135,8 @@ export function renderer() {
     color(get('#feedback .outcome'), result);
     text('#distance', distanceText(result));
     text('#points', '+' + numberText(result.points) + ' pts');
+    get('.controls').append(action);
     button(p.rounds.length === flydle.rounds ? 'See results' : 'Next round');
   }
-  function results(p: Progress<Result>, practice: boolean, stats: Stats) {
-    board.hidden = true;
-    summary.hidden = false;
-    text('#summary', practice ? 'Practice results' : 'Daily results');
-    text('#score', numberText(total(p)));
-    summary.querySelectorAll('li').forEach((el, i) => {
-      const r = p.rounds[i]!;
-      color(el.querySelector('.outcome')!, r);
-      el.querySelector('.measurement')!.textContent = distanceText(r);
-      el.querySelector('strong')!.textContent = numberText(r.points);
-    });
-    get('#results .metrics').hidden = get('#share').hidden = practice;
-    get('#again').hidden = !practice;
-    get('#manual').hidden = true;
-    text('#share-note', '');
-    for (const key of ['best', 'played', 'average', 'streak'] as const)
-      text('#' + key, numberText(stats[key]));
-    if (total(p) === maxTotal) text('#summary', practice ? 'Perfect practice!' : 'Perfect day!');
-  }
-  return { board, fieldEl, ready, showPhase, reveal, results };
+  return { board, fieldEl, ready, showPhase, reveal };
 }
