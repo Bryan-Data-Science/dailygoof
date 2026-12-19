@@ -1,3 +1,4 @@
+import { highMoon } from '../games/high-moon/meta.ts';
 import { halfEmpty } from '../games/half-empty/meta.ts';
 import { hotdogBoy } from '../games/hotdog-boy/meta.ts';
 import { flydle } from '../games/flydle/meta.ts';
@@ -16,6 +17,6 @@ export interface Game {
   description: string;
   instructions: readonly { title: string; text: string }[];
 }
-export const games: readonly Game[] = [halfEmpty, hotdogBoy, homerundle, flydle];
+export const games: readonly Game[] = [highMoon, halfEmpty, hotdogBoy, homerundle, flydle];
 export const availableGames = games.filter((game) => game.available);
 export const numberText = (n: number) => n.toLocaleString('en-US');

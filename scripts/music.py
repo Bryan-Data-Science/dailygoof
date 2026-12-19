@@ -112,3 +112,27 @@ for bar,(root,chord,melody) in enumerate([
         note(start+j*.5,42,.11,33 if j%2==0 else 47,9)
     for beat in [1,3]: note(start+beat,37,.11,53,9)
 render('half-empty',116,64,[12,24,32])
+
+# High Moon. A minor-key fairground waltz with a descending bass and distant bells.
+for bar,(root,chord,melody) in enumerate([
+ (38,[53,57,62],[74,0,69,72,70,69]),(38,[53,57,62],[65,0,62,0,0,0]),
+ (34,[53,58,62],[70,0,65,69,67,65]),(33,[52,55,61],[64,0,61,0,0,0]),
+ (38,[53,57,62],[62,65,69,0,74,0]),(36,[52,55,60],[72,0,67,0,64,0]),
+ (34,[53,58,62],[65,0,70,69,67,65]),(33,[52,55,61],[64,0,0,0,61,0]),
+ (38,[53,57,62],[74,0,77,76,74,69]),(41,[53,57,60],[72,0,69,0,65,0]),
+ (43,[55,58,62],[70,0,74,72,70,67]),(33,[52,55,61],[69,0,64,0,61,0]),
+ (34,[53,58,62],[62,65,70,0,74,0]),(31,[50,55,58],[79,0,77,0,74,0]),
+ (33,[52,55,61],[76,0,73,69,67,64]),(38,[53,57,62],[62,0,0,0,0,0])]):
+    start=bar*3
+    note(start,root,2.86,75,0)
+    note(start,root+12,.6,88,1)
+    for beat in (1,2):
+        for k in chord: note(start+beat,k,.28,61 if beat==1 else 48,1)
+    for j,n in enumerate(melody):
+        if n:
+            note(start+j*.5,n,.86 if j<5 and not melody[j+1] else .42,77,2)
+            if j==0:note(start,n+12,1.46,54,3)
+    if bar%4==3:note(start+2,root+12,.82,74,4)
+    note(start,41,.5,54,9)
+    if bar%2: note(start+2.5,37,.14,39,9)
+render('high-moon',112,48,[43,45,71,8,47])

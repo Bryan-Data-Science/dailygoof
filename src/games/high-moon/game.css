@@ -1,0 +1,105 @@
+@import '../../styles/rounds.css';
+#high-moon #field {
+  background: #1d183e;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#high-moon #field svg {
+  display: block;
+  width: 100%;
+  font-family: var(--display);
+}
+#high-moon [data-phase='running'] #field {
+  touch-action: none;
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' fill='none' stroke-linecap='round'%3E%3Cpath id='reticle' d='M20 7a13 13 0 1 0 .01 0M1 20h11m16 0h11M20 1v11m0 16v11M20 20h.1' stroke='%231d132d' stroke-width='4'/%3E%3Cpath d='M20 7a13 13 0 1 0 .01 0M1 20h11m16 0h11M20 1v11m0 16v11M20 20h.1' stroke='%23fff8cc' stroke-width='2'/%3E%3C/svg%3E")
+      20 20,
+    crosshair;
+}
+#high-moon .controls {
+  min-height: 76px;
+}
+#high-moon [data-phase='running'] .controls {
+  justify-content: center;
+}
+#high-moon #explain {
+  font-weight: 750;
+}
+#high-moon #round-call {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: #fff7cf;
+  text-align: center;
+  background: #2a1b3e;
+  border: 4px solid #ffca65;
+  border-radius: 24px;
+  padding: clamp(12px, 2vw, 24px) clamp(16px, 4vw, 44px);
+  white-space: nowrap;
+  box-shadow: 0 5px #14102b;
+  font-weight: 750;
+}
+#round-points {
+  display: block;
+  font: clamp(2.3rem, 5vw, 4rem) var(--display);
+  color: #ffda51;
+}
+#high-moon #pace {
+  width: 100%;
+  accent-color: #633884;
+  cursor: pointer;
+  height: 32px;
+}
+#high-moon #results li {
+  grid-template-columns: 0.9fr 1fr 1.7fr 0.6fr;
+}
+#high-moon [data-type='PENALTY'] {
+  color: #b22038;
+}
+#high-moon [data-type='CLEAN'] {
+  color: #086449;
+}
+@media (max-width: 700px) {
+  #high-moon .scene #action {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 13px;
+    gap: 6px;
+    font-size: 0.92rem;
+  }
+  #high-moon .controls {
+    flex-direction: row;
+    padding: 10px;
+    min-height: 72px;
+    font-size: 0.86rem;
+    gap: 6px;
+  }
+  #high-moon .controls #action {
+    width: auto;
+    font-size: 0.89rem;
+    padding: 8px 13px;
+  }
+  #high-moon #results li {
+    font-size: 0.75rem;
+  }
+  #high-moon #results .outcome {
+    font-size: 0.95rem;
+  }
+  #high-moon #round-call {
+    font-size: 0.87rem;
+  }
+  #high-moon h1 {
+    font-size: clamp(1.6rem, 7.8vw, 2.23rem);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #high-moon.game {
+    width: min(92%, max(340px, calc((100svh - 115px) * 800 / 520)));
+  }
+  #high-moon .controls {
+    min-height: 56px;
+    padding: 4px 8px;
+  }
+}

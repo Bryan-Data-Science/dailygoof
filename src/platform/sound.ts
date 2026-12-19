@@ -111,5 +111,8 @@ export function soundEffects() {
     );
     return resume;
   }
-  return { bindMusic, play, close, track, music, buzzing, playEffect, stopEffect };
+  function cue(render: (context: AudioContext) => void) {
+    if (audio?.state === 'running') render(audio);
+  }
+  return { bindMusic, cue, play, close, track, music, buzzing, playEffect, stopEffect };
 }

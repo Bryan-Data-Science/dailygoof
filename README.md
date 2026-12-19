@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Astro. The routes are `/`, `/games/half-empty/`, `/games/hotdog-boy/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
+Open the local address printed by Astro. The routes are `/`, `/games/high-moon/`, `/games/half-empty/`, `/games/hotdog-boy/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
 
 ## Verify
 
@@ -99,9 +99,9 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-All four games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. No commercial recordings are used.
+All five games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. High Moon pairs an original minor-key carnival waltz with synthesized cork pops and hit cues. No commercial recordings are used.
 
-The three local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
+The four local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
 
  Run `npm run poster` to regenerate the checked-in WebP thumbnails after editing the SVGs. Sharp is only used at development time.
 
@@ -132,3 +132,11 @@ Hold the scene with a mouse, pen or finger, or hold Space. The pitcher lifts for
 The v2 generator selects a cylinder, party cup or pint glass, then a single- or double-ridge fountain cup, then an hourglass, pear, diamond, beehive, flask or ripple cup. Each profile defines both the SVG walls and a table of cumulative volume from circular frustums. The liquid level and the dashed 50% line use that table. Pitcher animation never affects the score.
 
 For elapsed time as a fraction `u` of the fill duration after the first drop, the cup fills to `u × (1.2 − 0.2u)` of its capacity. Overflow scores zero. Fill is rounded to the nearest 0.1 percentage point. From 49% through 51% full, the score is 1,000. Outside that range, the score falls linearly to zero at 0% or 100% full.
+
+## High Moon
+
+[High Moon](src/pages/games/high-moon.astro) is a three-round cardboard shooting gallery. The v1 daily seed controls the order, hiding spots, starting times and durations of ten werewolves and eight innocents per round. Each wave is faster. Practice rerolls the gallery and offers a 60–135% pace slider.
+
+Fire with a click, a tap or a lane key (Q W E above A S D). Input and rendering share the same rise and fall curve. Pointer shots are transformed to local SVG coordinates and checked against the exposed silhouette at the event timestamp. Each cutout scores once. All shots have a 230 ms cooldown.
+
+Each wolf earns 100 points and each innocent costs 100. Empty shots cost nothing. The round score is floored at zero after penalties and capped by the ten wolves. Interrupting a live round scores zero. The maximum daily score is 3,000.

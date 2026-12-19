@@ -1,0 +1,183 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Icon from '../../components/Icon.astro';
+import RoundResults from '../../components/RoundResults.astro';
+import Reset from '../../components/Reset.astro';
+import Ad from '../../components/Ad.astro';
+import { highMoon as game } from '../../games/high-moon/meta';
+import Forest from '../../games/high-moon/forest.svg?raw';
+import Targets from '../../games/high-moon/targets.svg?raw';
+import { slots } from '../../games/high-moon/simulation';
+import '../../games/high-moon/game.css';
+---
+
+<Shell
+  title="High Moon — Werewolf shooting gallery | Dailygoof"
+  description="Play High Moon. Shoot the pop-up werewolves and spare the locals in this moonlit carnival game. Play three new rounds every day."
+  image={game.thumbnail}
+>
+  <article class="game" id="high-moon">
+    <div class="row game-heading">
+      <h1>
+        High Moon <span id="challenge"></span>
+      </h1>
+      <div class="tools">
+        <a href="#rules" id="help">
+          <Icon name="help" size={19} />
+          How to play
+        </a>
+        <button
+          class="icon"
+          id="audio"
+          aria-label="Sound"
+          aria-pressed="false"
+          title="Turn sound on"
+        >
+          <Icon name="mute" />
+          <Icon name="sound" />
+        </button>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to play High Moon and save your daily score.</noscript>
+    <p id="notice" role="status" hidden></p>
+    <section class="panel" id="board" data-phase="ready" aria-label="High Moon game">
+      <div class="row hud">
+        <strong id="round">Round 1 / 3</strong>
+        <div id="phase" role="status">
+          Get ready
+        </div>
+        <strong class="points">
+          <Icon name="star" />
+          <span id="total">0</span> pts
+        </strong>
+      </div>
+      <div class="scene">
+        <div
+          id="field"
+          role="group"
+          aria-label="Shooting gallery. Press Q, W, E for the back row or A, S, D for the front row."
+          aria-describedby="explain"
+        >
+          <svg viewBox="0 0 800 520" fill="none" aria-hidden="true">
+            <Fragment set:html={Forest} />
+            <Fragment set:html={Targets} />
+            <defs>
+              <clipPath id="opening">
+                <rect x="-90" y="-166" width="180" height="166" />
+              </clipPath>
+            </defs>
+            {slots.map((s, i) => (
+              <g transform={`translate(${s.x} ${s.y})`}>
+                <ellipse cy="53" rx="119" ry="13" fill="#13132e" opacity=".6" />
+                <g clip-path="url(#opening)">
+                  <use id={`figure-${i}`} visibility="hidden" />
+                </g>
+                <use href={'#' + s.cover} stroke-linejoin="round" stroke-linecap="round" />
+                <circle cy="32" r="18" stroke="#21192f" stroke-width="4" fill="#ffbe62" />
+                <circle cy="32" r="13.5" fill="#362338" />
+                <text y="39" fill="#fff1b7" text-anchor="middle" font-size="20">
+                  {s.key}
+                </text>
+                <text
+                  id={`award-${i}`}
+                  text-anchor="middle"
+                  font-size="46"
+                  stroke="#191531"
+                  stroke-linejoin="round"
+                  stroke-width="9"
+                  paint-order="stroke"
+                />
+              </g>
+            ))}
+            <g
+              id="flash"
+              visibility="hidden"
+              stroke="#ffdc79"
+              stroke-linecap="round"
+              stroke-width="6"
+            >
+              <circle r="13" stroke="white" stroke-width="4" />
+              <path d="M0-22v-10M0 22v10M-22 0h-10M22 0h10M16 16l6 6M-16 16l-6 6M16-16l6-6M-16-16l-6-6" />
+            </g>
+          </svg>
+        </div>
+        <button class="cta" id="action" disabled>
+          <Icon name="play" size={18} />
+          <span>Start round</span>
+        </button>
+        <div id="round-call" hidden>
+          <strong id="round-points"></strong>
+          <span id="recap"></span>
+        </div>
+      </div>
+      <div class="controls row">
+        <div id="explain" aria-live="polite">
+          Shoot werewolves <b>+100</b> &nbsp;·&nbsp; Hit an innocent <b>−100</b>
+        </div>
+      </div>
+    </section>
+    <RoundResults game={game} />
+    <form id="tuning" hidden>
+      <div class="row">
+        <h3>Practice settings</h3>
+        <button id="restore" type="button" class="text-button">
+          Reset defaults
+        </button>
+      </div>
+      <p id="actual-speed"></p>
+      <label for="pace" class="row">
+        Gallery pace{' '}
+        <b>
+          <output id="value-pace" for="pace">
+            100
+          </output>
+          %
+        </b>
+      </label>
+      <input type="range" id="pace" name="pace" min="60" max="135" step="5" value="100" />
+    </form>
+    <div class="under-game">
+      <p id="policy">Leaving or hiding an active round counts as a miss.</p>
+      <button class="text-button" id="mode" disabled>
+        Try practice
+      </button>
+      <button class="text-button" id="today" hidden>
+        Play today’s game
+      </button>
+    </div>
+
+    <Reset />
+    <section id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">How to play High Moon</h2>
+      <ol>
+        {game.instructions.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <h3>How many points?</h3>
+      <p>
+        Each werewolf earns 100 points. Each innocent costs 100 points. A shot that hits nothing
+        scores zero. Your round score can’t go below zero. Hit all 30 wolves and spare every
+        innocent for a perfect 3,000 points.
+      </p>
+      <p>
+        Everyone sees the same sequence today. Try practice for a fresh lineup and a pace slider
+        that lets you slow things down or speed them up.
+      </p>
+      <p>
+        <a class="text-button" href="#high-moon">
+          Back to the game ↑
+        </a>
+      </p>
+    </section>
+  </article>
+  <Ad placement="below" />
+  <Ad placement="sidebar" />
+</Shell>
+<script>
+  import { mount } from '../../games/high-moon/controller';
+  mount();
+</script>

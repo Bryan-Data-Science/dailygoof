@@ -14,7 +14,7 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
 }, info) => {
   await open(page);
   await expect(page.getByRole('navigation', { name: 'Other games' }).getByRole('link')).toHaveCount(
-    3,
+    4,
   );
   await page.screenshot({ path: info.outputPath('ready.png') });
   await page.click('#audio');
