@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { levels } from '../../src/games/hotdog-boy/simulation.ts';
 const date = '2026-06-30';
-const daily = levels('hotdog-boy:' + date + ':v1');
+const daily = levels('hotdog-boy:' + date + ':v2');
 async function open(page: Page) {
   const t = Date.parse(date + 'T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
@@ -16,6 +16,7 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
   await expect(page.getByRole('navigation', { name: 'Other games' }).getByRole('link')).toHaveCount(
     2,
   );
+  await page.screenshot({ path: info.outputPath('ready.png') });
   await page.click('#audio');
   for (const [i, l] of daily.entries()) {
     await page.click('#action');
@@ -23,9 +24,18 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
     if (i === 0) await page.screenshot({ path: info.outputPath('squeeze.png') });
     await page.clock.fastForward(500);
     await expect(page.locator('#phase')).toHaveText('Wait…');
+    const field = (await page.locator('#field').boundingBox())!;
+    const dog = page.locator('#sausage');
+    const waiting = (await dog.boundingBox())!;
+    expect(waiting.y + waiting.height).toBeLessThan(field.y);
+    await page.clock.fastForward(l.entry + 240 - 920);
+    const falling = (await dog.boundingBox())!;
+    expect(falling.height).toBeGreaterThan(falling.width * 3);
+    expect(falling.y + falling.height).toBeGreaterThan(field.y);
+    if (!i) await page.screenshot({ path: info.outputPath('falling.png') });
     if (i === 2) await page.clock.fastForward(l.clock.end);
     else {
-      await page.clock.fastForward(Math.round(l.center) - 920 + (i === 0 ? 0 : 26));
+      await page.clock.fastForward(Math.round(l.center) - l.entry - 240 + (i === 0 ? 0 : 26));
       if (!i) await page.locator('#field').click();
       else await page.keyboard.press('Space');
     }

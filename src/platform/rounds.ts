@@ -88,6 +88,15 @@ export function mountRounds<
   }
   let stage: 'ready' | 'running' | 'reveal' | 'results' = 'ready';
 
+  const resumeMusic = sounds.bindMusic(
+    signal,
+    () => sound && loaded,
+    () => {
+      const index =
+        stage === 'reveal' || stage === 'results' ? p.rounds.length - 1 : p.rounds.length;
+      config.music(sounds, index);
+    },
+  );
   function updateSound() {
     audio.setAttribute('aria-pressed', String(sound));
     audio.title = sound ? 'Mute sound' : 'Turn sound on';
@@ -114,11 +123,13 @@ export function mountRounds<
     stage = 'ready';
     if (practice) tune();
     else view.ready(p, challenge[p.rounds.length]!, false);
+    resumeMusic();
     action.disabled = !loaded;
     refreshControls();
   }
   function summarize() {
     stage = 'results';
+    resumeMusic();
     roundResults(game, config.distanceText, p, practice, db.stats(game, p.day));
     refreshControls();
   }
@@ -176,7 +187,7 @@ export function mountRounds<
     const result = evaluate(p.active, level, elapsed, click);
     p = finish(p, result);
     if (!practice) db.save(game, p);
-    sounds.stopMusic();
+    sounds.buzzing(false);
     stage = 'reveal';
     view.reveal(p, level);
     refreshControls();
@@ -210,10 +221,7 @@ export function mountRounds<
       if (p.rounds.length === game.rounds) return;
     }
     announce();
-    if (sound) {
-      sounds.unlock();
-      config.music(sounds, p.rounds.length);
-    }
+    resumeMusic();
     p = start(game, p, Date.now() + deadline());
     if (!practice) db.save(game, p);
     stage = 'running';
@@ -271,10 +279,9 @@ export function mountRounds<
       db.setSound(sound);
       updateSound();
       if (sound) {
-        sounds.unlock();
+        resumeMusic();
         sounds.play(580);
         if (started !== null) {
-          config.music(sounds, p.rounds.length);
           config.draw(challenge[p.rounds.length]!, performance.now() - started, sounds);
         }
       } else sounds.close();

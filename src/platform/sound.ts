@@ -1,10 +1,10 @@
-// Short, quiet synthesized cues. Only initialize audio from a player gesture.
+// Music and cues share the player’s saved sound preference.
 export function soundEffects() {
   let audio: AudioContext | undefined;
   function unlock() {
     try {
       audio ??= new AudioContext();
-      void audio.resume().catch(() => {});
+      if (audio.state !== 'running') void audio.resume().catch(() => {});
     } catch {
       /* Audio is optional. */
     }
@@ -35,8 +35,11 @@ export function soundEffects() {
     source.start();
     return source;
   }
-  function music(render: (ctx: AudioContext) => AudioBuffer) {
-    if (!audio || song) return;
+  let tune: number | undefined;
+  function music(render: (ctx: AudioContext) => AudioBuffer, round: number) {
+    if (!audio || (song && tune === round)) return;
+    song?.stop();
+    tune = round;
     song = loop(render(audio));
   }
   function buzzing(on: boolean) {
@@ -60,6 +63,7 @@ export function soundEffects() {
   let theme: HTMLAudioElement | undefined;
   function track(url: string) {
     theme ??= new Audio(url);
+    if (!theme.paused) return;
     theme.volume = 0.42;
     theme.loop = true;
     void theme.play().catch(() => {});
@@ -75,5 +79,33 @@ export function soundEffects() {
     if (audio) void audio.close().catch(() => {});
     audio = undefined;
   }
-  return { unlock, play, close, track, music, buzzing, stopMusic };
+  function bindMusic(signal: AbortSignal, enabled: () => boolean, start: () => void) {
+    function resume() {
+      if (document.hidden || !enabled()) return;
+      unlock();
+      start();
+    }
+    // Browsers can block either kind of audio until the first interaction.
+    function retry() {
+      if (audio?.state !== 'running' || theme?.paused) resume();
+    }
+    document.addEventListener('pointerdown', retry, { signal });
+    document.addEventListener('pointerup', retry, { signal });
+    document.addEventListener('keydown', retry, { signal });
+    document.addEventListener(
+      'visibilitychange',
+      () => (document.hidden ? stopMusic() : resume()),
+      { signal },
+    );
+    window.addEventListener('pagehide', stopMusic, { signal });
+    window.addEventListener(
+      'pageshow',
+      (e) => {
+        if (e.persisted) resume();
+      },
+      { signal },
+    );
+    return resume;
+  }
+  return { bindMusic, play, close, track, music, buzzing };
 }

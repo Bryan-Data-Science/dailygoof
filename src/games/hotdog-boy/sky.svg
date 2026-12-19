@@ -2,12 +2,26 @@
 <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#55bcf7"/><stop offset=".8" stop-color="#a1e5fd"/><stop offset="1" stop-color="#ffefc7"/></linearGradient>
  <linearGradient id="roll" x2="0" y2="1"><stop stop-color="#ffda72"/><stop offset="1" stop-color="#ee8b34"/></linearGradient>
- <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff7549"/><stop offset=".65" stop-color="#ed442e"/><stop offset="1" stop-color="#c42e28"/></linearGradient>
+ <linearGradient id="red" x2="1" y2="0"><stop stop-color="#ff7549"/><stop offset=".65" stop-color="#ed442e"/><stop offset="1" stop-color="#c42e28"/></linearGradient>
  <g id="cloud">
   <path fill="#d3f3ff" d="M-4 62Q0 36 30 41C44-8 111-5 124 36Q153 18 169 48Q205 42 213 65Q119 83-4 62"/>
   <path fill="#fffef0" d="M-4 59Q2 29 32 37C52-20 116-3 125 31Q153 15 168 44Q205 38 214 62Q163 47 141 57Q110 47 72 58Q32 52-4 59"/>
  </g>
  <g id="bird" stroke="#3582ad" stroke-width="4" stroke-linecap="round"><path d="M0 0Q13-3 19 9Q22-6 37-6"/></g>
+  <g id="frank" stroke="#40202a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+   <rect x="360" y="224" width="80" height="252" rx="40" fill="url(#red)"/>
+   <path d="M369 264Q370 238 393 234M369 274v8" stroke="#ffac7a" stroke-width="6"/>
+   <path d="M375 449Q399 469 424 449" stroke="#bc3024" stroke-width="5"/>
+   <path d="M383 341Q379 329 402 337T402 356T402 376T402 396T403 416Q427 423 415 435" stroke="#aa3624" stroke-width="12"/>
+   <path d="M382 337Q378 325 401 333T401 352T401 372T401 392T402 412Q426 419 414 431" stroke="#ffdf31" stroke-width="10"/>
+   <g id="face" fill="#321b26" stroke="none">
+    <ellipse cx="382" cy="282" rx="6.5" ry="11"/><ellipse cx="418" cy="282" rx="6.5" ry="11"/>
+    <circle cx="384" cy="278" r="2.7" fill="white"/><circle cx="420" cy="278" r="2.7" fill="white"/>
+    <ellipse cx="376" cy="297" rx="7" ry="4" fill="#ff9d8a"/><ellipse cx="424" cy="297" rx="7" ry="4" fill="#ff9d8a"/>
+    <path d="M386 297Q400 299 414 297Q413 314 400 314Q387 314 386 297Z"/>
+    <path d="M392 309Q400 303 408 309Q400 316 392 309" fill="#ff9088"/>
+   </g>
+  </g>
 </defs>
 <path fill="url(#sky)" d="M0 0H800V500H0Z"/>
 <circle cx="646" cy="90" r="78" fill="#fff4ae" opacity=".27"/>
@@ -25,40 +39,48 @@
 <use href="#cloud" transform="translate(536 358) scale(1.85)"/>
 <path fill="#fffef0" d="M0 426Q82 391 131 442Q165 388 237 435Q289 410 313 453H497Q544 404 603 440Q689 380 741 441L800 394V500H0Z"/>
 <path fill="#d3f3ff" d="M0 480Q103 434 189 481Q260 442 324 478H500Q559 439 628 480Q732 427 800 456V500H0Z"/>
-<g id="grip" stroke="#40202a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
- <!-- Wrist, palm and curled fingertips behind the bun -->
- <path d="M156 557L326 428Q302 419 286 402L273 348Q275 326 321 335L444 331L500 349L507 407Q494 437 447 451L303 584Z" fill="#f6aa70"/>
- <path d="M199 527L329 427L459 417Q427 449 358 441L248 531" fill="#db7952" stroke="none"/>
- <path d="M307 436Q324 463 389 505L339 550L260 470Z" fill="#158a99"/>
- <path d="M294 448Q322 482 372 516M282 456Q308 486 359 527" stroke="#fff6d6" stroke-width="6"/>
- <g id="back">
- <rect x="246" y="295" width="308" height="101" rx="50" fill="url(#roll)"/>
- <path d="M263 333Q274 305 308 306H485" stroke="#ffe998" stroke-width="9"/>
- <path d="M262 361Q273 320 319 322H486Q537 323 537 361L493 393H285Z" fill="#ad4c29" stroke="#ad4c29"/>
+<g id="catcher" stroke="#40202a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+ <!-- Palm behind the roll, with the wrist continuing into the forearm. -->
+ <path d="M312 334Q311 304 341 301L461 299Q476 305 485 337L491 399Q496 427 480 451L478 462L510 555H365L369 473Q335 463 312 429Z" fill="#ffb57d"/>
+ <path d="M320 424Q366 457 460 427Q448 458 372 470Q339 460 320 424Z" fill="#dc774e" stroke="none"/>
+ <path d="M365 478Q431 484 482 457L503 516H360Z" fill="#168598"/>
+ <path d="M371 490Q439 494 482 469M370 502Q440 506 486 481" stroke="#fff7db" stroke-width="6"/>
+ <!-- The inner crumb is one continuous shape underneath the filling. -->
+ <rect x="346" y="252" width="108" height="196" rx="32" fill="#b35c29"/>
+ <rect x="353" y="259" width="94" height="181" rx="30" stroke="none" fill="#e28b45"/>
+ <g id="sausage">
+  <use href="#frank"/>
  </g>
-</g>
-<g id="sausage" stroke="#40202a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
- <path d="M263 316Q400 308 537 316C589 319 586 385 534 384Q400 378 266 384C214 386 211 318 263 316Z" fill="url(#red)"/>
- <path d="M244 331Q254 322 275 323M287 323h13m211 0h25" stroke="#ffa470" stroke-width="6"/>
- <path d="M242 365q-5-13 2-20m314 0q8 12 0 20" stroke="#ba3022" stroke-width="4"/>
- <path d="M265 359Q279 323 294 346T322 348Q334 328 346 343M454 343Q466 328 478 348T506 346Q521 323 535 359" stroke="#ae4223" stroke-width="13"/>
- <path d="M265 355Q279 319 294 342T322 344Q334 324 346 339M454 339Q466 324 478 344T506 342Q521 319 535 355" stroke="#ffdf31" stroke-width="10"/>
- <g fill="#2e1c28" stroke="none">
-  <ellipse cx="375" cy="340" rx="8" ry="12"/><ellipse cx="425" cy="340" rx="8" ry="12"/>
-  <circle cx="377" cy="335" r="3" fill="white"/><circle cx="427" cy="335" r="3" fill="white"/>
-  <ellipse cx="362" cy="354" rx="10" ry="5" fill="#ff9c86"/><ellipse cx="438" cy="354" rx="10" ry="5" fill="#ff9c86"/>
+ <!-- One edge of the split bun on each side. -->
+ <g id="bread">
+  <g id="half">
+   <path d="M366 248C334 234 318 260 317 298L316 398Q316 453 354 453Q372 453 370 431L369 272Q369 252 366 248Z" fill="url(#roll)"/>
+   <path d="M357 253Q365 336 360 441" stroke="#ffe9a8" stroke-width="10"/>
+   <path d="M328 290Q328 266 342 260" stroke="#fff0ac" stroke-width="6"/>
+   <path d="M338 293l6-4m-15 23 4 5m8 35 4-7m-12 61 5 4m1 22 6-4" stroke="#fff1bc" stroke-width="5"/>
+  </g>
+  <use href="#half" transform="translate(800 0) scale(-1 1)"/>
  </g>
- <path d="M386 352Q400 356 414 352Q400 377 386 352Z" fill="#40202a" stroke-width="3"/>
- <path d="M395 360h10" stroke="#ff988a" stroke-width="4"/>
-</g>
-<g id="front" stroke="#40202a" stroke-linejoin="round" stroke-width="5" stroke-linecap="round">
- <path d="M253 370Q400 360 547 370Q563 408 520 420Q410 438 282 420Q238 413 253 370Z" fill="url(#roll)"/>
- <path d="M260 380Q365 370 531 380" stroke="#ffe995" stroke-width="9"/>
- <path d="M282 389l6 3m32 5 6-4m27 18 6-2m22-20 7 2m42 16 7-5m17-13 7 3m30 10 5-3" stroke="#fff6c2" stroke-width="5"/>
- <path d="M446 441Q498 437 515 420L537 395C555 366 532 355 515 373L484 395Q462 391 448 404" fill="#f6aa70"/>
- <path d="M525 373Q540 371 535 384L525 394L514 383Z" fill="#ffd2a8" stroke-width="2.5"/>
- <path d="M364 436Q319 454 291 427L272 406Q260 386 276 382Q287 379 295 399L304 410L294 388Q291 372 305 372Q315 372 321 390L332 406L326 384Q325 368 339 369Q349 369 353 387L361 407L360 392Q360 380 372 380Q383 380 384 397L387 419Q385 434 364 436Z" fill="#f6aa70"/>
- <path d="M303 409l9 10m20-13 7 10m22-9 3 9" stroke-width="3.5"/>
- <path d="M297 383q6-8 15-4l4 9-13 4Z M331 378q6-6 14-2l3 9-13 3Z M365 390q6-6 13-1l1 8-12 1Z" fill="#ffd2a8" stroke="#c67651" stroke-width="1.7"/>
+ <!-- Four independently outlined fingertips curl around the near left edge. -->
+ <g id="fingers" fill="#ffb57d">
+  <path d="M316 398C288 396 296 437 323 440L341 441C363 442 365 419 349 413Z"/>
+  <path d="M313 364C287 365 286 401 308 407L344 416C369 421 378 391 355 383Z"/>
+  <path d="M311 331C281 331 280 367 301 374L346 384C374 391 382 357 358 349Z"/>
+  <path d="M317 300C286 297 279 334 305 340L348 350C375 356 385 321 359 314Z"/>
+  <path d="M303 320Q304 310 316 311M300 353Q302 346 308 346M302 387l4-5" stroke="#ffdbad" stroke-width="5"/>
+  <g fill="#ffd5b1" stroke="#cd744a" stroke-width="2.5">
+   <path d="M347 320Q371 321 363 338Q359 344 342 337Z"/>
+   <path d="M345 355Q370 356 361 372Q356 377 341 371Z"/>
+   <path d="M342 388Q363 392 355 405L338 402Z"/>
+   <path d="M337 417Q354 420 348 432L334 430Z"/>
+  </g>
+ </g>
+ <!-- Opposing thumb, thenar pad and wrist share one contour. -->
+ <g id="thumb">
+  <path d="M446 423Q436 397 456 364L435 316C423 286 448 271 465 293L493 333Q505 347 504 368L501 405Q499 435 475 456Q439 474 446 423" fill="#ffb57d" stroke="none"/>
+  <path d="M446 423Q436 397 456 364L435 316C423 286 448 271 465 293L493 333Q505 347 504 368L501 405Q499 435 475 456"/>
+  <path d="M444 311L439 300Q439 286 451 291L464 304Q459 315 444 311Z" fill="#ffdab8" stroke="#c96a47" stroke-width="2.5"/>
+  <path d="M456 364Q462 354 470 352M450 329l9-4" stroke="#c96a47" stroke-width="3"/>
+ </g>
 </g>
 </svg>

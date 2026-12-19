@@ -39,8 +39,12 @@ export function mount() {
     timer = 0;
   const config = () => (practice ? settings : dailySettings(seed));
   const lineup = () => pitches(seed, config());
+  const resumeMusic = audio.bindMusic(
+    signal,
+    () => sound && loaded,
+    () => audio.track('/games/homerundle/theme.mp3'),
+  );
   function stop() {
-    audio.stopMusic();
     cancelAnimationFrame(raf);
     clearTimeout(timer);
     running = false;
@@ -221,10 +225,7 @@ export function mount() {
     () => {
       play.blur();
       get('#board').scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      if (sound) {
-        audio.unlock();
-        audio.track('/games/homerundle/theme.mp3');
-      }
+      resumeMusic();
       deliver();
     },
     { signal },
@@ -241,9 +242,8 @@ export function mount() {
       db.setSound(sound);
       toggle.ariaPressed = String(sound);
       if (sound) {
-        audio.unlock();
+        resumeMusic();
         audio.play(440, 660);
-        if (running) audio.track('/games/homerundle/theme.mp3');
       } else audio.close();
     },
     { signal },
@@ -323,6 +323,7 @@ export function mount() {
   )
     .then(() => {
       loaded = true;
+      resumeMusic();
       ready();
     })
     .catch(() => {

@@ -2,7 +2,7 @@ import { get } from '../../platform/roundResults.ts';
 import { numberText } from '../../platform/games.ts';
 import { total, type Progress } from '../../platform/storage.ts';
 import type { soundEffects } from '../../platform/sound.ts';
-import { height, bunY, squeeze, exit, type Level } from './simulation.ts';
+import { height, bunY, skyY, groundY, squeeze, exit, launch, type Level } from './simulation.ts';
 import { timingText, type Result } from './scoring.ts';
 import { hotdogBoy } from './meta.ts';
 
@@ -10,20 +10,32 @@ export function renderer() {
   const board = get('#board'),
     fieldEl = get('#field'),
     dog = get('#sausage'),
-    front = get('#front'),
-    back = get('#grip'),
+    catcher = get('#catcher'),
+    bread = get('#bread'),
+    fingers = get('#fingers'),
+    thumb = get('#thumb'),
     call = get('#call'),
     action = get<HTMLButtonElement>('#action'),
     phase = get('#phase'),
     hint = get('#explain');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  function pose(y: number, pressure: number) {
-    const scale = 1 - pressure * 0.115;
-    const pinch =
-      'translate(400 350) scale(' + scale + ' ' + (1 + pressure * 0.045) + ') translate(-400 -350)';
-    back.setAttribute('transform', pinch);
-    front.setAttribute('transform', 'translate(0 ' + -pressure * 8 + ') ' + pinch);
-    dog.setAttribute('transform', 'translate(0 ' + (y - bunY) + ')');
+  function pose(y: number, pressure: number, lower = 0, angle = 0) {
+    catcher.setAttribute('transform', `translate(0 ${lower})`);
+    bread.setAttribute(
+      'transform',
+      `translate(400 350) scale(${1 - pressure * 0.095} 1) translate(-400 -350)`,
+    );
+    fingers.setAttribute('transform', `translate(${8 * pressure} 0)`);
+    thumb.setAttribute('transform', `translate(${-7 * pressure} 0)`);
+    dog.setAttribute('transform', `translate(0 ${y - bunY}) rotate(${angle} 400 350)`);
+  }
+  function position(l: Level, t: number) {
+    // Older saves have shorter travel. Only extend it beyond the catch zone.
+    const y = height(l, t);
+    if (l.top === skyY) return y;
+    if (y < 180) return y + (skyY - l.top) * ((180 - y) / (180 - l.top)) ** 2;
+    if (y > 460) return y + (groundY - 542) * ((y - 460) / 82) ** 2;
+    return y;
   }
   function ready(p: Progress) {
     dog.getAnimations().forEach((a) => a.cancel());
@@ -35,7 +47,7 @@ export function renderer() {
     phase.textContent = 'Get ready';
     call.hidden = true;
     hint.textContent = 'Tap when the falling hot dog is inside the bun.';
-    pose(bunY, 0);
+    pose(bunY, 0, 94);
     get('.scene').append(action);
     get('#action span').textContent = 'Start round';
     action.hidden = action.disabled = false;
@@ -50,24 +62,29 @@ export function renderer() {
       if (state === 'Liftoff!') sounds?.play(430, 660, 990);
     }
     const pressure = Math.max(0, Math.min(1, t / squeeze, (squeeze + 190 - t) / 190));
-    pose(height(l, t), Math.sin((pressure * Math.PI) / 2));
+    const lower = reduced.matches ? 0 : 94 * (1 - Math.min(1, t / squeeze)) ** 2;
+    const turn = (t - squeeze) / launch;
+    const angle =
+      !reduced.matches && turn > 0.45 && turn < 1
+        ? -24 * Math.sin((Math.PI * (turn - 0.45)) / 0.55)
+        : 0;
+    pose(position(l, t), Math.sin((pressure * Math.PI) / 2), lower, angle);
   }
   function reveal(p: Progress<Result>, l: Level) {
     const r = p.rounds.at(-1)!;
     board.dataset.phase = 'reveal';
     const dropped = r.outcome === 'DROPPED';
-    const y = height(l, r.elapsed);
-    pose(y, 0);
-    if (!reduced.matches && y > -54 && y < 520) {
+    const y = position(l, r.elapsed);
+    pose(dropped ? groundY : bunY, 0);
+    if (!reduced.matches && y > skyY && y < groundY) {
       dog.animate(
         [
           { transform: 'translateY(' + (y - bunY) + 'px)' },
-          { transform: 'translateY(' + (dropped ? 225 : 0) + 'px)' },
+          { transform: 'translateY(' + (dropped ? groundY - bunY : 0) + 'px)' },
         ],
         {
           duration: dropped ? 360 : 240,
           easing: dropped ? 'ease-in' : 'ease-out',
-          fill: 'forwards',
         },
       );
     }

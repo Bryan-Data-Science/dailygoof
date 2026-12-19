@@ -21,7 +21,7 @@ export function mount() {
     shareLine: (r) => symbols[r.outcome] + ' ' + r.outcome + ' — ' + distanceText(r),
     practiceLabel: (s, i) => s.speed + 50 * i + ' px/s this round',
     music: (sounds, i) => {
-      sounds.music((ctx) => flyTune(ctx, i));
+      sounds.music((ctx) => flyTune(ctx, i), i);
       sounds.buzzing(view.board.dataset.phase === 'track');
     },
     draw(level, elapsed, sounds) {

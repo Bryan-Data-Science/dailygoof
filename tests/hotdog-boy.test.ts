@@ -7,15 +7,27 @@ import {
   squeeze,
   bunY,
   skyY,
+  groundY,
   defaults,
 } from '../src/games/hotdog-boy/simulation.ts';
 import { evaluate, validResult } from '../src/games/hotdog-boy/scoring.ts';
-const seed = 'hotdog-boy:2026-06-30:v1';
+const seed = 'hotdog-boy:2026-06-30:v2';
+test('existing daily saves keep the original flight timings', () => {
+  const original = levels('hotdog-boy:2026-06-30:v1');
+  assert.deepEqual(
+    original.map((l) => [l.entry, Math.round(l.center), l.clock.end]),
+    [
+      [2792, 3377, 3595],
+      [3270, 3720, 3903],
+      [3397, 3759, 3914],
+    ],
+  );
+});
 test('hot dog vanishes, waits and returns faster each round', () => {
   const daily = levels(seed);
   assert.deepEqual(
     daily.map((l) => l.entry),
-    [2792, 3270, 3397],
+    [2702, 3090, 3016],
   );
   let previous = Infinity;
   for (const l of daily) {
@@ -26,7 +38,7 @@ test('hot dog vanishes, waits and returns faster each round', () => {
     assert.ok(Math.abs(height(l, l.center) - bunY) < 1e-6);
     assert.ok(l.center - l.entry < previous);
     previous = l.center - l.entry;
-    assert.ok(height(l, l.clock.end) > 530);
+    assert.ok(height(l, l.clock.end) >= groundY);
   }
   const fixed = levels(seed, { ...defaults, wait: 1, variance: 0 });
   assert.ok(fixed.every((l) => l.entry === exit + 1000));
