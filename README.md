@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Astro. The routes are `/`, `/games/measurable/`, `/games/hotdog-boy/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
+Open the local address printed by Astro. The routes are `/`, `/games/half-empty/`, `/games/hotdog-boy/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
 
 ## Verify
 
@@ -99,7 +99,7 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-All four games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Measurable pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. No commercial recordings are used.
+All four games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. No commercial recordings are used.
 
 The three local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
 
@@ -123,10 +123,12 @@ Hotdog Boy v2 uses an 800 × 500 field. The upright hot dog travels from a cente
 Distance is measured vertically from the bun center. Up to 20% of the 64 px range earns PERFECT and 1,000 points. Up to 60% earns CAUGHT. Less than 100% beyond that earns SAVED. Both partial outcomes score `round(1000 × (1 − distance / range))`, with a minimum of one. Anything else is a drop. Practice sliders adjust the starting speed, increase per round, mean wait, variation and catch range. Variation is capped to allow at least 150 ms above the screen.
 
 
-## Measurable
+## Half Empty
 
-[Measurable](src/pages/games/measurable.astro) shares the daily round lifecycle with Hotdog Boy and Flydle. Hold the game scene with a mouse, pen or finger, or hold Space. The first press starts the attempt. Its matching release stops the tap and scores at the event timestamp, including when the pointer has moved outside the scene. Losing focus, cancelling a touch or leaving during a pour forfeits that round. Practice supports 50–175% flow.
+[Half Empty](src/pages/games/half-empty.astro) uses the same daily round lifecycle as Hotdog Boy and Flydle. The old Measurable URL redirects here. Half Empty has its own game ID and daily history because the scoring goal changed. Old Measurable records stay in local storage and do not consume Half Empty attempts.
 
-The v1 daily seed selects a cylinder, a globe and one of six final shapes (hourglass, pear, diamond, beehive, flask or ripple). On the 800 × 520 field, the glass has a fixed inner diameter of 106 units, a height of 198 and a capacity of 400 mL. Each pitcher's widest diameter is 1.51–2.99 times the glass diameter. Starting amounts are even milliliters from 420 up to the smaller of 91% of pitcher capacity and 768 mL. The halfway point always fits. The SVG outline and fill heights use the same profile, with volume computed by summing circular frustums.
+Hold the scene with a mouse, pen or finger, or hold Space. The pitcher lifts for 340 ms and the stream takes 160 ms to reach the cup. The matching release freezes the fill at the event timestamp, even outside the scene. Losing focus, cancelling a touch or leaving during a pour forfeits that round. Practice supports 50–175% flow.
 
-For elapsed time as a fraction `u` of the emptying time, the glass receives a fraction `u × (1.2 − 0.2u)` of the lemonade until it fills. A spill ends the round for zero points. Otherwise the glass share is rounded to the nearest 0.1 percentage point. A share from 49% through 51% scores 1,000 points. Outside this band the score is the smaller share divided by 49%, multiplied by 1,000 and rounded to the nearest point.
+The v2 generator selects a cylinder, party cup or pint glass, then a single- or double-ridge fountain cup, then an hourglass, pear, diamond, beehive, flask or ripple cup. Each profile defines both the SVG walls and a table of cumulative volume from circular frustums. The liquid level and the dashed 50% line use that table. Pitcher animation never affects the score.
+
+For elapsed time as a fraction `u` of the fill duration after the first drop, the cup fills to `u × (1.2 − 0.2u)` of its capacity. Overflow scores zero. Fill is rounded to the nearest 0.1 percentage point. From 49% through 51% full, the score is 1,000. Outside that range, the score falls linearly to zero at 0% or 100% full.

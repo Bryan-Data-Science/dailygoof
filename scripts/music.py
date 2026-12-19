@@ -111,4 +111,4 @@ for bar,(root,chord,melody) in enumerate([
         if n: note(start+j*.5,n,.44,89 if j%2==0 else 78)
         note(start+j*.5,42,.11,33 if j%2==0 else 47,9)
     for beat in [1,3]: note(start+beat,37,.11,53,9)
-render('measurable',116,64,[12,24,32])
+render('half-empty',116,64,[12,24,32])

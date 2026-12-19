@@ -1,11 +1,11 @@
 @import '../../styles/rounds.css';
-#measurable #challenge {
+#half-empty #challenge {
   background: #acf1d3;
 }
-#measurable #phase {
+#half-empty #phase {
   font: 1.3em var(--display);
 }
-#measurable #field {
+#half-empty #field {
   position: relative;
   display: block;
   width: 100%;
@@ -18,102 +18,100 @@
   container-type: inline-size;
   background: #bbf1ed;
 }
-#measurable #field > * {
+#half-empty #field > * {
   pointer-events: none;
 }
-#measurable #field:focus-visible {
+#half-empty #field:focus-visible {
   outline-offset: -6px;
 }
-#measurable #field:disabled {
+#half-empty #field:disabled {
   cursor: default;
   color: var(--ink);
   opacity: 1;
 }
-#measurable #field svg {
+#half-empty #field svg {
   display: block;
   width: 100%;
 }
-#measurable #sign,
-.measure {
+#half-empty #sign,
+#half-empty #poured {
   position: absolute;
-  left: 32.5%;
-  top: 70%;
+  left: 28.9%;
+  top: 76.5%;
   translate: -50% -50%;
   white-space: nowrap;
-  font: 5cqw/1 var(--display);
+  font: 4.35cqw/1 var(--display);
   border: 0.64cqw solid var(--ink);
   border-radius: 6cqw;
-  padding: 1.95cqw 2.55cqw;
+  padding: 1.55cqw 2cqw;
   background: var(--yellow);
   box-shadow: 0 0.8cqw var(--ink);
 }
-#measurable [data-phase='playing'] #sign {
+#half-empty [data-phase='playing'] #sign {
   background: #fff4c3;
   box-shadow: 0 0.3cqw var(--ink);
 }
-#measurable [data-phase='reveal'] #sign {
+#half-empty [data-phase='reveal'] #sign {
   background: #fff9ed;
 }
-#measurable #sign[data-type='PERFECT'] {
+#half-empty #sign[data-type='PERFECT'] {
   color: #7c26ad;
 }
-#measurable #sign:is([data-type='SPILL'], [data-type='MISS']) {
+#half-empty #sign:is([data-type='SPILL'], [data-type='MISS']) {
   color: #c92b2d;
 }
-#measurable .measure {
-  top: 21%;
-  font-size: 3.7cqw;
-  background: var(--card);
-  padding: 1.3cqw;
-  border-width: 0.43cqw;
-  box-shadow: 0 0.45cqw var(--ink);
+#half-empty #poured {
+  left: 70%;
+  top: 32%;
+  font-size: 4.2cqw;
+  padding: 1cqw 2cqw;
+  background: #fff9ed;
+  border-width: 0.46cqw;
+  box-shadow: 0 0.42cqw var(--ink);
 }
-#measurable #poured {
-  top: 74%;
-  left: 68.75%;
-}
-#measurable #board:not([data-phase='reveal']) .measure {
+#half-empty #board:not([data-phase='reveal']) #poured,
+#half-empty #poured:empty {
   display: none;
 }
-#measurable #explain {
+#half-empty #explain {
   font-weight: 700;
 }
-#measurable [data-phase='playing'] .controls {
+#half-empty [data-phase='playing'] .controls {
   justify-content: center;
   text-align: center;
 }
-#measurable #flow {
+#half-empty #flow {
   display: block;
   width: 100%;
   accent-color: #158064;
   height: 32px;
   cursor: pointer;
 }
-#measurable #results li {
+#half-empty #results li {
   grid-template-columns: 1fr 1.15fr 1.2fr 0.62fr;
 }
 @media (max-width: 700px) {
-  #measurable h1 {
+  #half-empty h1 {
     font-size: clamp(1.23rem, 6.5vw, 2.23rem);
   }
-  #measurable .tools {
+  #half-empty .tools {
     font-size: 0.78rem;
   }
-  #measurable #phase {
+  #half-empty #phase {
     font-size: 1.08em;
   }
-  #measurable .controls {
+  #half-empty .controls {
     min-height: 114px;
   }
-  #measurable #results .outcome {
+  #half-empty #results .outcome {
     font-size: 1.04rem;
   }
 }
 @media (max-width: 360px) {
-  #measurable .tools a {
+  #half-empty .tools a {
     font-size: 0;
   }
-  #measurable .tools a svg {
+  #half-empty .tools a svg {
     display: block;
   }
 }

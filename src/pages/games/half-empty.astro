@@ -4,20 +4,20 @@ import Icon from '../../components/Icon.astro';
 import RoundResults from '../../components/RoundResults.astro';
 import Reset from '../../components/Reset.astro';
 import Ad from '../../components/Ad.astro';
-import { measurable as game } from '../../games/measurable/meta';
-import Stand from '../../games/measurable/stand.svg?raw';
-import '../../games/measurable/game.css';
+import { halfEmpty as game } from '../../games/half-empty/meta';
+import Stand from '../../games/half-empty/stand.svg?raw';
+import '../../games/half-empty/game.css';
 ---
 
 <Shell
-  title="Measurable — Split the lemonade | Dailygoof"
-  description="Play Measurable. Pour exactly half the lemonade into a glass. Try three pitcher shapes and a new daily challenge."
+  title="Half Empty — Fill the cup halfway | Dailygoof"
+  description="Play Half Empty. Pour lemonade until the cup is exactly half full. Try three changing cup shapes in a new daily challenge."
   image={game.thumbnail}
 >
-  <article class="game" id="measurable">
+  <article class="game" id="half-empty">
     <div class="row game-heading">
       <h1>
-        Measurable <span id="challenge"></span>
+        Half Empty <span id="challenge"></span>
       </h1>
       <div class="tools">
         <a href="#rules" id="help">
@@ -36,9 +36,9 @@ import '../../games/measurable/game.css';
         </button>
       </div>
     </div>
-    <noscript>Enable JavaScript to play Measurable and save your daily score.</noscript>
+    <noscript>Enable JavaScript to play Half Empty and save your daily score.</noscript>
     <p id="notice" role="status" hidden></p>
-    <section class="panel" id="board" data-phase="ready" aria-label="Measurable game">
+    <section class="panel" id="board" data-phase="ready" aria-label="Half Empty game">
       <div class="row hud">
         <strong id="round">Round 1 / 3</strong>
         <div id="phase" role="status">
@@ -59,13 +59,12 @@ import '../../games/measurable/game.css';
         >
           <span aria-hidden="true" set:html={Stand} />
           <span id="sign">Hold to pour</span>
-          <span class="measure" id="remaining"></span>
-          <span class="measure" id="poured"></span>
+          <span id="poured"></span>
         </button>
       </div>
       <div class="controls row">
         <div id="explain" aria-live="polite">
-          Hold anywhere on the scene or press Space. Release at half.
+          Hold anywhere or hold Space. Release when the cup is half full.
         </div>
         <button class="cta" id="action" hidden disabled>
           <span>Next round</span>
@@ -105,7 +104,7 @@ import '../../games/measurable/game.css';
 
     <Reset />
     <section id="rules" aria-labelledby="rules-title">
-      <h2 id="rules-title">How to play Measurable</h2>
+      <h2 id="rules-title">How to play Half Empty</h2>
       <ol>
         {game.instructions.map((step) => (
           <li>
@@ -116,16 +115,17 @@ import '../../games/measurable/game.css';
       </ol>
       <h3>How many points?</h3>
       <p>
-        Get 49% to 51% in the glass for a perfect 1,000 points. Outside that range, the closer you
-        get to half, the more points you earn. The results show the pitcher’s share first and the
-        glass’s share second.
+        Fill 49% to 51% of the cup for a perfect 1,000 points. The closer you get to half, the more
+        you score. Overflowing the cup scores zero. After you let go, the dashed line shows where
+        half the volume sits.
       </p>
       <p>
-        Start with a cylinder, then a round pitcher. The last round picks one of six unusual shapes.
-        Try practice to get a fresh set and adjust the flow without affecting your daily score.
+        Round one picks a cylinder, party cup or pint glass. Round two gives you a ridged fountain
+        cup. The last round picks one of six unusual shapes. Try practice to get a fresh set and
+        adjust the flow without affecting your daily score.
       </p>
       <p>
-        <a class="text-button" href="#measurable">
+        <a class="text-button" href="#half-empty">
           Back to the game ↑
         </a>
       </p>
@@ -135,6 +135,6 @@ import '../../games/measurable/game.css';
   <Ad placement="sidebar" />
 </Shell>
 <script>
-  import { mount } from '../../games/measurable/controller';
+  import { mount } from '../../games/half-empty/controller';
   mount();
 </script>

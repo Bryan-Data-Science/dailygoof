@@ -38,8 +38,9 @@
    <circle r="8" fill="#fffae4"/>
  </g>
  <g id="flower" fill="#fffde7"><path d="M0-5C-8-25 11-21 6-6C26-16 23 6 7 4C21 21 0 23 0 7C-14 25-22 6-8 3C-27-4-13-17 0-5"/><circle r="5" fill="#ffc832"/></g>
- <clipPath id="jug-clip"><path id="jug-mask"/></clipPath>
- <clipPath id="cup-clip"><rect x="497" y="290" width="106" height="198" rx="7"/></clipPath>
+ <path id="jug-body" d="M-184 0H0Q-18 14-20 36V186Q-20 208-42 208H-162Q-184 208-184 186Z"/>
+ <clipPath id="jug-clip"><use href="#jug-body"/></clipPath>
+ <clipPath id="cup-clip"><path id="cup-mask"/></clipPath>
 </defs>
 <rect width="800" height="520" fill="url(#sky)"/>
 <path fill="#fffef0" d="M0 38Q53 22 66 59Q112 50 140 80H0ZM324 121Q346 83 392 88Q438 28 491 71Q518 57 544 86Q593 78 614 121ZM800 130Q759 108 731 156Q687 143 669 185H800Z"/>
@@ -57,8 +58,9 @@
 <use href="#spark" transform="translate(78 124) scale(.65)"/>
 <path d="M0 364H800V520H0Z" fill="url(#cloth)"/>
 <path d="M0 364H800" stroke="#293440" stroke-width="5"/>
-<use href="#sunny" transform="translate(634 133) rotate(-10) scale(1.01)"/>
-<!-- Crate and tap shelf -->
+<use href="#sunny" transform="translate(700 96) rotate(-9) scale(.72)"/>
+<!-- Lemonade stand -->
+<g transform="translate(12 114) scale(.84 .76)">
 <ellipse cx="257" cy="471" rx="239" ry="29" fill="#9e4d44" opacity=".36"/>
 <g stroke="#43283a" stroke-width="6">
  <rect x="70" y="265" width="382" height="211" rx="8" fill="url(#plank)"/>
@@ -68,59 +70,66 @@
  <path d="M68 264H454" stroke="#ffde95" stroke-width="6"/>
  <path d="M87 304v1m347-1v1M87 451v1m347-1v1" stroke-width="10"/>
 </g>
+</g>
 <use href="#leaf" transform="translate(75 432) rotate(-82) scale(.9)"/>
+</g>
 <use href="#leaf" transform="translate(75 432) rotate(-30) scale(.7)"/>
 <use href="#fruit" transform="translate(87 457) rotate(15) scale(.71)"/>
 <use href="#slice" transform="translate(155 467) rotate(15) scale(.76)"/>
-<use href="#leaf" transform="translate(716 425) rotate(-21) scale(.94)"/>
+<g transform="translate(211 120) scale(.74)"><use href="#leaf" transform="translate(716 425) rotate(-21) scale(.94)"/>
 <use href="#leaf" transform="translate(710 424) rotate(-79) scale(.78)"/>
 <use href="#fruit" transform="translate(730 436) rotate(-23) scale(.85)"/>
 <use href="#slice" transform="translate(683 452) rotate(-15)"/>
-<!-- Pitcher -->
-<g stroke="#233047" stroke-width="5">
- <path id="handle" stroke-width="24"/>
- <path id="handle-glint" stroke="#d5fcff" stroke-width="14"/>
- <path id="jug" fill="url(#glass-shine)"/>
- <g clip-path="url(#jug-clip)" stroke="none">
-  <rect id="jug-juice" y="52" x="60" width="400" height="200" fill="url(#lemonade)"/>
-  <ellipse id="jug-top" ry="6" fill="#fff886" stroke="#ed9b16" stroke-width="3"/>
-  <path id="jug-glint" stroke="#fff" opacity=".81" stroke-width="11"/>
-  <path id="jug-shade" stroke="#2183a5" opacity=".18" stroke-width="13"/>
- </g>
- <path id="jug-edge"/>
- <path id="base" stroke-width="12"/>
- <path id="base-shine" stroke="#cbf7ff" stroke-width="5"/>
- <path id="lip" fill="#dffbff"/>
 </g>
-<!-- Tumbler -->
-<ellipse cx="550" cy="488" rx="82" ry="16" fill="#b75c48" opacity=".45"/>
-<rect x="494" y="289" width="112" height="207" rx="12" fill="url(#glass-shine)" stroke="#233047" stroke-width="5"/>
+<!-- The pitcher rotates about its pouring lip at the local origin. -->
+<ellipse id="shadow" cx="232" cy="308" rx="109" ry="10" fill="#ae552f" opacity=".5"/>
+<g id="pitcher" transform="translate(334 106)" stroke="#233047" stroke-width="5">
+ <path id="handle" d="M-180 39C-274 2-271 142-181 166" stroke-width="28"/>
+ <path d="M-180 39C-274 2-271 142-181 166" stroke="#caf5ff" stroke-width="16"/>
+ <path d="M-213 34Q-240 35-241 69" stroke="#fff" stroke-width="5"/>
+ <use href="#jug-body" fill="url(#glass-shine)"/>
+ <g clip-path="url(#jug-clip)">
+  <g id="jug-liquid">
+   <rect x="-320" width="600" height="320" stroke="none" fill="url(#lemonade)"/>
+   <path d="M-295 3H90" stroke="#fff794" stroke-width="10"/>
+   <path d="M-295 0H90" stroke="#df8c0f" stroke-width="3"/>
+  </g>
+  <path d="M-164 23V85M-164 107V129" stroke="white" opacity=".85" stroke-width="10"/>
+  <path d="M-33 56V179Q-33 197-53 197" stroke="#27649b" opacity=".18" stroke-width="12"/>
+ </g>
+ <use href="#jug-body"/>
+ <path d="M-188 5Q-197-4-185-9Q-82-15 0-4L0 2Q-85-3-188 5Z" fill="#dffbff"/>
+ <rect x="-174" y="201" width="144" height="12" rx="6" fill="#c9f4ff"/>
+ <g stroke="none" transform="translate(-101 129) rotate(-16) scale(.53)">
+  <use href="#leaf" transform="translate(8 -42) rotate(12) scale(.83)"/>
+  <use href="#slice"/>
+ </g>
+</g>
+<!-- Clear cup, with one shared outline for its walls and fluid mask. -->
+<ellipse id="coaster" cx="560" cy="478" rx="112" ry="17" fill="#b75c48" opacity=".43"/>
+<path id="cup" fill="url(#glass-shine)"/>
 <g clip-path="url(#cup-clip)">
- <rect id="cup-juice" x="497" y="488" width="106" height="0" fill="url(#lemonade)"/>
- <ellipse id="cup-top" cx="550" cy="488" rx="53" ry="6" fill="#fff886" stroke="#ea9810" stroke-width="3"/>
+ <rect id="cup-juice" x="430" width="260" height="0" fill="url(#lemonade)"/>
+ <ellipse id="cup-top" cx="560" ry="6" fill="#fff889" stroke="#ea9810" stroke-width="3"/>
+ <path id="cup-shade" stroke="#2183a5" stroke-width="12" opacity=".18"/>
+ <path id="cup-glint" stroke="#fff" stroke-width="9" opacity=".86"/>
 </g>
-<path d="M510 308v84m0 14v20" stroke="#fff" stroke-width="9" opacity=".85"/>
-<path d="M591 309V466" stroke="#2183a5" stroke-width="9" opacity=".18"/>
-<ellipse cx="550" cy="290" rx="56" ry="7" stroke="#233047" stroke-width="5" fill="#efffff" fill-opacity=".6"/>
+<g stroke="#233047">
+ <path id="cup-edge" stroke-width="5"/>
+ <path id="ridges" stroke="#3c667c" stroke-width="4" opacity=".65"/>
+ <ellipse id="rim" cx="560" cy="218" ry="8" stroke-width="5" fill="#efffff" fill-opacity=".65"/>
+ <rect id="foot" y="470" height="11" rx="5" stroke-width="4" fill="#cbf1f7"/>
+</g>
 <g id="stream" visibility="hidden">
- <path id="jet" stroke="#cb7219" stroke-width="22"/>
- <path id="flowing" stroke="#ffda24" stroke-width="16"/>
- <path id="foam" stroke="#fff798" stroke-width="6" stroke-dasharray="12 23"/>
- <g id="splash" stroke="#ffae12" stroke-width="6"><path d="M-19-6l-6-9M18-7l10-9M7-14l2-10"/></g>
+ <path id="jet" stroke="#cb7219" stroke-width="20"/>
+ <path id="flowing" stroke="#ffda24" stroke-width="15"/>
+ <path id="foam" stroke="#fff798" stroke-width="5" stroke-dasharray="12 23"/>
+ <g id="splash" stroke="#ffa916" stroke-width="6"><path d="M-19-6l-6-9M18-7l10-9M7-14l2-10"/></g>
 </g>
-<!-- Chrome tap and coral lever -->
-<g stroke="#26314a" stroke-width="5">
- <path id="pipe" stroke-width="28"/>
- <path id="pipe-metal" stroke-width="18" stroke="#8cbbcf"/>
- <path id="pipe-shine" stroke-width="5" stroke="#fff"/>
- <rect x="469" y="212" width="35" height="43" rx="7" fill="#a9d4e6"/>
- <path d="M479 222v21" stroke="#edfeff" stroke-width="7"/>
- <rect x="532" y="252" width="36" height="16" rx="4" fill="#b7e7f1"/>
- <g id="lever">
-  <path d="M486 212V182" stroke-width="18"/>
-  <path d="M486 212V182" stroke="#b2dbe9" stroke-width="9"/>
-  <rect x="450" y="167" width="72" height="24" rx="11" fill="#fc5848"/>
-  <path d="M460 175h32" stroke="#ffb88d" stroke-width="5"/>
- </g>
+<g id="target" visibility="hidden">
+ <path d="M432 0H688" stroke="white" stroke-width="9"/>
+ <path d="M432 0H688" stroke="#522976" stroke-width="5" stroke-dasharray="10 9"/>
+ <path d="M443 0l-22-13v26Z M677 0l22-13v26Z" fill="#522976" stroke="#fff" stroke-width="3"/>
+ <text x="709" y="9" font-family="Lilita One, sans-serif" font-size="30" fill="#522976" stroke="white" stroke-width="7" paint-order="stroke">50%</text>
 </g>
 </svg>
