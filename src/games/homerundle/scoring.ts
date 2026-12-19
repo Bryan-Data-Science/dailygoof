@@ -9,7 +9,6 @@ export interface Result extends Round {
   distance: number;
   offset: number | null;
   angle: number;
-  aimError?: number;
 }
 
 export function validResult(round: Round): round is Result {
@@ -21,7 +20,6 @@ export function validResult(round: Round): round is Result {
     r.distance >= 0 &&
     r.distance <= homerundle.maxPoints / 10 &&
     Number.isFinite(r.angle) &&
-    (r.aimError === undefined || (Number.isFinite(r.aimError) && r.aimError >= 0)) &&
     (r.offset === null || Number.isFinite(r.offset)) &&
     (r.outcome === 'miss' || r.outcome === 'foul'
       ? r.points === 0 && r.distance === 0
@@ -55,7 +53,6 @@ export function score(id: string, pitch: Pitch, elapsed: number, aim: Point | nu
     angle,
     outcome: home ? 'home' : 'hit',
     distance,
-    aimError: Math.round(error * reach),
     points: distance * (home ? 10 : 1),
   };
 }
@@ -66,24 +63,9 @@ export function summary(rounds: Result[]) {
   };
 }
 
-// Older daily saves contain distance and timing only.
-export function contactDetails(r: Result) {
-  if (!r.distance || r.offset === null) return '';
-  const margin = r.distance - fence;
-  const power =
-    margin < 0
-      ? -margin + ' ft short'
-      : margin === 0
-        ? 'At the fence'
-        : margin + ' ft past the fence';
-  const aim =
-    r.aimError === undefined ? '' : r.aimError === 0 ? 'Centered' : r.aimError + ' px off center';
-  const delta = Math.abs(r.offset);
+export function swingTiming(r: Result) {
+  if (r.offset === null) return 'No swing';
   const timing =
-    delta === 0
-      ? 'Perfect timing'
-      : r.outcome === 'home' || delta < 10
-        ? delta + ' ms from perfect'
-        : 'Swing ' + delta + ' ms ' + (r.offset < 0 ? 'later' : 'sooner');
-  return [power, aim, timing].filter(Boolean).join(' · ');
+    r.offset === 0 ? 'On time' : Math.abs(r.offset) + ' ms ' + (r.offset < 0 ? 'early' : 'late');
+  return timing;
 }

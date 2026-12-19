@@ -222,12 +222,22 @@ body[data-session] #park {
   filter: blur(1px);
 }
 #bat {
-  left: 5%;
-  top: 63%;
   width: 47%;
-  transform-origin: 13% 50%;
-  rotate: 112deg;
+  left: -40.42%;
+  top: -5.977%;
+  transform-origin: 86% 50%;
+  transform: translate(23.333cqw, 53.23cqw) rotate(77deg) rotateY(8deg);
   filter: drop-shadow(0 3px 0 #27163633);
+}
+[data-phase='feedback'] #hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-phase='feedback'] .commentary {
+  justify-content: center;
 }
 #call {
   left: 0;
@@ -454,12 +464,6 @@ body[data-session] #park {
   padding: 5px 0;
   border-bottom: 1px solid #e1d8c9;
   align-items: center;
-}
-#recap small {
-  grid-column: 1/-1;
-  color: #655344;
-  font-size: 0.9em;
-  padding: 2px 0;
 }
 #recap li > :nth-child(3),
 #recap li > strong {

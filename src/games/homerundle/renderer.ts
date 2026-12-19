@@ -1,4 +1,4 @@
-import { numberText } from '../../platform/games.ts';
+import { batTransform, rest, contactMs, swingMs, swingPath } from './swing.ts';
 import {
   ballAt,
   inWindow,
@@ -9,7 +9,7 @@ import {
   type Point,
   type Pitch,
 } from './simulation.ts';
-import { contactDetails, labels, type Result } from './scoring.ts';
+import { swingTiming, labels, type Result } from './scoring.ts';
 
 export const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -29,6 +29,9 @@ export function fieldView() {
     meter = get('#meter'),
     bar = get('#meter span'),
     needle = get('#meter i');
+  const bat = get('#bat');
+  bat.style.transform = rest;
+  let swing: Animation | undefined;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function configure(s: Settings) {
     const size = box(s.box);
@@ -89,6 +92,7 @@ export function fieldView() {
     get('#hint').textContent = hint;
   }
   function reset(s: Settings, ready: boolean) {
+    swing?.cancel();
     configure(s);
     pose(-windup);
     board.dataset.phase = ready ? 'ready' : 'windup';
@@ -126,38 +130,41 @@ export function fieldView() {
   function feedback(p: Pitch, t: number, r: Result, point: Point) {
     board.dataset.phase = 'feedback';
     shadow.hidden = true;
-    const reason =
-      r.offset === null
-        ? 'No swing'
-        : !inWindow(p, t)
-          ? t < p.flight
-            ? 'Too early'
-            : 'Too late'
-          : r.outcome === 'miss'
-            ? 'On time · Off target'
-            : 'Outside the lines';
-    cue(p.kind + ' · ' + labels[r.outcome], contactDetails(r) || reason + ' · 0 pts');
+    const from = ballAt(p, t);
+    const offTarget =
+      r.outcome === 'miss' &&
+      r.offset !== null &&
+      Math.hypot(point.x - from.x, point.y - from.y) > p.settings.radius + 16;
+    const detail = [
+      swingTiming(r),
+      offTarget ? 'Off target' : '',
+      r.distance ? r.distance + ' ft' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    cue(p.kind, labels[r.outcome] + ' · ' + detail);
     call.dataset.outcome = r.outcome;
     get('#call strong').textContent = labels[r.outcome];
-    get('#call span').textContent = r.distance
-      ? r.distance + ' ft · +' + numberText(r.points)
-      : reason + ' · 0 pts';
-    if (r.offset !== null && !reduced.matches)
-      get('#bat').animate(
-        [
-          { rotate: '112deg', left: '5%', top: '63%' },
-          { rotate: '171deg', left: xPct(point.x - 58), top: yPct(point.y - 32), offset: 0.22 },
-          { rotate: '255deg', left: '77%', top: '60%', offset: 0.63 },
-          { rotate: '112deg', left: '5%', top: '63%' },
-        ],
-        { duration: 440, easing: 'ease-out' },
+    get('#call span').textContent = detail;
+    const animate = r.offset !== null && !reduced.matches;
+    if (animate) {
+      swing = bat.animate(
+        swingPath(point).map((pose) => ({
+          transform: batTransform(pose),
+          offset: pose.ms / swingMs,
+        })),
+        { duration: swingMs },
       );
-    const from = ballAt(p, t);
+      draw(from, from.radius, t);
+      ball.hidden = false;
+    }
     return (elapsed: number, gap: number) => {
       bar.style.transform = 'scaleX(' + Math.max(0, 1 - elapsed / gap) + ')';
-      const u = Math.min(1, elapsed / 600);
+      const after = elapsed - (animate ? contactMs : 0);
+      if (after < 0) return;
+      const u = Math.min(1, after / 600);
       ball.hidden = reduced.matches || r.outcome === 'miss' || u >= 1;
-      call.hidden = !ball.hidden && elapsed < 420;
+      call.hidden = !ball.hidden && after < 360;
       if (!ball.hidden) {
         const endX = r.outcome === 'foul' ? 480 + Math.sign(r.angle) * 600 : 480 + r.angle * 8;
         const endY = r.outcome === 'home' ? 132 : 410 - r.distance * 0.55;
@@ -167,7 +174,7 @@ export function fieldView() {
             y: from.y + (endY - from.y) * u - 4 * u * (1 - u) * (r.outcome === 'home' ? 185 : 95),
           },
           from.radius * (1 - u) + 4 * u,
-          t + elapsed,
+          t + after,
         );
       }
     };

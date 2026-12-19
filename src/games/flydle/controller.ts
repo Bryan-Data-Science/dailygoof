@@ -1,3 +1,4 @@
+import { flyTune } from './music.ts';
 import { utcDay, dayNumber } from '../../platform/daily.ts';
 import { browserStore, finish, fresh, start } from '../../platform/storage.ts';
 import { share, shareText } from '../../platform/share.ts';
@@ -192,7 +193,7 @@ export function mount() {
     announce();
     if (sound) {
       sounds.unlock();
-      sounds.music('flydle');
+      sounds.music((ctx) => flyTune(ctx, p.rounds.length));
     }
     p = start(game, p, Date.now() + timing.end);
     if (!practice) db.save(game, p);
@@ -256,7 +257,7 @@ export function mount() {
         sounds.unlock();
         sounds.play(580);
         if (started !== null) {
-          sounds.music('flydle');
+          sounds.music((ctx) => flyTune(ctx, p.rounds.length));
           sounds.buzzing(lastPhase === 'track');
         }
       } else sounds.close();

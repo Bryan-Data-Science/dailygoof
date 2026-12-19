@@ -1,3 +1,4 @@
+import { ballparkTune } from './music.ts';
 import { utcDay, dayNumber } from '../../platform/daily.ts';
 import { browserStore, fresh, start, finish, total } from '../../platform/storage.ts';
 import { numberText } from '../../platform/games.ts';
@@ -6,7 +7,7 @@ import { soundEffects } from '../../platform/sound.ts';
 import { homerundle as game } from './meta.ts';
 import { battingInput } from './input.ts';
 import { fieldView, get } from './renderer.ts';
-import { score, contactDetails, labels, summary, validResult, type Result } from './scoring.ts';
+import { score, labels, summary, validResult, type Result } from './scoring.ts';
 import {
   center,
   dailySettings,
@@ -89,11 +90,6 @@ export function mount() {
         cell.textContent = value;
         row.append(cell);
       });
-      if (r.distance) {
-        const detail = document.createElement('small');
-        detail.textContent = contactDetails(r);
-        row.append(detail);
-      }
       list.append(row);
     });
     get('#results .metrics').hidden = get('#share').hidden = practice;
@@ -228,7 +224,7 @@ export function mount() {
       get('#board').scrollIntoView({ block: 'nearest', behavior: 'instant' });
       if (sound) {
         audio.unlock();
-        audio.music('homerundle');
+        audio.music(ballparkTune);
       }
       deliver();
     },
@@ -248,7 +244,7 @@ export function mount() {
       if (sound) {
         audio.unlock();
         audio.play(440, 660);
-        if (running) audio.music('homerundle');
+        if (running) audio.music(ballparkTune);
       } else audio.close();
     },
     { signal },

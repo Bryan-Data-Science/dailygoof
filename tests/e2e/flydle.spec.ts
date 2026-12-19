@@ -40,7 +40,7 @@ test('practice sliders update size, timing and speed, and cutouts reject taps', 
   await step(page, 'Reset defaults');
   await expect(page.locator('#actual-speed')).toContainText('310 px/s');
 });
-const challenge = levels('flydle:' + day + ':v3');
+const challenge = levels('flydle:' + day + ':v4');
 
 async function visit(page: Page, url = route, at = '12:00:00') {
   const time = Date.parse(day + 'T' + at + 'Z');

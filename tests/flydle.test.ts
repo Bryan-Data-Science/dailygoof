@@ -174,3 +174,38 @@ test('v3 angled rooms keep the fly inside at full speed and mirror its hitbox', 
   const click = { x: fly.x - 28, y: fly.y - 6 };
   assert.equal(evaluate('1', l, 6600, click).distance, distanceToFly(click, fly, l.size, true));
 });
+
+test('v4 ramps up the missing area and saves slopes for occasional final rooms', () => {
+  let slopes = 0;
+  for (let day = 0; day < 200; day++) {
+    const seed = 'flydle:' + day + ':v4';
+    const maps = levels(seed, { size: 84, watch: 8, wait: 6, speed: 450 });
+    assert.deepEqual(
+      maps.map((l) => l.cuts),
+      levels(seed).map((l) => l.cuts),
+    );
+    maps.forEach((l, i) => {
+      const area =
+        1 -
+        l.cuts.reduce((n, c) => n + c.width * c.height * (c.diagonal ? 0.5 : 1), 0) /
+          (field.width * field.height);
+      assert.ok(
+        i === 0
+          ? area === 15 / 16
+          : i === 1
+            ? area >= 0.75 && area <= 0.9
+            : area >= 0.5 && area <= 0.75,
+      );
+      if (l.cuts.some((c) => c.diagonal)) {
+        assert.equal(i, 2);
+        slopes++;
+      }
+      for (let t = 0; t < 19000; t += 123) {
+        const pt = motion(l, t);
+        assert.ok(playable(pt, l.cuts, l.size - 0.001));
+        assert.ok(pt.x >= 41.999 && pt.x <= 758.001 && pt.y >= 34.999 && pt.y <= 445.001);
+      }
+    });
+  }
+  assert.ok(slopes > 20 && slopes < 80);
+});

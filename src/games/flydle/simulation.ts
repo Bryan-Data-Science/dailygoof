@@ -73,6 +73,34 @@ function angledRooms(rand: () => number) {
   return difficulty.map(() => choices.splice(Math.floor(rand() * choices.length), 1)[0]!);
 }
 
+// V4 removes 1, 2–4, then 5–7 tile equivalents. Only one in four
+// final rooms has a slope. Keep the corners opposite with a clear lane.
+function progressiveRooms(rand: () => number): Cut[][] {
+  function corner(w: number, h: number): Cut {
+    return { left: rand() < 0.5, top: rand() < 0.5, width: 200 * w, height: 120 * h };
+  }
+  function opposite(c: Cut, w: number, h: number): Cut {
+    return { left: !c.left, top: !c.top, width: 200 * w, height: 120 * h };
+  }
+  const easy = corner(1, 1);
+  const medium = rand() < 0.5 ? corner(1, 2) : corner(2, 1);
+  const extra = Math.floor(rand() * 3);
+  const hard = corner(2, 2);
+  const variant = Math.floor(rand() * 4);
+  const final =
+    variant === 0
+      ? [{ ...hard, diagonal: true, height: 360 }, opposite(hard, 1, 2)]
+      : [hard, opposite(hard, 1, variant)];
+  const middle = [medium];
+  if (extra)
+    middle.push(
+      extra === 1
+        ? opposite(medium, 1, 1)
+        : opposite(medium, medium.width / 200, medium.height / 120),
+    );
+  return [[easy], middle, final];
+}
+
 export function playable({ x, y }: Point, cuts: Cut[], size = 0) {
   return !cuts.some((c) => {
     const u = (c.left ? x : field.width - x) - size / 2;
@@ -84,7 +112,9 @@ export function playable({ x, y }: Point, cuts: Cut[], size = 0) {
 export function levels(seed: string, settings?: typeof defaults): Level[] {
   const legacy = seed.endsWith(':v1');
   const v2 = seed.endsWith(':v2');
-  const maps = legacy ? null : (v2 ? rooms : angledRooms)(randomSequence(seed + ':rooms'));
+  const v3 = seed.endsWith(':v3');
+  const generate = v2 ? rooms : v3 ? angledRooms : progressiveRooms;
+  const maps = legacy ? null : generate(randomSequence(seed + ':rooms'));
   const {
     size,
     watch,
@@ -104,7 +134,7 @@ export function levels(seed: string, settings?: typeof defaults): Level[] {
     if (!playable(origin, cuts, v2 ? 84 : 85)) {
       origin.x = field.width - origin.x;
       if (!playable(origin, cuts, v2 ? 84 : 85)) {
-        origin.x = v2 ? (cuts[0]!.left ? 500 : 300) : 400;
+        origin.x = !v3 ? (cuts[0]!.left ? 500 : 300) : 400;
         origin.y = 240;
       }
     }

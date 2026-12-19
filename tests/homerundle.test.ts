@@ -1,7 +1,8 @@
+import { swingPath, contactMs } from '../src/games/homerundle/swing.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ballAt, pitches, defaults, box, center } from '../src/games/homerundle/simulation.ts';
-import { score, contactDetails, validResult } from '../src/games/homerundle/scoring.ts';
+import { score, swingTiming, validResult } from '../src/games/homerundle/scoring.ts';
 const seed = 'homerundle:2026-06-30:v1';
 const lineup = pitches(seed);
 test('daily pitch lineup has six styles and reproducible timing', () => {
@@ -76,6 +77,31 @@ test('the instructions and batting feedback match actual distances', () => {
   const hit = score('h', p, t, { x: ball.x, y: ball.y + 25 });
   assert.equal(homer.distance, 423);
   assert.equal(hit.distance, 326);
-  assert.equal(contactDetails(hit), '24 ft short · 25 px off center · Swing 100 ms later');
-  assert.equal(contactDetails(homer), '73 ft past the fence · Centered · 100 ms from perfect');
+  assert.equal(swingTiming(hit), '100 ms early');
+  assert.equal(swingTiming(homer), '100 ms early');
+});
+
+test('late swings and takes have distinct captions', () => {
+  const p = lineup[0]!;
+  const t = p.flight + 80;
+  assert.equal(swingTiming(score('x', p, t, ballAt(p, t))), '80 ms late');
+  assert.equal(swingTiming(score('x', p, t, null)), 'No swing');
+});
+
+test('the bat pivots from upright through the aimed spot and returns to stance', () => {
+  for (const aim of [
+    { x: 480, y: 375 },
+    { x: 380, y: 270 },
+    { x: 610, y: 475 },
+  ]) {
+    const path = swingPath(aim);
+    const contact = path.find((p) => p.ms === contactMs)!;
+    assert.ok(path.every((p) => Math.abs(p.depth) < 70));
+    const radius = 330 * Math.cos((contact.depth * Math.PI) / 180);
+    const angle = (contact.angle * Math.PI) / 180;
+    assert.ok(Math.abs(contact.grip.x - radius * Math.cos(angle) - aim.x) < 0.01);
+    assert.ok(Math.abs(contact.grip.y - radius * Math.sin(angle) - aim.y) < 0.01);
+    assert.equal(path[0]!.angle, path.at(-1)!.angle);
+    assert.deepEqual(path[0]!.grip, path.at(-1)!.grip);
+  }
 });

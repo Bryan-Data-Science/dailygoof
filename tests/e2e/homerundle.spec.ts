@@ -37,7 +37,7 @@ test('a centered swing goes deep and ten pitches complete the daily', async ({ p
   await expect(page.locator('#recap li')).toHaveCount(10);
   await expect(page.locator('#final-score')).toHaveText('5,000 pts');
   await page.reload();
-  await expect(page.locator('#recap small').first()).toContainText('150 ft past the fence');
+  await expect(page.locator('#recap small')).toHaveCount(0);
   await expect(page.locator('#final-hr')).toHaveText('1 / 10');
   await page.goto('/');
   await expect(page.locator('#homerundle [data-status]')).toHaveText('Completed');
@@ -76,10 +76,12 @@ test('a swing on gold reports timing separately from aim', async ({ page }) => {
   await page.clock.fastForward(windup + pitch.flight - 160);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'contact');
   await page.locator('#park').click({ position: { x: 12, y: 12 } });
-  await expect(page.locator('#hint')).toContainText('On time · Off target');
-  await page.clock.fastForward(2000);
+  await page.clock.fastForward(200);
+  await expect(page.locator('#call span')).toBeVisible();
+  await expect(page.locator('#call span')).toHaveText('160 ms early · Off target');
+  await page.clock.fastForward(1800);
   await page.clock.fastForward(windup + lineup[1]!.flight - 300);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'flight');
   await page.locator('#park').click();
-  await expect(page.locator('#hint')).toContainText('Too early');
+  await expect(page.locator('#call span')).toContainText('300 ms early');
 });

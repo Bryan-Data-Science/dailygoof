@@ -77,7 +77,7 @@ export function renderer() {
     if (practice) place(target, level.origin);
     else {
       const large = level.cuts.find((c) => !c.diagonal && c.width === 400 && c.height === 240);
-      if (large) target.style.top = large.top ? '65%' : '35%';
+      if (large) target.style.left = large.left ? '63%' : '37%';
     }
     fieldEl.classList.toggle('shaped', practice || level.cuts.length > 0);
     button('Start round');
