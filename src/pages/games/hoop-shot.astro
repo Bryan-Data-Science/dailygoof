@@ -1,0 +1,105 @@
+---
+import ArcadeGame from '../../components/ArcadeGame.astro';
+import { hoopShot as game } from '../../games/hoop-shot/meta';
+import Court from '../../games/hoop-shot/court.svg?raw';
+---
+
+<ArcadeGame
+  game={game}
+  title="Long distance basketball"
+  hint="Aim and hold to charge your shot. Release to throw."
+  slider="charge"
+  label="Time to full power"
+  min={700}
+  max={2400}
+  step={50}
+  value={1300}
+  unit=" ms"
+>
+  <svg
+    viewBox="0 0 800 520"
+    aria-hidden="true"
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <Fragment set:html={Court} />
+    <clipPath id="stand">
+      <rect width="800" height="449" />
+    </clipPath>
+    <g clip-path="url(#stand)">
+      <g id="hoop" stroke="#201936" stroke-width="4">
+        <path d="M87-79H106V340H87Z" fill="#454467" />
+        <path d="M95-12V300" stroke="#827293" />
+        <path d="M65-118H84V24H65Z" fill="#e4f7ff" />
+        <path d="M75-94V-16" stroke="#f95b44" stroke-width="5" />
+        <path d="M45 0H65V20Z" fill="#ed4433" />
+        <path d="M-46 0H46" stroke-width="10" />
+      </g>
+    </g>
+    <ellipse id="shadow" cy="457" rx="23" ry="5" fill="#201526" />
+    <path id="path" stroke="#ffed9a" stroke-width="5" stroke-dasharray="2 11" opacity=".8" />
+    <g id="vector" stroke="#251733" stroke-width="3">
+      <path d="M19-5H86V-15L111 0L86 15V5H19Z" fill="#fff17c" />
+    </g>
+    <g id="ball">
+      <use href="#orange" />
+    </g>
+    <g id="net">
+      <path d="M-45 2L-29 67H29L45 2Z" fill="#fffdf2" opacity=".16" />
+      <g stroke="#fffef0" stroke-width="3">
+        <path d="M-45 3L-29 67H29L45 3M-26 1L-40 22L-7 67M-5 1L-33 44L-18 67M16 1L-26 67M37 1L-5 67M26 1L40 22L7 67M5 1L33 44L18 67M-16 1L26 67M-37 1L5 67" />
+      </g>
+      <rect
+        x="-50"
+        y="-5"
+        width="100"
+        height="11"
+        rx="4"
+        fill="#ff4b25"
+        stroke="#221a36"
+        stroke-width="3"
+      />
+    </g>
+    <g transform="translate(22 24)">
+      <rect width="285" height="42" rx="21" fill="#201833" stroke="#ffefd4" stroke-width="2" />
+      <rect x="13" y="13" width="190" height="16" rx="8" fill="#63517a" />
+      <rect id="charge" x="13" y="13" height="16" rx="8" fill="#ffcf37" />
+      <path d="M60 12v18M108 12v18M155 12v18" stroke="#201833" stroke-width="3" />
+      <text id="power" x="243" y="29" font-size="23" text-anchor="middle" fill="#fff4d2" />
+    </g>
+    <path
+      id="above"
+      visibility="hidden"
+      d="M-11 24 0 8 11 24Z"
+      fill="#ffac35"
+      stroke="#201936"
+      stroke-width="3"
+    />
+    <text
+      x="400"
+      y="225"
+      id="shot-call"
+      text-anchor="middle"
+      stroke="#241933"
+      stroke-width="10"
+      paint-order="stroke"
+      fill="#fff275"
+      font-size="64"
+    />
+  </svg>
+  <Fragment slot="scoring">
+    A basket earns 1,000 points, whether it goes straight in, rattles off the rim or banks off the
+    glass. Misses score zero. Make all five for 5,000 points. Release within seven seconds of
+    starting your shot.
+  </Fragment>
+</ArcadeGame>
+<style>
+  svg {
+    cursor: crosshair;
+  }
+</style>
+<script>
+  import { mount } from '../../games/hoop-shot/controller';
+  mount();
+</script>

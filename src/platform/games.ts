@@ -1,3 +1,5 @@
+import { fishin } from '../games/fishin/meta.ts';
+import { hoopShot } from '../games/hoop-shot/meta.ts';
 import { christmasDriveBy } from '../games/christmas-drive-by/meta.ts';
 import { highMoon } from '../games/high-moon/meta.ts';
 import { halfEmpty } from '../games/half-empty/meta.ts';
@@ -19,6 +21,8 @@ export interface Game {
   instructions: readonly { title: string; text: string }[];
 }
 export const games: readonly Game[] = [
+  fishin,
+  hoopShot,
   christmasDriveBy,
   highMoon,
   halfEmpty,

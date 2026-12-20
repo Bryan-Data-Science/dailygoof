@@ -367,9 +367,9 @@ dialog li {
   .arcade {
     display: grid;
     grid-template-columns: clamp(160px, 16vw, 210px) minmax(0, 1fr);
-    width: min(100%, 1320px);
+    width: min(100%, 1510px);
     margin-inline: auto;
-    padding-right: clamp(0px, calc(100vw - 1090px), 210px);
+    padding-right: clamp(0px, calc((100vw - 1300px) * 0.5), 155px);
   }
 }
 .field-wrap {
@@ -398,4 +398,83 @@ dialog li {
 }
 #board[data-phase='ready'] #aim {
   visibility: hidden;
+}
+
+/* Leave room for the play surface on short displays. */
+body:has(.arcade) header nav {
+  height: 56px;
+}
+body:has(.arcade) .brand {
+  font-size: 1.78rem;
+}
+body:has(.arcade) .brand img {
+  width: 35px;
+  height: 35px;
+}
+#main.arcade .page > article {
+  width: min(97%, 1120px, max(650px, calc((100svh - 208px) * 1.54)));
+  margin-top: 8px;
+}
+.arcade .page :is(.game-heading, .derby-heading) {
+  margin-bottom: 6px;
+}
+.arcade .page #board {
+  border-width: 2px;
+  border-radius: 14px;
+  box-shadow: 0 2px var(--ink);
+}
+.arcade #board .scene {
+  border-width: 1.5px;
+}
+.arcade #board :is(.hud, .scoreboard) {
+  height: 37px;
+  padding-inline: 14px;
+}
+.arcade .page article #board :is(.controls, .commentary) {
+  min-height: 44px;
+  padding: 6px 12px 8px;
+  font-size: 0.94rem;
+  gap: 6px;
+}
+.arcade #board :is(.controls, .commentary) .cta {
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 1rem;
+}
+@media (min-width: 701px) {
+  .arcade .page article h1 {
+    font-size: 2.3rem;
+  }
+}
+@media (max-width: 700px) {
+  #main.arcade .page > article {
+    width: 98%;
+    margin-top: 5px;
+  }
+  .arcade .page :is(.game-heading, .derby-heading) {
+    padding-inline: 6px;
+    margin-bottom: 3px;
+  }
+  .arcade .page #board {
+    border-radius: 9px;
+    border-width: 1.5px;
+  }
+  .arcade #board :is(.hud, .scoreboard) {
+    height: 34px;
+    padding-inline: 8px;
+  }
+  .arcade .page article #board :is(.controls, .commentary) {
+    font-size: 0.84rem;
+  }
+  .arcade .page article > :is(#rules, .under-game, .game-meta) {
+    margin-inline: 10px;
+  }
+  .arcade #board .controls .cta {
+    width: auto;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #main.arcade .page > article {
+    width: min(98%, max(350px, calc((100svh - 95px) * 1.53)));
+  }
 }

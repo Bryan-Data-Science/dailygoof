@@ -46,20 +46,28 @@
  <path d="M365 478Q431 484 482 457L503 516H360Z" fill="#168598"/>
  <path d="M371 490Q439 494 482 469M370 502Q440 506 486 481" stroke="#fff7db" stroke-width="6"/>
  <!-- The inner crumb is one continuous shape underneath the filling. -->
- <rect x="346" y="252" width="108" height="196" rx="32" fill="#b35c29"/>
+ <g id="crumb"><rect x="346" y="252" width="108" height="196" rx="32" fill="#b35c29"/>
  <rect x="353" y="259" width="94" height="181" rx="30" stroke="none" fill="#e28b45"/>
+ </g>
  <g id="sausage">
-  <use href="#frank"/>
+  <use id="straight" href="#frank"/>
+  <g id="bent" display="none">
+   <path id="bend" stroke-width="85"/><path id="bend-red" stroke="#c42e28" stroke-width="75"/>
+   <path id="bend-fill" stroke="#ed442e" stroke-width="67"/>
+   <path id="bend-shine" stroke="#ffac7a" stroke-width="6"/>
+   <path id="bend-sauce" stroke="#ffdf31" stroke-width="10"/>
+   <use id="bend-face" href="#face"/>
+  </g>
  </g>
  <!-- One edge of the split bun on each side. -->
  <g id="bread">
-  <g id="half">
+  <g id="left-bun"><g id="half">
    <path d="M366 248C334 234 318 260 317 298L316 398Q316 453 354 453Q372 453 370 431L369 272Q369 252 366 248Z" fill="url(#roll)"/>
    <path d="M357 253Q365 336 360 441" stroke="#ffe9a8" stroke-width="10"/>
    <path d="M328 290Q328 266 342 260" stroke="#fff0ac" stroke-width="6"/>
    <path d="M338 293l6-4m-15 23 4 5m8 35 4-7m-12 61 5 4m1 22 6-4" stroke="#fff1bc" stroke-width="5"/>
   </g>
-  <use href="#half" transform="translate(800 0) scale(-1 1)"/>
+  </g><g id="right-bun"><use href="#half" transform="translate(800 0) scale(-1 1)"/></g>
  </g>
  <!-- Four independently outlined fingertips curl around the near left edge. -->
  <g id="fingers" fill="#ffb57d">

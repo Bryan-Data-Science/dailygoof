@@ -81,11 +81,11 @@ import '../../games/hotdog-boy/game.css';
       <div class="sliders">
         {(
           [
-            ['speed', 'Return speed', 250, 1050, 25, 550, 'px/s'],
-            ['step', 'Speed increase', 25, 400, 5, 240, 'px/s'],
+            ['speed', 'Return speed', 250, 2000, 25, 1050, 'px/s'],
+            ['step', 'Speed increase', 25, 550, 5, 350, 'px/s'],
             ['wait', 'Average wait', 0.5, 4, 0.1, 1.8, 's'],
             ['variance', 'Wait variation', 0, 1.5, 0.1, 1, '×'],
-            ['window', 'Catch range', 30, 110, 2, 64, 'px'],
+            ['window', 'Catch range', 30, 226, 2, 226, 'px'],
           ] as const
         ).map(([key, label, min, max, step, value, unit]) => (
           <label>
@@ -127,9 +127,9 @@ import '../../games/hotdog-boy/game.css';
       <h3>How many points?</h3>
       <p>
         Dead center earns a purple <b>PERFECT</b> and {numberText(game.maxPoints)} points. Mostly
-        inside earns a yellow <b>CAUGHT</b>. Catch just the edge for a black <b>SAVED</b>. The
-        closer to center, the higher your score. Miss the bun or tap before the hot dog comes back
-        and you drop your glizzy for zero points.
+        inside earns a yellow <b>CAUGHT</b>. Even a sliver of overlap beyond the rounded tip earns a
+        black <b>SAVED</b>. The closer to center, the higher your score. Miss the bun or tap before
+        the hot dog comes back and you drop your glizzy for zero points.
       </p>
       <p>
         Try practice to play as often as you like. The catch range measures how far the hot dog can

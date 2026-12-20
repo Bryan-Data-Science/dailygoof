@@ -148,3 +148,18 @@
     padding: 4px 8px;
   }
 }
+/* Keep Santa and the release point in view and use more of a phone's height. */
+@media (max-width: 650px) and (orientation: portrait) {
+  #christmas-drive-by #field {
+    aspect-ratio: 1.3;
+    position: relative;
+    overflow: hidden;
+  }
+  #christmas-drive-by #field svg {
+    height: 100%;
+    width: auto;
+    position: absolute;
+    left: 22%;
+    translate: -22% 0;
+  }
+}

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { levels } from '../../src/games/hotdog-boy/simulation.ts';
 const date = '2026-06-30';
-const daily = levels('hotdog-boy:' + date + ':v2');
+const daily = levels('hotdog-boy:' + date + ':v3');
 async function open(page: Page) {
   const t = Date.parse(date + 'T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
@@ -14,7 +14,7 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
 }, info) => {
   await open(page);
   await expect(page.getByRole('navigation', { name: 'Other games' }).getByRole('link')).toHaveCount(
-    5,
+    7,
   );
   await page.screenshot({ path: info.outputPath('ready.png') });
   await page.click('#audio');
@@ -65,7 +65,7 @@ test('mobile practice uses custom timing without spending a daily attempt', asyn
   await page.tap('#mode');
   await page.locator('#variance').press('Home');
   await page.locator('#speed').press('End');
-  await expect(page.locator('#actual-speed')).toContainText('1050 px/s');
+  await expect(page.locator('#actual-speed')).toContainText('2000 px/s');
   await page.tap('#action');
   await page.clock.fastForward(910);
   await page.tap('#field');
@@ -79,4 +79,31 @@ test('mobile practice uses custom timing without spending a daily attempt', asyn
   await page.clock.fastForward(5000);
   await expect(page.locator('#round')).toHaveText('Round 2 / 3');
   await page.close();
+});
+test('the grip closes on a miss, overhangs droop and a caught hot dog stays put', async ({
+  page,
+}, info) => {
+  await open(page);
+  const dog = page.locator('#sausage');
+  for (const [i, l] of daily.entries()) {
+    await page.click('#action');
+    await page.clock.fastForward(Math.round(l.center) - [410, 105, 35][i]!);
+    const before = await dog.getAttribute('transform');
+    await page.locator('#field').click();
+    await page.clock.fastForward(450);
+    if (i === 0) {
+      await expect(dog).toHaveAttribute('data-motion', 'bounce');
+      await expect(page.locator('#left-bun')).toHaveAttribute('transform', 'translate(31 0)');
+    } else if (i === 1) {
+      await expect(page.locator('#call')).toHaveText('SAVED');
+      await expect(dog).toHaveAttribute('data-motion', 'droop');
+      await expect(page.locator('#bent')).toBeVisible();
+      expect(await page.locator('#bend-face').getAttribute('transform')).toContain('rotate(');
+    } else {
+      await expect(page.locator('#call')).toHaveText('CAUGHT');
+      expect(await dog.getAttribute('transform')).toBe(before);
+    }
+    await page.screenshot({ path: info.outputPath('catch-' + i + '.png') });
+    if (i < 2) await page.click('#action');
+  }
 });

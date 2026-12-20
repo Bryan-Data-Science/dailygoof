@@ -101,3 +101,23 @@
     display: block;
   }
 }
+#hotdog-boy #board #call {
+  inset: 4% 2% auto;
+  font-size: 7cqw;
+  pointer-events: none;
+}
+#hotdog-boy #board #call[data-type='DROPPED'] {
+  font-size: 5.7cqw;
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  #hotdog-boy #field {
+    aspect-ratio: 1/1.06;
+  }
+  #hotdog-boy #field svg {
+    height: 100%;
+    width: auto;
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+}

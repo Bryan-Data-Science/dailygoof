@@ -1,7 +1,7 @@
 export const hotdogBoy = {
   id: 'hotdog-boy',
   name: 'Hotdog Boy',
-  version: 2,
+  version: 3,
   route: '/games/hotdog-boy/',
   available: true,
   rounds: 3,

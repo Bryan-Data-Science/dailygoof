@@ -1,4 +1,4 @@
-import { height, bunY, type Level } from './simulation.ts';
+import { height, bunY, halfBun, type Level } from './simulation.ts';
 import type { Round } from '../../platform/storage.ts';
 export const symbols = { PERFECT: '🟪', CAUGHT: '🟨', SAVED: '⬛', DROPPED: '🟥' };
 export type Result = Round & {
@@ -12,7 +12,13 @@ export function evaluate(id: string, l: Level, t: number, tap: true | null): Res
   const distance = tapped ? Math.abs(height(l, t) - bunY) : null;
   const error = tapped && t >= l.entry ? distance! / l.window : Infinity;
   const outcome =
-    error <= 0.2 ? 'PERFECT' : error <= 0.6 ? 'CAUGHT' : error < 1 ? 'SAVED' : 'DROPPED';
+    error <= Math.min(0.2, 18 / l.window)
+      ? 'PERFECT'
+      : error <= Math.min(0.6, halfBun / l.window)
+        ? 'CAUGHT'
+        : error < 1
+          ? 'SAVED'
+          : 'DROPPED';
   const points =
     outcome === 'PERFECT'
       ? 1000

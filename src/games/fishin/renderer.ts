@@ -1,0 +1,93 @@
+import { arcadeView } from '../../platform/arcadeView.ts';
+import type { Progress } from '../../platform/storage.ts';
+import type { soundEffects } from '../../platform/sound.ts';
+import { fishin } from './meta.ts';
+import { advance, newLine, splash, swim, type Line, type Level } from './simulation.ts';
+import type { Result } from './scoring.ts';
+export function renderer(line: Line) {
+  const ui = arcadeView(fishin, 'Cast', 'Cast line');
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const elements = Array.from(ui.fieldEl.querySelectorAll<SVGGElement>('.swimmer'));
+  const hook = document.querySelector('#hook')!,
+    string = document.querySelector('#line')!,
+    call = document.querySelector('#catch-label')!;
+  let done = false,
+    bit = false;
+  function paint(l: Level, t: number) {
+    const u = Math.min(1, t / splash);
+    const x = 309 + (line.x - 309) * u,
+      y = 20 + (line.y - 20) * u - 41 * Math.sin(u * Math.PI);
+    string.setAttribute(
+      'd',
+      `M309 12Q${(x + 309) / 2 - 14 * (1 - u)} ${(y + 12) / 2 + 8} ${x} ${y - 12}`,
+    );
+    hook.setAttribute('transform', `translate(${x} ${y})`);
+    const caught = line.catch;
+    l.fish.forEach((f, i) => {
+      const fish = elements[i]!;
+      const p = swim(f, Math.max(t, splash));
+      const snagged = caught?.fish === f;
+      const turn = snagged ? 0 : Math.cos(t * 0.007 + f.phase) * 4;
+      fish.setAttribute(
+        'transform',
+        `translate(${snagged ? x : p.x} ${snagged ? y : p.y}) rotate(${turn}) scale(${Math.sign(f.vx) * f.size} ${f.size})`,
+      );
+    });
+  }
+  function ready(p: Progress<Result>, l: Level) {
+    ui.ready(p);
+    Object.assign(line, newLine());
+    done = bit = false;
+    call.setAttribute('display', 'none');
+    l.fish.forEach((f, i) => {
+      elements[i]!.querySelector('use')!.setAttribute(
+        'href',
+        f.gold ? '#gold' : '#fish-' + f.species,
+      );
+    });
+    paint(l, splash);
+    ui.phase.textContent = 'Gold ×3';
+    ui.hint.textContent = 'Steer with your mouse, a finger or ← →. Dodge the shallows.';
+  }
+  function draw(l: Level, t: number, audio: ReturnType<typeof soundEffects> | null) {
+    ui.board.dataset.phase = 'playing';
+    advance(l, line, t);
+    if (line.catch) {
+      if (!bit) audio?.play(495, 660);
+      bit = true;
+      const u = reduced.matches ? 1 : Math.min(1, (t - line.catch.time) / 520);
+      line.y = (1 - u * u) * (102 + (l.rate * (line.catch.time - splash)) / 1000) + 135 * u * u;
+      done = u >= 1 || t >= l.clock.end;
+    }
+    paint(l, t);
+    const label = bit
+      ? 'Fish on!'
+      : t < splash
+        ? 'Casting…'
+        : Math.max(0, Math.round((line.y - 83) / 7.1)) + ' m';
+    if (ui.phase.textContent !== label) ui.phase.textContent = label;
+  }
+  function reveal(p: Progress<Result>) {
+    const r = p.rounds.at(-1)!;
+    ui.reveal(
+      p,
+      r.depth
+        ? (r.gold ? 'Golden catch! ' : 'Caught at ') +
+            r.depth +
+            ' m · ' +
+            (50 + 5 * r.depth) +
+            (r.gold ? ' × 3' : '') +
+            ' pts'
+        : 'The hook came up empty.',
+    );
+    call.textContent = r.depth ? (r.gold ? 'GOLD ×3' : 'CAUGHT') : 'NO BITE';
+    call.setAttribute('display', 'inline');
+  }
+  return {
+    ...ui,
+    ready,
+    draw,
+    reveal,
+    resolved: () => (done ? (line.catch ?? undefined) : undefined),
+  };
+}

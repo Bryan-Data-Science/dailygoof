@@ -159,3 +159,31 @@ for bar,(bass,chord,tune) in enumerate([
         note(start+j*.5,54,.14,37 if j%2 else 49,9)
     if bar%4==3:note(start+3,81,.32,43,9)
 render('christmas-drive-by',142,64,[43,45,73,9])
+
+# Fishin and Hoop Shot share a sixteen-bar form with two different grooves.
+for fishing in (True,False):
+    for bar,(root,chord) in enumerate([
+        (41,[57,60,64]),(41,[57,60,62]),(43,[55,58,62]),(36,[55,58,64]),
+        (41,[57,60,64]),(38,[53,57,60]),(43,[53,58,62]),(36,[55,58,64]),
+        (34,[53,57,62]),(33,[52,55,60]),(38,[53,57,60]),(43,[53,58,62]),
+        (34,[53,57,62]),(36,[55,58,62]),(41,[57,60,64]),(36,[55,58,64])]):
+        start=bar*4
+        for j in (0,2):
+            note(start+j,root+(7 if j==2 and fishing else 0),1.35,78,0)
+            for k in chord:
+                note(start+j+(.5 if fishing else .78),k,.5,60,1)
+        if fishing:
+            lead=([2,1,None,0,1,None,2,None],[1,None,0,None,None,1,None,0],
+                  [0,1,2,None,None,2,1,None],[0,None,None,None,1,0,None,None])[bar%4]
+            for i,v in enumerate(lead):
+                if v is not None:note(start+i*.5,chord[v]+12,.42,69,2)
+            for i in range(8):note(start+i*.5,70,.12,37+i%2*11,9)
+            note(start+3,37,.13,51,9)
+        else:
+            for i in (0,1.75,2.5):note(start+i,36,.22,96,9)
+            for i in (1,3):note(start+i,38,.15,86,9)
+            for i in range(8):note(start+i*.5+(i%2)*.04,42,.08,50+i%2*20,9)
+            for i,j in enumerate(([0,2,1,0],[2,1,0,2],[1,0,1,2],[0,1,0,1])[bar%4]):
+                note(start+[0,.75,1.5,2.75][i],chord[j]+12,.24 if i!=3 else .7,69,2)
+    if fishing:render('fishin',116,64,[32,24,114])
+    else:render('hoop-shot',98,64,[33,4,26])

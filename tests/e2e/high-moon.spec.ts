@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { levels, position, slots, type Target } from '../../src/games/high-moon/simulation.ts';
 
-const daily = levels('high-moon:2026-06-03:v2');
+const daily = levels('high-moon:2026-06-10:v3');
 async function open(page: Page) {
-  const t = Date.parse('2026-06-03T12:00:00Z');
+  const t = Date.parse('2026-06-10T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
   await page.clock.pauseAt(t);
   await page.goto('/games/high-moon/');
@@ -17,7 +17,7 @@ async function aim(page: Page, target: Target, time: number, touch = false) {
   if (touch) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
 }
-test('moon gallery awards wolf hits, penalizes dogs and saves a complete day', async ({
+test('moon gallery awards wolf hits, penalizes civilians and saves a complete day', async ({
   page,
 }, info) => {
   await open(page);
@@ -25,17 +25,17 @@ test('moon gallery awards wolf hits, penalizes dogs and saves a complete day', a
   await page.screenshot({ path: info.outputPath('ready.png') });
   await page.click('#action');
   const first = daily[0]!;
-  await page.clock.fastForward(1850);
+  await page.clock.fastForward(1020);
   await page.screenshot({ path: info.outputPath('playing.png') });
-  await aim(page, first.targets[0]!, 1850);
+  await aim(page, first.targets[0]!, 1020);
   await page.clock.fastForward(60);
   await page.screenshot({ path: info.outputPath('hit.png') });
   await expect(page.locator('#total')).toHaveText('100');
-  await page.clock.fastForward(250);
-  await aim(page, first.targets[1]!, 2160);
+  await page.clock.fastForward(575);
+  await aim(page, first.targets[1]!, 1655);
   await page.clock.fastForward(60);
   await expect(page.locator('#total')).toHaveText('0');
-  await expect(page.locator('#award-4')).toHaveText('−100');
+  await expect(page.locator('#award-3')).toHaveText('−100');
   await page.clock.fastForward(first.clock.end);
   await expect(page.locator('#recap')).toHaveText('1/10 wolves · −100');
   await page.click('#action');

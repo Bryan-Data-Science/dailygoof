@@ -3,17 +3,25 @@ import { randomSequence } from '../../platform/daily.ts';
 export const defaults = { pace: 100 };
 export const wolves = 10;
 export const height = 150;
-export const reload = 230;
+export const reload = 145;
+// A clearing is also the clip rectangle used in the artwork.
 export const slots = [
-  { x: 194, y: 202, key: 'Q', cover: 'rock' },
-  { x: 400, y: 238, key: 'W', cover: 'stump' },
-  { x: 606, y: 210, key: 'E', cover: 'rock' },
-  { x: 194, y: 414, key: 'A' },
-  { x: 400, y: 414, key: 'S' },
-  { x: 606, y: 414, key: 'D' },
+  { x: 126, y: 188, key: 'Q', half: 95, cover: 'bush' },
+  { x: 401, y: 232, key: 'W', half: 104, cover: 'rock' },
+  { x: 670, y: 207, key: 'E', half: 96, cover: 'stump' },
+  { x: 126, y: 401, key: 'A', half: 95, cover: 'rock' },
+  { x: 401, y: 455, key: 'S', half: 104, cover: 'bush' },
+  { x: 670, y: 420, key: 'D', half: 96, cover: 'bush' },
 ] as const;
 export type Kind = 'wolf' | 'bear' | 'dog' | 'ranger' | 'camper';
-export type Target = { kind: Kind; slot: number; start: number; end: number; direction?: 1 | -1 };
+export type Target = {
+  kind: Kind;
+  slot: number;
+  start: number;
+  end: number;
+  direction?: 1 | -1;
+  peek?: number;
+};
 export type Level = { targets: Target[]; clock: { end: number } };
 export function levels(seed: string, settings = defaults): Level[] {
   const random = randomSequence(seed);
@@ -24,6 +32,54 @@ export function levels(seed: string, settings = defaults): Level[] {
       [list[i], list[j]] = [list[j]!, list[i]!];
     }
     return list;
+  }
+  if (!/:v[12](?:$|:)/.test(seed)) {
+    return [480, 385, 315].map((gap, round) => {
+      const targets: Target[] = [];
+      const friends = shuffle<Kind>([
+        'dog',
+        'bear',
+        'camper',
+        'ranger',
+        'bear',
+        'camper',
+        'dog',
+        'ranger',
+      ]);
+      // Paired wolves force a quick change of aim. Mix in single targets and decoys.
+      const kinds = shuffle([1, 2, 1, 2, 1, 2, 1, 0]).flatMap((n) => {
+        const pair: Kind[] = Array<Kind>(n).fill('wolf');
+        if (random() < 0.5) pair.unshift(friends.pop()!);
+        else pair.push(friends.pop()!);
+        return pair;
+      });
+      let start = 400;
+      let previous = -1;
+      for (const [i, kind] of kinds.entries()) {
+        const choices = slots
+          .map((_, j) => j)
+          .filter((j) => !targets.slice(-4).some((t) => t.slot === j));
+        const far = choices.filter(
+          (j) => previous < 0 || Math.abs(slots[j]!.x - slots[previous]!.x) > 200,
+        );
+        const pool = kind === 'wolf' && far.length ? far : choices;
+        const slot = pool[Math.floor(random() * pool.length)]!;
+        if (kind === 'wolf') previous = slot;
+        const moving = i % 3 === 1 || (i % 3 === 2 && random() < 0.42);
+        const duration = (moving ? 1510 : 1120) - round * 147 + random() * 100;
+        const target: Target = {
+          kind,
+          slot,
+          start,
+          end: start + Math.round(duration * scale),
+          peek: Math.round(101 + random() * 38),
+        };
+        if (moving) target.direction = random() < 0.5 ? -1 : 1;
+        targets.push(target);
+        start += Math.round(gap * scale * (0.91 + 0.18 * random()));
+      }
+      return { targets, clock: { end: Math.max(...targets.map((t) => t.end)) + 200 } };
+    });
   }
   return [920, 750, 590].map((gap) => {
     const targets: Target[] = [];
@@ -80,16 +136,23 @@ export function levels(seed: string, settings = defaults): Level[] {
 export function visibleHeight(target: Target, time: number) {
   const travel = Math.min(190, (target.end - target.start) * 0.22);
   const u = Math.max(0, Math.min(1, (time - target.start) / travel, (target.end - time) / travel));
-  return height * (1 - (1 - u) ** 3);
+  return (target.peek ?? height) * (1 - (1 - u) ** 3);
 }
-// The two trunks mask both ends of the rail. Travel is in stage coordinates.
-export const leftEdge = 96,
-  rightEdge = 704;
 export function position(t: Target, time: number) {
   const slot = slots[t.slot]!;
   if (!t.direction) return { x: slot.x, y: slot.y, shown: visibleHeight(t, time) };
   const u = (time - t.start) / (t.end - t.start);
-  return { x: 400 + t.direction * (u - 0.5) * 780, y: slot.y, shown: u > 0 && u < 1 ? height : 0 };
+  const span = t.peek ? 2 * (slot.half + 86) : 780;
+  return {
+    x: (t.peek ? slot.x : 400) + t.direction * (u - 0.5) * span,
+    y: slot.y,
+    shown: u > 0 && u < 1 ? (t.peek ?? height) : 0,
+  };
+}
+export function exposed(t: Target, x: number) {
+  if (t.direction && !t.peek) return slots.slice(3).some((s) => Math.abs(s.x - x) <= s.half);
+  const slot = slots[t.slot]!;
+  return Math.abs(slot.x - x) <= slot.half;
 }
 export type Point = { x: number; y: number };
 export type Shot = Point & { time: number; index: number };
@@ -103,7 +166,7 @@ export function shoot(
   if (time < 0 || time >= level.clock.end || time - (shots.at(-1)?.time ?? -Infinity) < reload)
     return;
   const index = level.targets.findIndex((target, i) => {
-    if (point.x < leftEdge || point.x > rightEdge) return false;
+    if (!exposed(target, point.x)) return false;
     const pose = position(target, time);
     const x = point.x - pose.x,
       y = point.y - pose.y;

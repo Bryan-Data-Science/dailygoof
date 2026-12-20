@@ -1,6 +1,16 @@
 import { randomSequence } from '../../platform/daily.ts';
 
-export const defaults = { speed: 550, step: 240, wait: 1.8, variance: 1, window: 64 };
+// SVG bun spans y=246…454 and the frank is 252 units long.
+export const halfBun = 104,
+  halfDog = 126,
+  tip = 4;
+export const defaults = {
+  speed: 1050,
+  step: 350,
+  wait: 1.8,
+  variance: 1,
+  window: halfBun + halfDog - tip,
+};
 export const squeeze = 480,
   launch = 350,
   exit = squeeze + launch;
@@ -12,6 +22,7 @@ export function levels(seed: string, s = defaults) {
   const random = randomSequence(seed);
   // Preserve the original travel distance for daily sessions already in progress.
   const legacy = seed.endsWith(':v1');
+  if (/:v[12]$/.test(seed)) s = { ...s, speed: 550, step: 240, window: 64 };
   const top = legacy ? -54 : skyY;
   return [0.2, 0.75, 1.45].map((range, i) => {
     const speed = s.speed + i * s.step;

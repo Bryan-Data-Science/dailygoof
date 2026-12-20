@@ -30,6 +30,8 @@ interface TimedGame<L, R extends Round, S extends Record<string, number>, Input>
     signal: AbortSignal,
     begin: (timestamp: number) => void,
   ) => void;
+  // Simulations may finish on contact or at the end of an animated shot.
+  resolved?: () => Input | null | undefined;
   timeoutInput?: Input;
   music: (audio: Audio, round: number) => void;
   load?: () => Promise<void>;
@@ -195,9 +197,16 @@ export function mountRounds<
     view.reveal(p, level);
     refreshControls();
     if (sound) {
-      if (result.outcome === 'PERFECT' || result.outcome === 'CAUGHT') sounds.play(550, 720, 960);
+      if (
+        result.outcome === 'PERFECT' ||
+        result.outcome === 'CAUGHT' ||
+        result.outcome === 'GOLD' ||
+        result.outcome === 'SWISH' ||
+        result.outcome === 'BANK'
+      )
+        sounds.play(550, 720, 960);
       else if (
-        ['SAVED', 'SHORT', 'OVER', 'CLEAN', 'SENT'].includes(result.outcome) &&
+        ['SAVED', 'SHORT', 'OVER', 'CLEAN', 'SENT', 'IN'].includes(result.outcome) &&
         result.points > 0
       )
         sounds.play(370, 495);
@@ -207,8 +216,16 @@ export function mountRounds<
   function draw() {
     if (started === null) return;
     const elapsed = performance.now() - started;
+    if (elapsed < deadline() || config.resolved) {
+      config.draw(
+        challenge[p.rounds.length]!,
+        Math.min(elapsed, deadline()),
+        sound ? sounds : null,
+      );
+      const value = config.resolved?.();
+      if (value !== undefined) return settle(value, Math.min(elapsed, deadline()));
+    }
     if (elapsed >= deadline()) return settle(config.timeoutInput ?? null, deadline());
-    config.draw(challenge[p.rounds.length]!, elapsed, sound ? sounds : null);
     frame = requestAnimationFrame(draw);
   }
   function begin(timestamp?: number) {

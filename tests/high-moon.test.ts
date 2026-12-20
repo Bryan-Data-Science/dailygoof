@@ -104,3 +104,35 @@ test('rail targets move in both directions, are masked by trees and share a sing
   }
   assert.equal(directions.size, 2);
 });
+test('v3 clearings overlap in time, keep targets separate and block shots through trees', () => {
+  for (let i = 0; i < 30; i++) {
+    for (const level of levels('high-moon:' + i + ':v3')) {
+      const ends = new Map<number, number>();
+      assert.equal(level.targets.filter((t) => t.kind === 'wolf').length, 10);
+      assert.ok(
+        level.targets.some(
+          (t, j) =>
+            t.kind === 'wolf' &&
+            level.targets[j + 1]?.kind === 'wolf' &&
+            level.targets[j + 1]!.start < t.end,
+        ),
+      );
+      for (const t of level.targets) {
+        assert.ok(t.start > (ends.get(t.slot) ?? 0));
+        ends.set(t.slot, t.end);
+        const middle = (t.start + t.end) / 2;
+        const pose = position(t, middle);
+        assert.ok(pose.shown < 150 && pose.shown >= 100);
+        const isolated = { ...level, targets: [t] };
+        assert.equal(shoot(isolated, [], { x: pose.x, y: pose.y - 50 }, middle, inside)?.index, 0);
+        if (t.direction) {
+          const start = position(t, t.start + 5);
+          assert.equal(
+            shoot(isolated, [], { x: start.x, y: start.y - 50 }, t.start + 5, inside)?.index,
+            -1,
+          );
+        }
+      }
+    }
+  }
+});

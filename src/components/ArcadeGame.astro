@@ -1,0 +1,185 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from './Icon.astro';
+import RoundResults from './RoundResults.astro';
+import Reset from './Reset.astro';
+import Ad from './Ad.astro';
+import type { Game } from '../platform/games';
+import '../styles/rounds.css';
+interface Props {
+  game: Game;
+  title: string;
+  hint: string;
+  slider: string;
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  step: number;
+  unit: string;
+  start?: string;
+}
+const { game, title, hint, slider, label, min, max, value, step, unit, start } = Astro.props;
+---
+
+<Shell
+  title={game.name + ' — ' + title + ' | Dailygoof'}
+  description={'Play ' + game.name + '. ' + game.description}
+  image={game.thumbnail}
+>
+  <article class="game" id={game.id}>
+    <div class="row game-heading">
+      <h1>
+        {game.name} <span id="challenge"></span>
+      </h1>
+      <div class="tools">
+        <a href="#rules" id="help">
+          <Icon name="help" size={19} />
+          How to play
+        </a>
+        <button
+          class="icon"
+          id="audio"
+          aria-label="Sound"
+          aria-pressed="false"
+          title="Turn sound on"
+        >
+          <Icon name="mute" />
+          <Icon name="sound" />
+        </button>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to play {game.name} and save your daily score.</noscript>
+    <p id="notice" role="status" hidden></p>
+    <section class="panel" id="board" data-phase="ready" aria-label={game.name}>
+      <div class="row hud">
+        <strong id="round">Ready</strong>
+        <div id="phase" role="status">
+          Get ready
+        </div>
+        <strong class="points">
+          <Icon name="star" />
+          <span id="total">0</span> pts
+        </strong>
+      </div>
+      <div class="scene">
+        <div
+          id="field"
+          tabindex={start ? undefined : 0}
+          role="group"
+          aria-label={hint}
+          aria-describedby="explain"
+        >
+          <slot />
+        </div>
+        <button class="cta" id="action" hidden={!start} disabled>
+          <Icon name="play" size={17} />
+          <span>{start}</span>
+        </button>
+      </div>
+      <div class="controls row">
+        <div id="explain" aria-live="polite">
+          {hint}
+        </div>
+      </div>
+    </section>
+    <RoundResults game={game} />
+    <form id="tuning" hidden>
+      <div class="row">
+        <h3>Practice settings</h3>
+        <button id="restore" type="button" class="text-button">
+          Reset defaults
+        </button>
+      </div>
+      <p id="actual-speed"></p>
+      <label for={slider} class="row">
+        {label}
+        <b>
+          <output id={'value-' + slider} for={slider}>
+            {value}
+          </output>
+          {unit}
+        </b>
+      </label>
+      <input type="range" id={slider} name={slider} min={min} max={max} step={step} value={value} />
+    </form>
+    <div class="under-game">
+      <p id="policy">Leaving or hiding an active round counts as a miss.</p>
+      <button class="text-button" id="mode" disabled>
+        Try practice
+      </button>
+      <button class="text-button" id="today" hidden>
+        Play today’s game
+      </button>
+    </div>
+
+    <Reset />
+    <section id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">How to play {game.name}</h2>
+      <ol>
+        {game.instructions.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <h3>How many points?</h3>
+      <p>
+        <slot name="scoring" />
+      </p>
+      <p>
+        <a class="text-button" href={'#' + game.id}>
+          Back to the game ↑
+        </a>
+      </p>
+    </section>
+  </article>
+  <Ad placement="below" />
+  <Ad placement="sidebar" />
+</Shell>
+<style is:global>
+  #field {
+    position: relative;
+    user-select: none;
+    touch-action: none;
+    -webkit-touch-callout: none;
+  }
+  #field svg {
+    display: block;
+    width: 100%;
+    font-family: var(--display);
+  }
+  #tuning input[type='range'] {
+    width: 100%;
+    accent-color: #684697;
+    cursor: pointer;
+  }
+  #explain {
+    font-weight: 750;
+  }
+  #results li {
+    grid-template-columns: 0.9fr 1.2fr 1.2fr 0.7fr;
+  }
+  #board[data-phase='playing'] .controls {
+    justify-content: center;
+    text-align: center;
+  }
+  @media (max-width: 700px) {
+    .game #board .controls {
+      flex-direction: row;
+      text-align: center;
+    }
+    .game #board .controls #action {
+      white-space: nowrap;
+      font-size: 0.88rem;
+      padding: 5px 10px;
+    }
+    #results li {
+      font-size: 0.76rem;
+    }
+    #results .outcome {
+      font-size: 0.93rem;
+    }
+  }
+</style>

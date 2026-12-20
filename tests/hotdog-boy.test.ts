@@ -65,3 +65,25 @@ test('a catch requires overlap on descent and partial catches earn fewer points'
     assert.equal(evaluate('x', l, l.center, null).points, 0);
   }
 });
+test('v3 counts overlap at both bun edges except the rounded tip', () => {
+  const day = levels('hotdog-boy:2026-06-30:v3');
+  assert.deepEqual(
+    day.map((l) => l.speed),
+    [1050, 1400, 1750],
+  );
+  for (const l of day) {
+    for (const sign of [-1, 1]) {
+      for (const [delta, expected] of [
+        [0, 'PERFECT'],
+        [100, 'CAUGHT'],
+        [105, 'SAVED'],
+        [225, 'SAVED'],
+        [227, 'DROPPED'],
+      ] as const) {
+        const y = bunY + sign * delta;
+        const t = l.entry + (1000 * (Math.sqrt(l.speed ** 2 + 960 * (y - l.top)) - l.speed)) / 480;
+        assert.equal(evaluate('r', l, t, true).outcome, expected);
+      }
+    }
+  }
+});
