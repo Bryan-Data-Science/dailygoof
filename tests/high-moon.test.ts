@@ -16,7 +16,7 @@ const daily = levels(seed);
 const first = daily[0]!;
 const wolf = first.targets[0]!;
 const lane = slots[wolf.slot]!;
-const aim = { x: lane.x, y: lane.y - 68 };
+const aim = { x: lane.x, y: lane.y - 68 * lane.scale };
 const inside = () => true;
 
 test('High Moon v1 has three repeatable galleries and a fixed cast at every pace', () => {
@@ -50,8 +50,13 @@ test('only exposed silhouettes count, with one hit per target and a reload betwe
   assert.equal(shoot(first, shots, aim, 1200, () => false)?.index, -1);
   assert.equal(shoot(first, shots, aim, 1200 + reload - 1, inside), undefined);
   assert.equal(
-    shoot(first, shots, aim, 1200 + reload, (kind, x, y) => kind === 'wolf' && x === 0 && y === 82)
-      ?.index,
+    shoot(
+      first,
+      shots,
+      aim,
+      1200 + reload,
+      (kind, x, y) => kind === 'wolf' && x === 0 && Math.abs(y - 82) < 1e-6,
+    )?.index,
     0,
   );
   assert.equal(shoot(first, shots, aim, 1800, inside)?.index, -1);
@@ -63,7 +68,7 @@ test('friendly hits cost 100, misses are free and interrupted rounds score zero'
     const shots: Shot[] = [];
     for (const t of level.targets) {
       const slot = slots[t.slot]!;
-      shoot(level, shots, { x: slot.x, y: slot.y - 70 }, t.start + 300, inside);
+      shoot(level, shots, { x: slot.x, y: slot.y - 70 * slot.scale }, t.start + 300, inside);
     }
     const wolves = shots.filter((s) => level.targets[s.index]!.kind === 'wolf');
     const friends = shots.filter((s) => !wolves.includes(s));
@@ -77,7 +82,7 @@ test('friendly hits cost 100, misses are free and interrupted rounds score zero'
   }
 });
 
-test('rail targets move in both directions, are masked by trees and share a single track', () => {
+test('legacy crossing targets remain masked at the edges of the clearing', () => {
   const directions = new Set();
   for (const level of levels('high-moon:2026-06-03:v2')) {
     let end = 0;
@@ -89,7 +94,7 @@ test('rail targets move in both directions, are masked by trees and share a sing
       directions.add(t.direction);
       const middle = (t.start + t.end) / 2;
       const pos = position(t, middle);
-      assert.equal(pos.x, 400);
+      assert.equal(pos.x, slots[t.slot]!.x);
       const start = position(t, t.start + 5);
       const shots: Shot[] = [];
       assert.equal(
@@ -97,7 +102,7 @@ test('rail targets move in both directions, are masked by trees and share a sing
         -1,
       );
       assert.equal(
-        shoot(level, shots, { x: pos.x, y: pos.y - 70 }, middle, inside)?.index,
+        shoot(level, shots, { x: pos.x, y: pos.y - 70 * pos.scale }, middle, inside)?.index,
         level.targets.indexOf(t),
       );
     }
@@ -124,7 +129,10 @@ test('v3 clearings overlap in time, keep targets separate and block shots throug
         const pose = position(t, middle);
         assert.ok(pose.shown < 150 && pose.shown >= 100);
         const isolated = { ...level, targets: [t] };
-        assert.equal(shoot(isolated, [], { x: pose.x, y: pose.y - 50 }, middle, inside)?.index, 0);
+        assert.equal(
+          shoot(isolated, [], { x: pose.x, y: pose.y - 50 * pose.scale }, middle, inside)?.index,
+          0,
+        );
         if (t.direction) {
           const start = position(t, t.start + 5);
           assert.equal(
@@ -133,6 +141,43 @@ test('v3 clearings overlap in time, keep targets separate and block shots throug
           );
         }
       }
+    }
+  }
+});
+
+test('v4 gives each day the same maximum, with smaller, more valuable distant targets', () => {
+  const far = slots[0]!,
+    near = slots[5]!;
+  assert.ok(near.scale > 2 * far.scale && far.y < near.y);
+  for (let i = 0; i < 80; i++) {
+    for (const l of levels('high-moon:' + i + ':v4')) {
+      const shots: Shot[] = [];
+      const ends = new Map<number, number>();
+      const prices: number[] = [];
+      for (const t of l.targets) {
+        assert.ok((ends.get(t.slot) ?? 0) < t.start);
+        ends.set(t.slot, t.end);
+        if (t.kind !== 'wolf') continue;
+        prices.push(t.value!);
+        const when = Math.max((shots.at(-1)?.time ?? 0) + reload, (t.start + t.end) / 2);
+        const pos = position(t, when);
+        if (t.direction)
+          assert.ok(position(t, t.start + 250).scale < position(t, t.end - 250).scale);
+        const camera = 13;
+        const hit = shoot(
+          l,
+          shots,
+          { x: pos.x + camera * pos.scale, y: pos.y - 52 * pos.scale },
+          when,
+          inside,
+          camera,
+        );
+        assert.equal(hit?.index, l.targets.indexOf(t));
+      }
+      assert.deepEqual(prices.sort(), [100, 100, 100, 150, 150, 150, 150, 200, 200, 200]);
+      const result = evaluate('r', l, l.clock.end, shots);
+      assert.equal(result.points, 1500);
+      assert.ok(validResult(result));
     }
   }
 });

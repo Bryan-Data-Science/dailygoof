@@ -5,8 +5,8 @@ export const halfBun = 104,
   halfDog = 126,
   tip = 4;
 export const defaults = {
-  speed: 1050,
-  step: 350,
+  speed: 1600,
+  step: 450,
   wait: 1.8,
   variance: 1,
   window: halfBun + halfDog - tip,
@@ -23,7 +23,8 @@ export function levels(seed: string, s = defaults) {
   // Preserve the original travel distance for daily sessions already in progress.
   const legacy = seed.endsWith(':v1');
   if (/:v[12]$/.test(seed)) s = { ...s, speed: 550, step: 240, window: 64 };
-  const top = legacy ? -54 : skyY;
+  if (seed.endsWith(':v3')) s = { ...s, speed: 1050, step: 350 };
+  const top = legacy ? -54 : /:v[23]$/.test(seed) ? skyY : skyY - 130;
   return [0.2, 0.75, 1.45].map((range, i) => {
     const speed = s.speed + i * s.step;
     const delay =

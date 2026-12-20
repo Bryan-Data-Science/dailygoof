@@ -1,13 +1,13 @@
 export const fishin = {
   id: 'fishin',
   name: 'Fishin',
-  version: 1,
+  version: 2,
   route: '/games/fishin/',
   available: true,
   rounds: 3,
   roundLabel: 'casts',
   maxPoints: 900,
-  duration: '30 sec',
+  duration: '20 sec',
   thumbnail: '/games/fishin/poster.webp',
   description: 'Dodge the little fish. Go deep for a golden catch worth triple.',
   instructions: [
@@ -21,7 +21,7 @@ export const fishin = {
     },
     {
       title: 'Pick your catch',
-      text: 'The first fish to touch the hook is yours. Aim for a big one down deep, or grab a golden fish on the way. Reach the sand without a bite and you score zero.',
+      text: 'The first fish to touch the hook is yours. Aim for a big one down deep, or grab a golden fish on the way. Avoid the pink jellyfish! A sting ends the cast for zero points, as does reaching the sand.',
     },
   ],
 } as const;

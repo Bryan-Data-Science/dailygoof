@@ -80,3 +80,31 @@ test('scoring uses cup capacity, rejects interruptions, and only counts liquid a
     assert.equal(evaluate('round', l, at(0.5), null).points, 0);
   }
 });
+
+test('v3 varies the actual halfway level for every silhouette and keeps ridges aligned', () => {
+  const mids = new Map<string, Set<number>>();
+  for (let i = 0; i < 180; i++) {
+    const key = 'half-empty:' + i + ':v3';
+    const day = levels(key);
+    assert.deepEqual(day, levels(key));
+    for (const { cup } of day) {
+      const half = fillHeight(cup, cup.capacity / 2);
+      if (!mids.has(cup.shape)) mids.set(cup.shape, new Set());
+      mids.get(cup.shape)!.add(Math.round(half));
+      if (cup.shape === 'Party cup') {
+        const taper = (cup.radius.at(-1)! - cup.radius[0]!) / 34;
+        assert.ok(taper >= 0.75 && taper <= 1.25);
+      }
+      if (cup.shape === 'Fountain') {
+        const [start, end] = cup.ridges;
+        assert.ok(start! >= 0.25 && start! <= 0.4);
+        assert.ok(
+          cup.radius[Math.ceil(end! * cupHeight)]! - cup.radius[Math.floor(start! * cupHeight)]! >
+            28,
+        );
+      }
+    }
+  }
+  assert.equal(mids.size, 11);
+  for (const [name, heights] of mids) assert.ok(heights.size > 2, name);
+});

@@ -10,12 +10,14 @@ export type Fish = {
   size: number;
   gold: boolean;
   species: number;
+  motion?: 'zigzag' | 'jelly';
 };
-export type Level = { fish: Fish[]; rate: number; clock: { end: number } };
+export type Level = { fish: Fish[]; steer: number; rate: number; clock: { end: number } };
 export const water = 102;
 export function levels(seed: string, settings = defaults): Level[] {
   const random = randomSequence(seed);
-  return [42, 48, 55].map((pace, round) => {
+  const old = /:v1(?:$|:)/.test(seed);
+  return (old ? [42, 48, 55] : [58, 67, 77]).map((pace, round) => {
     const rate = (pace * settings.sink) / 100;
     const fish: Fish[] = [];
     const goldRow = 1 + Math.floor(random() * 3);
@@ -31,31 +33,54 @@ export function levels(seed: string, settings = defaults): Level[] {
       route.push(lo + random() * (hi - lo));
     }
     for (const [row, y] of rows.entries()) {
-      const vx = (random() < 0.5 ? -1 : 1) * (32 + round * 8 + random() * 25);
+      const vx =
+        (random() < 0.5 ? -1 : 1) * ((old ? 32 : row === 0 ? 42 : 64) + round * 8 + random() * 25);
       // Stagger the gaps and place the deep prize within steering range at crossing.
-      const center = row === 4 ? prize : row === 0 ? first : route[row]! - 120;
+      const center = row === 4 ? prize : row === 0 ? first : route[row]! - (old ? 120 : 160);
       const origin = center - (vx * (y - water)) / rate;
       const bonus = Math.floor(random() * 3) - 1;
-      for (let i = -2; i <= 1; i++) {
+      const jellyIndex = row === 4 ? 1 : row % 2;
+      for (let i = old ? -2 : -1; i <= 1; i++) {
+        const jelly = !old && row > 0 && i === jellyIndex;
+        const golden =
+          row === 4 ? i === 0 : row === goldRow && i === (old ? bonus : 1 - jellyIndex);
         fish.push({
           row,
-          origin: origin + i * 240,
+          origin: origin + i * (old ? 240 : 320),
           vx,
           phase: random() * Math.PI * 2,
-          size: 0.74 + row * 0.115,
-          gold: row === 4 ? i === 0 : row === goldRow && i === bonus,
+          size: jelly ? 0.95 : 0.74 + row * 0.115,
+          motion: jelly
+            ? 'jelly'
+            : !old && !golden && row > 0 && i === 1 - jellyIndex
+              ? 'zigzag'
+              : undefined,
+          gold: golden,
           species: (row + i + 5) % 3,
         });
       }
     }
-    return { fish, rate, clock: { end: Math.ceil(splash + 392000 / rate) } };
+    return {
+      fish,
+      rate,
+      steer: old ? 150 : 210,
+      clock: { end: Math.ceil(splash + 392000 / rate) },
+    };
   });
 }
 export function swim(f: Fish, t: number) {
   const s = (t - splash) / 1000;
+  const phase = s * 3.4 + f.phase;
+  const bob =
+    f.motion === 'zigzag'
+      ? ((14 * 2) / Math.PI) * Math.asin(Math.sin(phase))
+      : f.motion === 'jelly'
+        ? 12 * Math.cos(phase)
+        : Math.sin(s * 2 + f.phase) * 6;
+  const drift = f.motion === 'jelly' ? 22 * Math.sin(phase) : 0;
   return {
-    x: ((((f.origin + f.vx * s + 80) % 960) + 960) % 960) - 80,
-    y: rows[f.row]! + Math.sin(s * 2 + f.phase) * 6,
+    x: ((((drift + f.origin + f.vx * s + 80) % 960) + 960) % 960) - 80,
+    y: rows[f.row]! + bob,
   };
 }
 export type Catch = { fish: Fish; time: number };
@@ -69,13 +94,15 @@ export function advance(l: Level, line: Line, t: number) {
   while (!line.catch && line.t + 5 <= until) {
     line.t += 5;
     if (line.t < splash) continue;
-    line.x += Math.max(-0.75, Math.min(0.75, line.aim - line.x));
+    const step = l.steer / 200;
+    line.x += Math.max(-step, Math.min(step, line.aim - line.x));
     line.y = water + (l.rate * (line.t - splash)) / 1000;
     for (const fish of l.fish) {
-      if (Math.abs(rows[fish.row]! - line.y) > 38) continue;
+      if (Math.abs(rows[fish.row]! - line.y) > 55) continue;
       const { x, y } = swim(fish, line.t);
       if (
-        ((line.x - x) / (39 * fish.size + 6)) ** 2 + ((line.y - y) / (21 * fish.size + 6)) ** 2 <=
+        ((line.x - x) / (fish.motion === 'jelly' ? 34 : 39 * fish.size + 6)) ** 2 +
+          ((line.y - y) / (fish.motion === 'jelly' ? 36 : 21 * fish.size + 6)) ** 2 <=
         1
       ) {
         line.catch = { fish, time: line.t };

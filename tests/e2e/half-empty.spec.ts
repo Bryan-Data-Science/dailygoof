@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { levels, lift, firstDrop } from '../../src/games/half-empty/simulation.ts';
+import { levels, lift, firstDrop, fillHeight } from '../../src/games/half-empty/simulation.ts';
 
-const daily = levels('half-empty:2026-06-30:v2');
+const daily = levels('half-empty:2026-06-30:v3');
 async function open(page: Page) {
   const t = Date.parse('2026-06-30T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
@@ -12,7 +12,7 @@ async function open(page: Page) {
 test('mouse capture, keyboard pour, overflow and saved daily results', async ({ page }, info) => {
   await open(page);
   const field = page.locator('#field');
-  await expect(page.locator('#phase')).toHaveText('Party cup');
+  await expect(page.locator('#phase')).toHaveText(daily[0]!.cup.shape);
   await page.screenshot({ path: info.outputPath('ready.png') });
   const pitcher = page.locator('#pitcher');
   const rest = await pitcher.getAttribute('transform');
@@ -33,14 +33,14 @@ test('mouse capture, keyboard pour, overflow and saved daily results', async ({ 
   await expect(page.locator('#poured')).toHaveText('50% full');
   await expect(page.locator('#target')).toBeVisible();
   const height = await page.locator('#cup-juice').getAttribute('height');
-  expect(Number(height)).toBeGreaterThan(150);
+  expect(Number(height)).toBeCloseTo(fillHeight(first.cup, first.cup.capacity / 2), 0);
   await expect(page.locator('#stream')).toBeHidden();
   await page.clock.fastForward(5000);
   await expect(page.locator('#cup-juice')).toHaveAttribute('height', height!);
   await expect(page.locator('#total')).toHaveText('1,000');
   await page.screenshot({ path: info.outputPath('perfect.png') });
   await page.click('#action');
-  await expect(page.locator('#phase')).toHaveText('Fountain');
+  await expect(page.locator('#phase')).toHaveText(daily[1]!.cup.shape);
   await expect(pitcher).toHaveAttribute('transform', rest!);
   await expect(page.locator('#target')).toBeHidden();
   await page.keyboard.down('Space');
@@ -49,7 +49,7 @@ test('mouse capture, keyboard pour, overflow and saved daily results', async ({ 
   await page.keyboard.up('Space');
   await expect(page.locator('#sign')).toHaveText('SHORT');
   await page.click('#action');
-  await expect(page.locator('#phase')).toHaveText('Beehive');
+  await expect(page.locator('#phase')).toHaveText(daily[2]!.cup.shape);
   await field.hover();
   await page.mouse.down();
   await page.clock.fastForward(daily[2]!.clock.end + 40);

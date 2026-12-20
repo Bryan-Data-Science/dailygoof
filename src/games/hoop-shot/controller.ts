@@ -16,11 +16,11 @@ export function mount() {
     validResult,
     draw: view.draw,
     resolved: view.resolved,
-    listenForCatch: (field, level, start, settle, signal, begin) =>
-      listen(field, level, start, settle, signal, begin, aim, view.preview),
+    listenForCatch: (field, level, start, _settle, signal, begin) =>
+      listen(field, level, start, signal, begin, aim, view.preview),
     distanceText: recap,
     shareLine: (r) => (r.points ? '🏀' : '○') + ' ' + r.outcome + ' · ' + recap(r),
-    practiceLabel: (_, i) => 'Shot ' + (i + 1) + ' · A longer charge gives finer control.',
+    practiceLabel: (_, i) => 'Shot ' + (i + 1) + ' · A longer drag gives finer control.',
     music: (audio) => audio.track('/games/hoop-shot/theme.mp3'),
   });
 }

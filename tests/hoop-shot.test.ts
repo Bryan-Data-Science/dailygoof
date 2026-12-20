@@ -5,13 +5,13 @@ import {
   throwBall,
   gravity,
   origin,
-  power,
+  gesture,
   clampAngle,
 } from '../src/games/hoop-shot/simulation.ts';
 import { evaluate, validResult } from '../src/games/hoop-shot/scoring.ts';
 const seed = 'hoop-shot:2026-06-30:v1';
 test('each changing hoop can be reached with a descending shot', () => {
-  assert.deepEqual(levels(seed)[0], { x: 513, y: 268, charge: 1300, clock: { end: 10000 } });
+  assert.deepEqual(levels(seed)[0], { x: 513, y: 268, range: 210, clock: { end: 3200 } });
   for (let i = 0; i < 30; i++) {
     const day = levels(seed + i);
     assert.equal(day.length, 5);
@@ -28,8 +28,8 @@ test('each changing hoop can be reached with a descending shot', () => {
         (gravity * dx ** 2) /
           (2 * Math.cos(theta) ** 2 * (dx * Math.tan(theta) - (origin.y - l.y))),
       );
-      const hold = Math.round(((v - 320) / 600) * l.charge);
-      const shot = throwBall(l, 58, hold);
+      const strength = (v - 320) / 600;
+      const shot = throwBall(l, 58, strength);
       assert.equal(shot.outcome, 'SWISH');
       assert.ok(shot.path[shot.madeAt! - 1]!.y < l.y);
       assert.ok(shot.path[shot.madeAt!]!.y >= l.y);
@@ -38,16 +38,27 @@ test('each changing hoop can be reached with a descending shot', () => {
 });
 test('power caps, a bank counts once, and a short throw scores zero', () => {
   const l = levels(seed)[0]!;
-  assert.equal(clampAngle(100), 78);
-  assert.equal(power(l, 1500), 1);
-  const bank = throwBall(l, 60, 700);
+  assert.equal(clampAngle(100), 90);
+  assert.equal(gesture(origin, { x: 750, y: 50 }, l.range).strength, 1);
+  const bank = throwBall(l, 60, 700 / 1300);
   assert.equal(bank.outcome, 'BANK');
   assert.ok(bank.audio.length);
   const r = evaluate('r', l, 2000, bank);
   assert.equal(r.points, 1000);
   assert.ok(validResult(r));
   assert.ok(!validResult({ ...r, points: 0 }));
-  const short = throwBall(l, 54, 100);
+  const short = throwBall(l, 54, 100 / 1300);
   assert.equal(short.outcome, 'SHORT');
   assert.equal(evaluate('r', l, 100, short).points, 0);
+});
+
+test('drag vectors are relative to the touch origin and returning cancels', () => {
+  const start = { x: 400, y: 230 };
+  const range = 210;
+  assert.equal(gesture(start, { x: 400, y: 242 }, range).strength, 0);
+  const drag = gesture(start, { x: 460, y: 150 }, range);
+  assert.ok(Math.abs(drag.angle - 53.13) < 0.01);
+  assert.deepEqual(drag, gesture({ x: 94, y: 83 }, { x: 34, y: 163 }, range));
+  assert.ok(gesture(start, { x: 459, y: 150 }, range).angle > drag.angle);
+  assert.ok(gesture(start, { x: 520, y: 70 }, range).strength > drag.strength);
 });

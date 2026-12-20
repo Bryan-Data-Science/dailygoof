@@ -4,15 +4,25 @@ export const defaults = { pace: 100 };
 export const wolves = 10;
 export const height = 150;
 export const reload = 145;
-// A clearing is also the clip rectangle used in the artwork.
+// Slow lateral camera motion gives foreground foliage more parallax than the distant trees.
+export const pan = (time: number) => 16 * Math.sin(time * 0.00092);
+// Pinhole camera. Coordinates are in world units, with positive z away from the hunter.
+export function project(x: number, elevation: number, z: number) {
+  const scale = 800 / z;
+  return { x: 400 + x * scale, y: 100 + (382 - elevation) * scale, scale };
+}
+function clearing(worldX: number, z: number, key: string, cover: string, points: number) {
+  const p = project(worldX, 60, z);
+  return { ...p, worldX, z, key, cover, points, half: p.scale * 104 };
+}
 export const slots = [
-  { x: 126, y: 188, key: 'Q', half: 95, cover: 'bush' },
-  { x: 401, y: 232, key: 'W', half: 104, cover: 'rock' },
-  { x: 670, y: 207, key: 'E', half: 96, cover: 'stump' },
-  { x: 126, y: 401, key: 'A', half: 95, cover: 'rock' },
-  { x: 401, y: 455, key: 'S', half: 104, cover: 'bush' },
-  { x: 670, y: 420, key: 'D', half: 96, cover: 'bush' },
-] as const;
+  clearing(-268, 1650, 'Q', 'stump', 200),
+  clearing(240, 1530, 'W', 'rock', 200),
+  clearing(-400, 1090, 'A', 'bush', 150),
+  clearing(365, 1010, 'S', 'stump', 150),
+  clearing(-155, 705, 'Z', 'rock', 100),
+  clearing(125, 652, 'X', 'bush', 100),
+];
 export type Kind = 'wolf' | 'bear' | 'dog' | 'ranger' | 'camper';
 export type Target = {
   kind: Kind;
@@ -21,6 +31,7 @@ export type Target = {
   end: number;
   direction?: 1 | -1;
   peek?: number;
+  value?: number;
 };
 export type Level = { targets: Target[]; clock: { end: number } };
 export function levels(seed: string, settings = defaults): Level[] {
@@ -32,6 +43,54 @@ export function levels(seed: string, settings = defaults): Level[] {
       [list[i], list[j]] = [list[j]!, list[i]!];
     }
     return list;
+  }
+  if (!/:v[123](?:$|:)/.test(seed)) {
+    return [500, 410, 345].map((gap, round) => {
+      // A full round always has 3 far, 4 middle and 3 close wolves.
+      const targets: Target[] = [];
+      const decoys = shuffle<Kind>([
+        'dog',
+        'bear',
+        'ranger',
+        'camper',
+        'dog',
+        'bear',
+        'ranger',
+        'camper',
+      ]);
+      const order = shuffle([0, 1, 2, 3, 4, 5]);
+      let start = 400;
+      const extra = Math.floor(random() * 3);
+      for (let wave = 0; wave < 3; wave++) {
+        const wolves = [
+          Math.floor(random() * 2),
+          2 + Math.floor(random() * 2),
+          4 + Math.floor(random() * 2),
+        ];
+        if (wave === extra) wolves.push(wolves[1] === 2 ? 3 : 2);
+        // Vary the order, keeping a clearing vacant until its previous visitor is gone.
+        for (let j = 0; j < 6; j++) {
+          const choices = order.filter((i) => !targets.slice(-4).some((t) => t.slot === i));
+          const slot = choices[Math.floor(random() * choices.length)]!;
+          order.splice(order.indexOf(slot), 1);
+          const kind = wolves.includes(slot) ? 'wolf' : decoys.pop()!;
+          const moving = (wave + j) % 2 === 1;
+          const duration = (moving ? 1550 : 1120) - round * 135 + random() * 110;
+          targets.push({
+            kind,
+            slot,
+            start,
+            end: start + Math.round(duration * scale),
+            value: kind === 'wolf' ? slots[slot]!.points : -100,
+            peek: Math.round(108 + random() * 33),
+            direction: moving ? (random() < 0.5 ? -1 : 1) : undefined,
+          });
+          start += Math.round(gap * scale * (0.95 + random() * 0.1));
+        }
+        order.push(0, 1, 2, 3, 4, 5);
+      }
+      return { targets, clock: { end: Math.max(...targets.map((t) => t.end)) + 200 } };
+    });
   }
   if (!/:v[12](?:$|:)/.test(seed)) {
     return [480, 385, 315].map((gap, round) => {
@@ -59,9 +118,7 @@ export function levels(seed: string, settings = defaults): Level[] {
         const choices = slots
           .map((_, j) => j)
           .filter((j) => !targets.slice(-4).some((t) => t.slot === j));
-        const far = choices.filter(
-          (j) => previous < 0 || Math.abs(slots[j]!.x - slots[previous]!.x) > 200,
-        );
+        const far = choices.filter((j) => previous < 0 || j % 3 !== previous % 3);
         const pool = kind === 'wolf' && far.length ? far : choices;
         const slot = pool[Math.floor(random() * pool.length)]!;
         if (kind === 'wolf') previous = slot;
@@ -140,17 +197,23 @@ export function visibleHeight(target: Target, time: number) {
 }
 export function position(t: Target, time: number) {
   const slot = slots[t.slot]!;
-  if (!t.direction) return { x: slot.x, y: slot.y, shown: visibleHeight(t, time) };
+  if (!t.direction)
+    return { x: slot.x, y: slot.y, scale: slot.scale, shown: visibleHeight(t, time) };
   const u = (time - t.start) / (t.end - t.start);
-  const span = t.peek ? 2 * (slot.half + 86) : 780;
-  return {
-    x: (t.peek ? slot.x : 400) + t.direction * (u - 0.5) * span,
-    y: slot.y,
-    shown: u > 0 && u < 1 ? (t.peek ?? height) : 0,
-  };
+  // Cutouts run diagonally across the clearing. Their apparent size changes with depth.
+  const side = t.direction * (u - 0.5);
+  if (t.value !== undefined) {
+    // Move in from behind the cover. Interpolate the endpoints in world space.
+    const z = slot.z * (1 + 0.36 * (1 - u));
+    const p = project((slot.worldX * z) / slot.z + side * 126, 60, z);
+    const shown = visibleHeight(t, time);
+    return { x: p.x, y: slot.y, scale: p.scale, shown };
+  }
+  const z = slot.z * (1 - side * 0.22);
+  const p = project(slot.worldX + side * 460, 60, z);
+  return { x: p.x, y: slot.y, scale: p.scale, shown: u > 0 && u < 1 ? (t.peek ?? height) : 0 };
 }
 export function exposed(t: Target, x: number) {
-  if (t.direction && !t.peek) return slots.slice(3).some((s) => Math.abs(s.x - x) <= s.half);
   const slot = slots[t.slot]!;
   return Math.abs(slot.x - x) <= slot.half;
 }
@@ -162,14 +225,15 @@ export function shoot(
   point: Point,
   time: number,
   inside: (kind: Kind, x: number, y: number) => boolean,
+  camera = 0,
 ) {
   if (time < 0 || time >= level.clock.end || time - (shots.at(-1)?.time ?? -Infinity) < reload)
     return;
   const index = level.targets.findIndex((target, i) => {
-    if (!exposed(target, point.x)) return false;
+    if (!exposed(target, point.x - camera * slots[target.slot]!.scale)) return false;
     const pose = position(target, time);
-    const x = point.x - pose.x,
-      y = point.y - pose.y;
+    const x = (point.x - pose.x) / pose.scale - camera,
+      y = (point.y - pose.y) / pose.scale;
     if (y > 0 || Math.abs(x) > 90 || y < -height) return false;
     const shown = pose.shown;
     return (

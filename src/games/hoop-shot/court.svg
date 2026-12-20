@@ -21,6 +21,8 @@
   <path d="M-23 18L-110 252H110L23 18" fill="#ffdd91" opacity=".11"/>
  </g>
 </defs>
+<path fill="#573c96" d="M0 -152H800V1H0Z"/>
+<path d="M85-32h1M681-111h1M526-76h1M602-31h1M455-120h1M375-46h1M745-42h1" stroke="#ffedbf" stroke-width="4"/>
 <path fill="url(#evening)" d="M0 0H800V444H0Z"/>
 <circle cx="246" cy="210" r="109" fill="#ffaf65" opacity=".36"/>
 <circle cx="246" cy="210" r="80" fill="#ffe699"/>

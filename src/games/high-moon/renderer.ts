@@ -2,7 +2,7 @@ import { get } from '../../platform/roundResults.ts';
 import { total, type Progress } from '../../platform/storage.ts';
 import { numberText } from '../../platform/games.ts';
 import type { soundEffects } from '../../platform/sound.ts';
-import { height, slots, position, type Level, type Shot, type Kind } from './simulation.ts';
+import { height, slots, pan, position, type Level, type Shot, type Kind } from './simulation.ts';
 import { recap, tally, type Result } from './scoring.ts';
 
 type Audio = ReturnType<typeof soundEffects>;
@@ -35,7 +35,6 @@ export function renderer(shots: Shot[]) {
     explain = get('#explain');
   const flash = fieldEl.querySelector<SVGGElement>('#flash')!;
   const lanes = slots.map((_, i) => ({
-    mask: fieldEl.querySelector<SVGGElement>('#mask-' + i)!,
     carrier: fieldEl.querySelector<SVGGElement>('#carrier-' + i)!,
     figure: fieldEl.querySelector<SVGUseElement>('#figure-' + i)!,
     award: fieldEl.querySelector<SVGTextElement>('#award-' + i)!,
@@ -43,16 +42,31 @@ export function renderer(shots: Shot[]) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let bank = 0,
     processed = 0;
+  const ground = fieldEl.querySelector<SVGGElement>('#terrain')!;
+  const scenery = Array.from(fieldEl.querySelectorAll<SVGGElement>('[data-depth]')).map((el) => ({
+    el,
+    scale: 800 / Number(el.dataset.depth),
+  }));
+  function camera(offset: number) {
+    // On the ground plane the displacement grows linearly below the horizon.
+    const k = offset / 382;
+    set(ground, 'transform', `matrix(1 0 ${k} 1 ${-100 * k} 0)`);
+    for (const { el, scale } of scenery) set(el, 'transform', `translate(${scale * offset} 0)`);
+  }
   function reset() {
+    camera(0);
     set(flash, 'visibility', 'hidden');
-    for (const [i, { mask, carrier, figure, award }] of lanes.entries()) {
-      set(mask, 'clip-path', 'url(#gap-' + i + ')');
+    for (const { carrier, figure, award } of lanes) {
       set(carrier, 'visibility', 'hidden');
       set(figure, 'visibility', 'hidden');
       award.textContent = '';
     }
   }
-  function ready(p: Progress<Result>) {
+  function ready(p: Progress<Result>, level: Level) {
+    const flat = level.targets[0]?.value === undefined;
+    slots.forEach((s, i) => {
+      get('#reward-' + i).textContent = '+' + (flat ? 100 : s.points);
+    });
     shots.length = 0;
     processed = 0;
     bank = total(p);
@@ -66,7 +80,7 @@ export function renderer(shots: Shot[]) {
     lanes.forEach(({ carrier, figure }, i) => {
       if (!cast[i]) return;
       set(carrier, 'visibility', 'visible');
-      set(carrier, 'transform', 'translate(0 0)');
+      set(carrier, 'transform', `scale(${slots[i]!.scale})`);
       set(figure, 'href', '#' + cast[i]);
       set(figure, 'transform', 'translate(0 -' + (height - 24) + ')');
       set(figure, 'visibility', 'visible');
@@ -74,13 +88,17 @@ export function renderer(shots: Shot[]) {
     get('.scene').append(action);
     get('#action span').textContent = 'Start round';
     action.hidden = false;
-    explain.textContent = 'Shoot werewolves +100 · Hit an innocent −100';
+    explain.textContent = flat
+      ? 'Werewolves +100 · Innocents −100'
+      : 'Far +200 · Middle +150 · Near +100 · Innocents −100';
   }
   function draw(level: Level, time: number, sounds: Audio | null) {
     if (board.dataset.phase !== 'running') {
       board.dataset.phase = 'running';
-      explain.textContent = 'Werewolves +100 · Innocents −100';
+      explain.textContent = 'Distant wolves earn more. Spare the locals.';
     }
+    const offset = reduced.matches ? 0 : pan(time);
+    camera(offset);
     const remaining = Math.ceil((level.clock.end - time) / 1000) + 's';
     if (phase.textContent !== remaining) phase.textContent = remaining;
     if (processed < shots.length) {
@@ -91,7 +109,7 @@ export function renderer(shots: Shot[]) {
       score.textContent = numberText(bank + tally(level, shots).points);
       processed = shots.length;
     }
-    lanes.forEach(({ mask, carrier, figure, award }, lane) => {
+    lanes.forEach(({ carrier, figure, award }, lane) => {
       const index = level.targets.findIndex(
         (t) => t.slot === lane && time >= t.start && time < t.end,
       );
@@ -100,26 +118,23 @@ export function renderer(shots: Shot[]) {
       const age = hit ? time - hit.time : Infinity;
       if (hit && age < 390) {
         const good = level.targets[hit.index]!.kind === 'wolf';
-        const points = good ? '+100' : '−100';
+        const points = good ? '+' + (level.targets[hit.index]!.value ?? 100) : '−100';
         if (award.textContent !== points) award.textContent = points;
-        const dx = position(level.targets[hit.index]!, hit.time).x - slots[lane]!.x;
+        const struck = position(level.targets[hit.index]!, hit.time);
+        const dx = struck.x + offset * struck.scale - slots[lane]!.x;
         set(award, 'x', String(Math.max(-240, Math.min(240, dx))));
         set(award, 'fill', good ? '#ffe54d' : '#ff8078');
         set(award, 'y', String(reduced.matches ? -76 : -50 - age * 0.1));
       } else if (award.textContent) award.textContent = '';
-      if (target)
-        set(
-          mask,
-          'clip-path',
-          target.direction && !target.peek ? 'url(#old-track)' : 'url(#gap-' + lane + ')',
-        );
       set(carrier, 'visibility', target ? 'visible' : 'hidden');
-      if (target)
+      if (target) {
+        const pose = position(target, hit?.index === index ? hit.time : time);
         set(
           carrier,
           'transform',
-          'translate(' + (position(target, time).x - slots[lane]!.x) + ' 0)',
+          `translate(${pose.x - slots[lane]!.x + offset * (pose.scale - slots[lane]!.scale)} 0) scale(${pose.scale})`,
         );
+      }
       const struck = hit?.index === index;
       if (!target || (struck && (age >= 100 || reduced.matches))) {
         set(figure, 'visibility', 'hidden');

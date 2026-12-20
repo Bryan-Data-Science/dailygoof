@@ -2,7 +2,7 @@ import { arcadeView } from '../../platform/arcadeView.ts';
 import type { Progress } from '../../platform/storage.ts';
 import type { soundEffects } from '../../platform/sound.ts';
 import { hoopShot } from './meta.ts';
-import { origin, step, power, holdLimit, newAim, type Aim, type Level } from './simulation.ts';
+import { origin, step, type Sample, newAim, type Aim, type Level } from './simulation.ts';
 import { recap, type Result } from './scoring.ts';
 export function renderer(aim: Aim) {
   const ui = arcadeView(hoopShot, 'Shot');
@@ -19,13 +19,21 @@ export function renderer(aim: Aim) {
     call = el('shot-call');
   let index = -1,
     finished = false;
-  function preview(strength = 0) {
+  function preview(start?: Sample, end?: Sample) {
+    const strength = aim.strength;
+    el('gesture').setAttribute('visibility', start ? 'visible' : 'hidden');
+    if (start && end) {
+      el('cancel').setAttribute('cx', String(start.x));
+      el('cancel').setAttribute('cy', String(start.y));
+      el('drag-line').setAttribute('d', `M${start.x} ${start.y}L${end.x} ${end.y}`);
+    }
     const pct = Math.round(100 * strength);
     vector.setAttribute(
       'transform',
       `translate(${origin.x} ${origin.y}) rotate(${-aim.angle}) scale(${1 + strength * 0.68} 1)`,
     );
-    ui.phase.textContent = Math.round(aim.angle) + '° · ' + pct + '%';
+    ui.phase.textContent =
+      start && !strength ? 'Release to cancel' : Math.round(aim.angle) + '° · ' + pct + '%';
     charge.setAttribute('width', String(190 * strength));
     text.textContent = pct + '%';
   }
@@ -46,23 +54,19 @@ export function renderer(aim: Aim) {
     call.textContent = '';
     vector.setAttribute('visibility', 'visible');
     trail.setAttribute('d', '');
-    ui.hint.textContent = 'Point to aim. Hold for power, release to shoot.';
+    ui.hint.textContent = 'Drag to aim · Slide back to cancel';
     preview();
   }
   function draw(l: Level, t: number, audio: ReturnType<typeof soundEffects> | null) {
     ui.board.dataset.phase = 'playing';
     const shot = aim.shot;
-    if (!shot) {
-      preview(power(l, t));
-      if (t >= holdLimit) finished = true;
-      return;
-    }
+    if (!shot) return;
     if (index < 0) {
       audio?.play(240, 410);
       vector.setAttribute('visibility', 'hidden');
-      preview(shot.strength);
+      preview();
     }
-    const elapsed = Math.max(0, t - shot.held);
+    const elapsed = Math.max(0, t);
     const i = Math.min(shot.path.length - 1, Math.floor(elapsed / step));
     if (shot.audio.some((frame) => frame > index && frame <= i)) audio?.play(162, 100);
     const { x, y } = shot.path[i]!;

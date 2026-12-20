@@ -10,7 +10,7 @@
 }
 #hotdog-boy #field {
   position: relative;
-  aspect-ratio: 8/5;
+  aspect-ratio: 800/630;
   overflow: hidden;
   isolation: isolate;
   user-select: none;
@@ -111,7 +111,7 @@
 }
 @media (max-width: 650px) and (orientation: portrait) {
   #hotdog-boy #field {
-    aspect-ratio: 1/1.06;
+    aspect-ratio: 1/1.24;
   }
   #hotdog-boy #field svg {
     height: 100%;
@@ -119,5 +119,16 @@
     position: absolute;
     left: 50%;
     translate: -50% 0;
+  }
+}
+@media (min-width: 651px), (orientation: landscape) {
+  #hotdog-boy #field {
+    aspect-ratio: 1.49;
+  }
+  #hotdog-boy #field svg {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    inset: 0;
   }
 }

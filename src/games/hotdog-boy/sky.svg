@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -130 800 630" style="overflow:visible" fill="none">
 <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#55bcf7"/><stop offset=".8" stop-color="#a1e5fd"/><stop offset="1" stop-color="#ffefc7"/></linearGradient>
  <linearGradient id="roll" x2="0" y2="1"><stop stop-color="#ffda72"/><stop offset="1" stop-color="#ee8b34"/></linearGradient>
@@ -23,11 +23,11 @@
    </g>
   </g>
 </defs>
-<path fill="url(#sky)" d="M0 0H800V500H0Z"/>
-<circle cx="646" cy="90" r="78" fill="#fff4ae" opacity=".27"/>
-<path stroke="#fff6b2" stroke-width="8" stroke-linecap="round" d="M646 7V0M586 30L573 17M563 90H545M586 150L572 164M646 175V191M706 150L720 164M730 90H745M705 30L719 16"/>
-<circle cx="646" cy="90" r="61" fill="#ffe268" stroke="#fff6ad" stroke-width="6"/>
-<use href="#cloud" transform="translate(-85 42) scale(1.5)"/>
+<path fill="url(#sky)" d="M-120-130H920V500H-120Z"/>
+<circle cx="646" cy="8" r="78" fill="#fff4ae" opacity=".27"/>
+<path transform="translate(0 -82)" stroke="#fff6b2" stroke-width="8" stroke-linecap="round" d="M646 7V0M586 30L573 17M563 90H545M586 150L572 164M646 175V191M706 150L720 164M730 90H745M705 30L719 16"/>
+<circle cx="646" cy="8" r="61" fill="#ffe268" stroke="#fff6ad" stroke-width="6"/>
+<use href="#cloud" transform="translate(202 -76) scale(.51)"/><use href="#cloud" transform="translate(-85 42) scale(1.5)"/>
 <use href="#cloud" transform="translate(590 92) scale(1.18)"/>
 <use href="#cloud" transform="translate(138 185) scale(.57)"/>
 <use href="#cloud" transform="translate(718 246) scale(.86)"/>
@@ -37,14 +37,15 @@
 <g stroke="#fff" stroke-width="6" opacity=".65" stroke-linecap="round"><path d="M51 170h50m17 0h12M659 198h40m-59 0h6M56 289h129m17 0h9M636 327h84"/></g>
 <use href="#cloud" transform="translate(-119 320) scale(1.95)"/>
 <use href="#cloud" transform="translate(536 358) scale(1.85)"/>
-<path fill="#fffef0" d="M0 426Q82 391 131 442Q165 388 237 435Q289 410 313 453H497Q544 404 603 440Q689 380 741 441L800 394V500H0Z"/>
-<path fill="#d3f3ff" d="M0 480Q103 434 189 481Q260 442 324 478H500Q559 439 628 480Q732 427 800 456V500H0Z"/>
+<path fill="#fffef0" d="M-120 420L0 426Q82 391 131 442Q165 388 237 435Q289 410 313 453H497Q544 404 603 440Q689 380 741 441L920 394V500H-120Z"/>
+<path fill="#d3f3ff" d="M-120 472L0 480Q103 434 189 481Q260 442 324 478H500Q559 439 628 480Q732 427 800 456L920 422V500H-120Z"/>
 <g id="catcher" stroke="#40202a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
  <!-- Palm behind the roll, with the wrist continuing into the forearm. -->
- <path d="M312 334Q311 304 341 301L461 299Q476 305 485 337L491 399Q496 427 480 451L478 462L510 555H365L369 473Q335 463 312 429Z" fill="#ffb57d"/>
+ <g id="palm"><path d="M312 334Q311 304 341 301L461 299Q476 305 485 337L491 399Q496 427 480 451L478 462L510 555H365L369 473Q335 463 312 429Z" fill="#ffb57d"/>
  <path d="M320 424Q366 457 460 427Q448 458 372 470Q339 460 320 424Z" fill="#dc774e" stroke="none"/>
  <path d="M365 478Q431 484 482 457L503 516H360Z" fill="#168598"/>
  <path d="M371 490Q439 494 482 469M370 502Q440 506 486 481" stroke="#fff7db" stroke-width="6"/>
+ </g>
  <!-- The inner crumb is one continuous shape underneath the filling. -->
  <g id="crumb"><rect x="346" y="252" width="108" height="196" rx="32" fill="#b35c29"/>
  <rect x="353" y="259" width="94" height="181" rx="30" stroke="none" fill="#e28b45"/>
@@ -86,9 +87,9 @@
  <!-- Opposing thumb, thenar pad and wrist share one contour. -->
  <g id="thumb">
   <path d="M446 423Q436 397 456 364L435 316C423 286 448 271 465 293L493 333Q505 347 504 368L501 405Q499 435 475 456Q439 474 446 423" fill="#ffb57d" stroke="none"/>
-  <path d="M446 423Q436 397 456 364L435 316C423 286 448 271 465 293L493 333Q505 347 504 368L501 405Q499 435 475 456"/>
+  <path d="M446 423Q436 397 456 364L435 316C423 286 448 271 465 293L493 333Q505 347 504 368L501 405Q499 435 475 456M446 423Q448 447 460 450Q472 454 480 451"/>
   <path d="M444 311L439 300Q439 286 451 291L464 304Q459 315 444 311Z" fill="#ffdab8" stroke="#c96a47" stroke-width="2.5"/>
-  <path d="M456 364Q462 354 470 352M450 329l9-4" stroke="#c96a47" stroke-width="3"/>
+  <path d="M488 338q-4 0-8 4M484 333q-4 0-7 3" stroke="#c96a47" stroke-width="3"/>
  </g>
 </g>
 </svg>

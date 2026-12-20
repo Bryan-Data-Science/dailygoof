@@ -402,7 +402,7 @@ dialog li {
 
 /* Leave room for the play surface on short displays. */
 body:has(.arcade) header nav {
-  height: 56px;
+  height: 48px;
 }
 body:has(.arcade) .brand {
   font-size: 1.78rem;
@@ -412,7 +412,8 @@ body:has(.arcade) .brand img {
   height: 35px;
 }
 #main.arcade .page > article {
-  width: min(97%, 1120px, max(650px, calc((100svh - 208px) * 1.54)));
+  --ratio: 1.535;
+  width: min(98%, 1280px, max(640px, calc((100svh - 119px) * var(--ratio))));
   margin-top: 8px;
 }
 .arcade .page :is(.game-heading, .derby-heading) {
@@ -475,6 +476,175 @@ body:has(.arcade) .brand img {
 }
 @media (max-height: 520px) and (orientation: landscape) {
   #main.arcade .page > article {
-    width: min(98%, max(350px, calc((100svh - 95px) * 1.53)));
+    width: min(98%, max(350px, calc((100svh - 52px) * var(--ratio))));
+  }
+}
+/* A single score strip stays above the game. Feedback gets space only after play. */
+#main.arcade .page > article {
+  position: relative;
+  container-type: inline-size;
+}
+#main.arcade .page > #high-moon {
+  --ratio: 1.33;
+}
+#main.arcade .page > #hotdog-boy {
+  --ratio: 1.49;
+}
+#main.arcade .page > #flydle {
+  --ratio: 1.66;
+}
+#main.arcade .page > #homerundle {
+  --ratio: 1.59;
+}
+.arcade .page #board {
+  position: relative;
+}
+.arcade .page article #board:not([data-phase='reveal']) :is(.controls, .commentary) {
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+  bottom: 9px;
+  left: 50%;
+  translate: -50% 0;
+  min-height: 0;
+  width: max-content;
+  max-width: 96%;
+  background: #20182deb;
+  color: white;
+  border: none;
+  border-radius: 14px;
+  padding: 6px 14px;
+  font-size: clamp(0.76rem, 2cqw, 0.96rem);
+  text-align: center;
+  line-height: 1.28;
+}
+.arcade
+  .page
+  #board:not([data-phase='ready'], [data-phase='reveal'])
+  .controls:not(:has(#progress:not([hidden]))),
+.arcade .page #board[data-phase='running'] #explain,
+.arcade .page #board:not([data-phase='ready'], [data-phase='feedback']) .commentary,
+.arcade .page #board:has(#gesture[visibility='visible']) .controls {
+  display: none;
+}
+.arcade .page #board:not([data-phase='reveal']) .commentary :is(b, span) {
+  color: white;
+  font-size: inherit;
+}
+.arcade .page #board .scene {
+  border-bottom: none;
+}
+.arcade #board #progress li {
+  color: var(--ink);
+  font-size: 0.74rem;
+  width: clamp(18px, 4cqw, 24px);
+}
+.arcade #board[data-phase='reveal'] .controls {
+  border-top: 1px solid var(--ink);
+}
+@container (min-width:755px) {
+  .page
+    article:has(> #board:not([hidden])):not(:has(#notice:not([hidden])))
+    :is(.game-heading, .derby-heading) {
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 8px;
+    height: 46px;
+    z-index: 7;
+    pointer-events: none;
+  }
+  .page
+    article:has(> #board:not([hidden])):not(:has(#notice:not([hidden])))
+    :is(.game-heading, .derby-heading)
+    h1 {
+    font-size: clamp(1.2rem, 3.05cqw, 1.9rem);
+    gap: 7px;
+  }
+  .page article .tools {
+    pointer-events: auto;
+  }
+  .page article #challenge {
+    padding: 3px 7px;
+    font-size: 0.77rem;
+  }
+  .page article #board .hud {
+    height: 43px;
+    padding: 0 196px 0 28%;
+    font-size: 1rem;
+  }
+  .page #christmas-drive-by #board .hud {
+    padding-left: 35%;
+  }
+  .page article #board .scoreboard {
+    height: 43px;
+    padding: 0 210px 0 27%;
+  }
+  .page article #board .scoreboard #record {
+    display: none;
+  }
+  .page article #audio {
+    width: 34px;
+    height: 34px;
+    min-height: 0;
+  }
+}
+@container (max-width:754px) {
+  .page article #board[data-phase='ready'] :is(.controls, .commentary) {
+    font-size: 0.8rem;
+  }
+}
+@container (min-width:755px) {
+  #homerundle:has(#board:not([hidden])):not(:has(#notice:not([hidden]))) .derby-heading {
+    color: white;
+  }
+  #homerundle #edition,
+  #homerundle #sound {
+    color: var(--ink);
+  }
+  #homerundle #edition {
+    font-size: 0.75rem;
+    padding: 3px 6px;
+  }
+  #homerundle #board .scoreboard div {
+    font-size: 0.79rem;
+    letter-spacing: 0;
+    gap: 5px;
+  }
+  #homerundle #board .scoreboard strong {
+    font-size: 1.22rem;
+  }
+  #homerundle #board .scoreboard .long {
+    display: none;
+  }
+  #homerundle #board .scoreboard .short {
+    display: inline;
+  }
+}
+#main.arcade .page #board[data-phase='ready'] :is(.controls, .commentary) {
+  min-height: 0;
+  gap: 0;
+}
+#main.arcade .page #board .controls #explain {
+  margin: 0;
+}
+@container (min-width: 680px) {
+  .arcade .page article #board[data-phase='reveal'] .controls {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 10px 12px 13px;
+    pointer-events: none;
+    border: 0;
+    justify-content: space-between;
+    z-index: 8;
+  }
+  .arcade .page #board[data-phase='reveal'] .controls :is(#feedback, #explain) {
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 7px 10px;
+  }
+  .arcade .page #board[data-phase='reveal'] .controls .cta {
+    pointer-events: auto;
   }
 }

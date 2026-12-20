@@ -1,80 +1,109 @@
 import { localPoint, timestamp } from '../../platform/arcadeView.ts';
-import { origin, clampAngle, throwBall, holdLimit, type Level, type Aim } from './simulation.ts';
+import { gesture, throwBall, clampAngle, type Level, type Aim, type Sample } from './simulation.ts';
+
 export function listen(
   field: HTMLElement,
   level: () => Level,
   started: () => number | null,
-  settle: (s: null, t: number) => void,
   signal: AbortSignal,
   begin: (t: number) => void,
   aim: Aim,
-  preview: () => void,
+  preview: (start?: Sample, end?: Sample) => void,
 ) {
   const scene = field.querySelector('svg')!;
-  let owner: number | string | null = null;
-  const enabled = () =>
+  let drag: { id: number; start: Sample } | null = null;
+  const ready = () =>
     !document.querySelector('dialog[open]') &&
     field.closest('[data-phase]')?.getAttribute('data-phase') === 'ready' &&
     !field.closest('[hidden]') &&
     !aim.shot;
-  function point(e: PointerEvent) {
-    if (!e.isPrimary || aim.shot || (!enabled() && owner !== e.pointerId)) return;
-    const p = localPoint(scene, e);
-    if (p.x < origin.x + 5 && p.y >= origin.y - 8) return;
-    aim.angle = clampAngle(
-      (Math.atan2(origin.y - p.y, Math.max(1, p.x - origin.x)) * 180) / Math.PI,
-    );
-    if (started() === null) preview();
+  function cancel() {
+    if (!drag) return;
+    drag = null;
+    if (ready()) {
+      aim.strength = 0;
+      preview();
+    }
   }
-  function press(e: Event, id: number | string) {
-    if (!enabled()) return;
-    e.preventDefault();
+  function update(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.id || !ready()) return;
+    const point = localPoint(scene, e);
+    const v = gesture(drag.start, point, level().range);
+    if (v.strength) aim.angle = v.angle;
+    aim.strength = v.strength;
+    preview(drag.start, point);
+  }
+  function release(e: Event) {
+    if (!ready() || !aim.strength) return;
+    // Only a real throw starts the daily attempt and its clock.
+    const shot = throwBall(level(), aim.angle, aim.strength);
     begin(timestamp(e));
-    if (started() !== null) owner = id;
+    if (started() !== null) aim.shot = shot;
   }
-  function release(e: Event, id: number | string, cancel = false) {
-    if (owner !== id) return;
-    owner = null;
-    const start = started();
-    if (start === null || aim.shot) return;
-    const t = Math.max(0, timestamp(e) - start);
-    if (cancel || t >= holdLimit) return settle(null, t);
-    aim.shot = throwBall(level(), aim.angle, t);
-  }
-  field.addEventListener('pointermove', point, { signal });
   field.addEventListener(
     'pointerdown',
     (e) => {
-      if (!e.isPrimary || e.button !== 0 || !enabled()) return;
-      point(e);
-      press(e, e.pointerId);
-      if (owner === e.pointerId) field.setPointerCapture(e.pointerId);
+      if (!e.isPrimary || e.button !== 0 || !ready() || drag) return;
+      e.preventDefault();
+      field.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, start: localPoint(scene, e) };
+      update(e);
     },
     { signal },
   );
-  field.addEventListener('pointerup', (e) => release(e, e.pointerId), { signal });
-  for (const type of ['pointercancel', 'lostpointercapture'] as const)
-    field.addEventListener(type, (e) => release(e, e.pointerId, true), { signal });
+  field.addEventListener('pointermove', update, { signal });
+  field.addEventListener(
+    'pointerup',
+    (e) => {
+      if (e.pointerId !== drag?.id) return;
+      update(e);
+      drag = null;
+      preview();
+      release(e);
+    },
+    { signal },
+  );
+  for (const name of ['lostpointercapture', 'pointercancel'] as const)
+    field.addEventListener(
+      name,
+      (e) => {
+        if (drag?.id === e.pointerId) cancel();
+      },
+      { signal },
+    );
   field.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+  window.addEventListener('blur', cancel, { signal });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) cancel();
+    },
+    { signal },
+  );
   window.addEventListener(
     'keydown',
     (e) => {
       if (e.target instanceof HTMLElement && e.target.closest('input,button,a,textarea,dialog'))
         return;
-      if (!enabled() && owner !== 'Space') return;
-      if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
-        e.preventDefault();
-        aim.angle = clampAngle(aim.angle + (e.code === 'ArrowUp' ? 1 : -1));
+      if (!ready()) return;
+      if (e.code === 'Escape') {
+        cancel();
+        aim.strength = 0;
         preview();
-      } else if (e.code === 'Space' && !e.repeat) press(e, e.code);
-    },
-    { signal },
-  );
-  window.addEventListener('keyup', (e) => release(e, e.code), { signal });
-  window.addEventListener(
-    'blur',
-    (e) => {
-      if (owner !== null) release(e, owner, true);
+        return;
+      }
+      if (drag) return;
+      if (e.code === 'ArrowUp' || e.code === 'ArrowDown')
+        aim.angle = clampAngle(aim.angle + (e.code === 'ArrowUp' ? 1 : -1));
+      else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight')
+        aim.strength = Math.min(
+          1,
+          Math.max(0, aim.strength + (e.code === 'ArrowRight' ? 0.01 : -0.01)),
+        );
+      else if (e.code === 'Space' && !e.repeat) release(e);
+      else return;
+      e.preventDefault();
+      if (ready()) preview();
     },
     { signal },
   );

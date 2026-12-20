@@ -11,36 +11,37 @@ export const lift = 340,
   firstDrop = lift + flight;
 
 // Inside radius in scene units, from the base (0) to the rim (1).
-function profile(shape: Shape, h: number) {
+const standard = { slope: 1, step: 1, ridge: 0.34, low: 0.28, high: 0.68, waist: 0, flare: 0 };
+function profile(shape: Shape, h: number, v: typeof standard) {
   const x = 2 * h - 1;
   const step = (at: number) => Math.min(1, Math.max(0, (h - at) / 0.03));
   switch (shape) {
     case 'Cylinder':
-      return 82;
+      return 82 + v.flare * (h - 0.5);
     case 'Party cup':
-      return 64 + 34 * h;
+      return 64 + 34 * v.slope * h;
     case 'Pint glass':
-      return 74 + 14 * h + 5 * h ** 4;
+      return 74 + v.slope * (14 * h + 5 * h ** 4);
     case 'Fountain':
-      return 56 + 13 * h + 37 * step(0.34);
+      return 56 + 13 * v.slope * h + 37 * v.step * step(v.ridge);
     case 'Double ridge':
-      return 53 + 10 * h + 24 * step(0.28) + 23 * step(0.68);
+      return 53 + 10 * v.slope * h + v.step * (24 * step(v.low) + 23 * step(v.high));
     case 'Hourglass':
-      return 35 + 69 * Math.sin(Math.PI * (h - 0.42)) ** 2;
+      return 35 + 69 * Math.sin(Math.PI * (h - 0.42 - v.waist)) ** 2;
     case 'Pear':
-      return 46 + 66 * Math.sin(Math.PI * (h ** 0.58 + 0.06));
+      return 46 + 66 * Math.sin(Math.PI * (h ** (0.58 + v.waist * 2) + 0.06));
     case 'Diamond':
-      return 111 - (64 * Math.abs(h - 0.66)) / 0.66;
+      return 111 - (64 * Math.abs(h - 0.66 - v.waist)) / (0.66 + v.waist);
     case 'Beehive':
-      return 50 + 56 * Math.sqrt(1 - h * h);
+      return 50 + 56 * Math.sqrt(1 - h ** (2 + v.waist * 6));
     case 'Flask':
-      return 45 + 68 * Math.max(0, 1 - h / 0.72);
+      return 45 + 68 * Math.max(0, 1 - h / (0.72 + v.waist));
     case 'Ripple':
-      return 70 + 22 * Math.cos(6 * Math.PI * h) + 17 * x;
+      return 70 + 22 * Math.cos(6 * Math.PI * (h + v.waist)) + 17 * v.slope * x;
   }
 }
-export function vessel(shape: Shape) {
-  const radius = Array.from({ length: cupHeight + 1 }, (_, i) => profile(shape, i / cupHeight));
+export function vessel(shape: Shape, v = standard) {
+  const radius = Array.from({ length: cupHeight + 1 }, (_, i) => profile(shape, i / cupHeight, v));
   const volume = [0];
   // Each segment of the drawn outline is a circular frustum.
   for (let i = 1; i <= cupHeight; i++) {
@@ -48,13 +49,36 @@ export function vessel(shape: Shape) {
       b = radius[i]!;
     volume.push(volume[i - 1]! + (Math.PI * (a * a + a * b + b * b)) / 3);
   }
-  return { shape, radius, volume, capacity: volume[cupHeight]! };
+  const ridges =
+    shape === 'Fountain'
+      ? [v.ridge, v.ridge + 0.03]
+      : shape === 'Double ridge'
+        ? [v.low, v.low + 0.03, v.high, v.high + 0.03]
+        : shape === 'Party cup'
+          ? [0.78, 0.83, 0.88].map((r) => r + v.waist * 0.72)
+          : [];
+  return { shape, ridges, radius, volume, capacity: volume[cupHeight]! };
 }
 export type Cup = ReturnType<typeof vessel>;
 export function levels(seed: string, settings = defaults) {
   const random = randomSequence(seed);
   return [classics, fountain, wild].map((choices, i) => {
-    const cup = vessel(choices[Math.floor(random() * choices.length)]!);
+    const shape = choices[Math.floor(random() * choices.length)]!;
+    const variation = randomSequence(seed + ':profile:' + i);
+    const cup = vessel(
+      shape,
+      /:v[12](?:$|:)/.test(seed)
+        ? standard
+        : {
+            slope: 0.75 + variation() * 0.5,
+            step: 0.8 + variation() * 0.4,
+            ridge: 0.25 + variation() * 0.15,
+            low: 0.21 + variation() * 0.14,
+            high: 0.56 + variation() * 0.22,
+            waist: (variation() - 0.5) * 0.19,
+            flare: variation() * 13 - 4,
+          },
+    );
     const baseDuration = Math.round(4300 - 580 * i + 1200 * random());
     const duration = Math.round((baseDuration * 100) / settings.flow);
     return { cup, duration, clock: { end: firstDrop + duration } };

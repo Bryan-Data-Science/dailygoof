@@ -30,11 +30,13 @@ export function renderer() {
     phase = get('#phase'),
     hint = get('#explain');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const left = get('#left-bun'),
+  const palm = get('#palm'),
+    left = get('#left-bun'),
     right = get('#right-bun'),
     crumb = get('#crumb');
   let frame = 0;
   function grip(u: number) {
+    palm.setAttribute('transform', `translate(400 0) scale(${1 - u * 0.26} 1) translate(-400 0)`);
     left.setAttribute('transform', `translate(${31 * u} 0)`);
     right.setAttribute('transform', `translate(${-31 * u} 0)`);
     crumb.setAttribute('transform', `translate(400 0) scale(${1 - u * 0.6} 1) translate(-400 0)`);
@@ -53,25 +55,24 @@ export function renderer() {
   // Bend the free end around the lip while the part in the bun stays vertical.
   // Sample distance along the frank, so the face and mustard follow the same arc.
   function droop(delta: number) {
-    const side = Math.sign(delta);
-    const lip = side * halfBun - delta;
+    const lip = -halfBun - delta;
     const start = Math.max(-86, Math.min(86, lip));
-    const length = Math.min(96, 86 - side * start);
-    const turn = side > 0 ? 1.62 : 1.24;
+    const length = Math.min(96, 86 + start);
+    const turn = 1.24;
     get('#straight').setAttribute('display', 'none');
     get('#bent').setAttribute('display', 'inline');
     animate(440, (u) => {
       const angle = turn * (1 - (1 - u) ** 3 + 0.095 * Math.sin(2 * Math.PI * u));
       function point(d: number, offset = 0) {
-        const free = side * (d - start);
+        const free = start - d;
         if (free <= 0 || !angle) return { x: 400 + offset, y: bunY + d, rotation: 0 };
         const radius = length / angle;
         const a = Math.min(free / radius, angle);
         const tail = Math.max(0, free - length);
         return {
           x: 400 + radius - (radius - offset) * Math.cos(a) + tail * Math.sin(a),
-          y: bunY + start + side * ((radius - offset) * Math.sin(a) + tail * Math.cos(a)),
-          rotation: (-side * a * 180) / Math.PI,
+          y: bunY + start - ((radius - offset) * Math.sin(a) + tail * Math.cos(a)),
+          rotation: (a * 180) / Math.PI,
         };
       }
       function curve(from: number, to: number, offset: (d: number) => number) {
@@ -117,9 +118,9 @@ export function renderer() {
   function position(l: Level, t: number) {
     // Older saves have shorter travel. Only extend it beyond the catch zone.
     const y = height(l, t);
-    if (l.top === skyY) return y;
-    if (y < 180) return y + (skyY - l.top) * ((180 - y) / (180 - l.top)) ** 2;
-    if (y > 460) return y + (groundY - 542) * ((y - 460) / 82) ** 2;
+    if (l.top < skyY) return y;
+    if (y < 180) return y + (skyY - 130 - l.top) * ((180 - y) / (180 - l.top)) ** 2;
+    if (l.top === -54 && y > 460) return y + (groundY - 542) * ((y - 460) / 82) ** 2;
     return y;
   }
   function ready(p: Progress) {
@@ -168,13 +169,13 @@ export function renderer() {
     if (!dropped) {
       // Keep the exact position at the instant of the catch.
       const delta = y - bunY;
-      if (Math.abs(delta) > halfBun) {
+      if (delta < -halfBun) {
         dog.dataset.motion = 'droop';
         droop(delta);
       }
     } else if (r.offset !== null && r.offset < 0) {
       dog.dataset.motion = 'bounce';
-      const start = r.elapsed < l.entry ? skyY : y;
+      const start = r.elapsed < l.entry ? skyY - 130 : y;
       const impact = bunY - halfBun - halfDog;
       const fall = Math.max(50, Math.sqrt(Math.max(0, impact - start)) * 21);
       animate(fall + 630, (u) => {

@@ -1,7 +1,7 @@
 export const halfEmpty = {
   id: 'half-empty',
   name: 'Half Empty',
-  version: 2,
+  version: 3,
   route: '/games/half-empty/',
   available: true,
   rounds: 3,

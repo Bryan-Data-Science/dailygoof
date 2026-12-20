@@ -1,5 +1,14 @@
 <g stroke-linecap="round" stroke-linejoin="round">
 <defs>
+ <linearGradient id="jellybell" x2="0" y2="1"><stop stop-color="#ffdcfb"/><stop offset=".55" stop-color="#ff77ba"/><stop offset="1" stop-color="#ed348c"/></linearGradient>
+ <g id="jelly" stroke="#371436" stroke-linecap="round" stroke-linejoin="round">
+   <path id="tendrils" d="M-20 4Q-27 13-20 21T-22 33M-6 5Q-13 15-6 22T-7 37M8 3Q2 13 9 22T8 35M21 6Q15 14 22 21T22 31" stroke-width="8"/>
+   <use href="#tendrils" stroke="#ff83ca" stroke-width="4"/>
+   <path d="M-32 2C-31-46 31-46 32 2Q24 15 16 5Q8 15 0 6Q-9 15-16 5Q-25 15-32 2Z" fill="url(#jellybell)" stroke-width="3.5"/>
+   <path d="M-21-17Q-16-25-6-25" stroke="white" stroke-width="5"/>
+   <path d="M-13-11l6 3m14 0 6-3M-3 1q3-4 6 0" stroke-width="4"/>
+   <path d="M34-32l-2 11h6l-3 12 13-17h-7l4-6Z" fill="#fff593" stroke-width="2"/>
+ </g>
  <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#54f6db"/><stop offset=".19" stop-color="#17bdc7"/><stop offset=".56" stop-color="#076da6"/><stop offset="1" stop-color="#202654"/></linearGradient>
  <linearGradient id="sunray" x2="0" y2="1"><stop stop-color="#ffffc5" stop-opacity=".42"/><stop offset="1" stop-color="#ffffc5" stop-opacity="0"/></linearGradient>
  <linearGradient id="golden" x2="0" y2="1"><stop stop-color="#fff892"/><stop offset=".55" stop-color="#ffbe0e"/><stop offset="1" stop-color="#ff7827"/></linearGradient>

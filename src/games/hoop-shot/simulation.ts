@@ -1,14 +1,14 @@
 import { randomSequence } from '../../platform/daily.ts';
 
-export const defaults = { charge: 1300 };
+export const defaults = { range: 210 };
 export const origin = { x: 101, y: 401 };
 export const radius = 16,
   rim = 46,
   board = 65,
   gravity = 755;
 export const step = 1000 / 240;
-export const holdLimit = 7000;
-export type Level = { x: number; y: number; charge: number; clock: { end: number } };
+export const cancelRadius = 18;
+export type Level = { x: number; y: number; range: number; clock: { end: number } };
 export function levels(seed: string, s = defaults): Level[] {
   const random = randomSequence(seed);
   let lastY = 0;
@@ -19,19 +19,26 @@ export function levels(seed: string, s = defaults): Level[] {
     // Make the change in elevation noticeable even on narrow screens.
     if (Math.abs(y - lastY) < 12) y += y > baseline - 34 ? -24 : 24;
     lastY = y;
-    return { x, y, charge: s.charge, clock: { end: holdLimit + 3000 } };
+    return { x, y, range: s.range, clock: { end: 3200 } };
   });
 }
-export const clampAngle = (angle: number) => Math.min(78, Math.max(24, angle));
-export const power = (l: Level, t: number) => Math.min(1, Math.max(0, t / l.charge));
+export const clampAngle = (angle: number) => Math.min(90, Math.max(0, angle));
+export function gesture(start: Sample, end: Sample, range: number) {
+  const dx = Math.abs(end.x - start.x),
+    dy = Math.abs(end.y - start.y);
+  const distance = Math.hypot(dx, dy);
+  return {
+    angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+    strength: Math.min(1, Math.max(0, (distance - cancelRadius) / (range - cancelRadius))),
+  };
+}
 export function velocity(angle: number, strength: number) {
   const v = 320 + strength * 600;
   const theta = (angle * Math.PI) / 180;
   return { vx: v * Math.cos(theta), vy: -v * Math.sin(theta) };
 }
 export type Sample = { x: number; y: number };
-export function throwBall(l: Level, angle: number, held: number) {
-  const strength = power(l, held);
+export function throwBall(l: Level, angle: number, strength: number) {
   let { vx, vy } = velocity(angle, strength);
   let x: number = origin.x,
     y: number = origin.y;
@@ -128,7 +135,6 @@ export function throwBall(l: Level, angle: number, held: number) {
     madeAt,
     outcome,
     scored,
-    held,
     angle,
     strength,
     duration: (path.length - 1) * step,
@@ -136,6 +142,6 @@ export function throwBall(l: Level, angle: number, held: number) {
 }
 export type Shot = ReturnType<typeof throwBall>;
 export function newAim() {
-  return { angle: 54, shot: null as Shot | null };
+  return { angle: 54, strength: 0, shot: null as Shot | null };
 }
 export type Aim = ReturnType<typeof newAim>;

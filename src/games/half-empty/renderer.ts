@@ -22,7 +22,7 @@ function attr(id: string, values: Record<string, number | string>) {
 const x = 560,
   floor = 472;
 function outline(cup: Cup) {
-  const { radius, shape } = cup;
+  const { radius, ridges } = cup;
   function side(sign: number, inset = 0) {
     return radius.map((r, i) => (x + sign * (r - inset)).toFixed(2) + ' ' + (floor - i));
   }
@@ -36,16 +36,8 @@ function outline(cup: Cup) {
   attr('rim', { rx: radius[cupHeight]! + 3 });
   attr('foot', { x: x - radius[0]!, width: radius[0]! * 2 });
   attr('coaster', { rx: radius[0]! + 22 });
-  const rings =
-    shape === 'Fountain'
-      ? [0.34, 0.37]
-      : shape === 'Double ridge'
-        ? [0.28, 0.31, 0.68, 0.71]
-        : shape === 'Party cup'
-          ? [0.78, 0.83, 0.88]
-          : [];
   attr('ridges', {
-    d: rings
+    d: ridges
       .map((f) => {
         const i = Math.round(f * cupHeight),
           r = radius[i]!;

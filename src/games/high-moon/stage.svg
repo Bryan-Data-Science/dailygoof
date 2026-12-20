@@ -1,23 +1,51 @@
 <defs>
- <linearGradient id="bark" x2="1" y2="0"><stop stop-color="#15152e"/><stop offset=".7" stop-color="#433053"/><stop offset="1" stop-color="#7e4759"/></linearGradient>
- <g id="cedar" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M0-16H76V405L112 500L50 474L19 510L-54 493L0 425Z" fill="url(#bark)" stroke="#15152e" stroke-width="4"/>
-  <path d="M8 5L29 93L16 195L40 298L20 282L28 345L7 416L14 295L2 244ZM54 210L64 262L52 388L68 460L42 379L52 326L39 242ZM51 0L45 86L62 143L38 111L31 69Z" fill="#241b39"/>
-  <path d="M68 86L60 124L70 188M25 118L20 202L31 240M62 332L60 378L76 425" stroke="#a95d66" stroke-width="4"/>
-  <path d="M50 275C9 257 17 187 41 166Q65 189 50 275" fill="#100f25" stroke="#70405a" stroke-width="5"/>
-  <path d="M32 214l5 3M47 214l-4 3" stroke="#ffce69" stroke-width="4"/>
-  <path d="M31 50L-42 15L-73-15L49-10L89 4L131-9L96 27L50 41L40 102" fill="#3e2b49" stroke="#14132a" stroke-width="5"/>
-  <path d="M-87-9Q-70 34-41 18Q-4 60 19 28Q43 53 67 24Q102 46 121 6L153-13" fill="#11334a" stroke="#10132e" stroke-width="5"/>
-  <path d="M-18 29L-4 35M38 37L56 28M76 26H90M-60 11L-42 9" stroke="#397579" stroke-width="5"/>
-  <use href="#tuft" x="21" y="449"/><use href="#cap" transform="translate(58 454) scale(1.4)"/>
-  <use href="#bug" x="15" y="143"/><use href="#bug" x="52" y="313"/>
- </g>
- <g id="thicket">
-  <use href="#cedar" x="-45"/><use href="#cedar" x="221"/><use href="#cedar" transform="translate(574 0) scale(-.91 1)"/><use href="#cedar" x="766"/>
-  <path d="M0 520V466L35 479L49 451L76 481L144 506L178 493L221 501L260 470L286 487L327 478L349 506L489 504L541 465L600 495L632 477L700 503L765 461L800 480V520Z" fill="#0f1830"/>
-  <use href="#bush" transform="translate(15 455) scale(1.24)"/><use href="#bush" transform="translate(772 459) scale(1.1)"/>
-  <use href="#tuft" transform="translate(240 502) scale(1.72)"/><use href="#tuft" transform="translate(547 495) scale(1.5)"/>
-  <use href="#cap" x="186" y="501"/><use href="#cap" transform="translate(161 501) scale(.66)"/>
-  <use href="#bug" x="303" y="405"/><use href="#bug" x="465" y="323"/>
- </g>
+  <linearGradient id="meadow" x2="0" y2="1">
+    <stop stop-color="#8db6b0"/><stop offset=".25" stop-color="#397580"/><stop offset=".67" stop-color="#20485d"/><stop offset="1" stop-color="#11213f"/>
+  </linearGradient>
+  <linearGradient id="dirt" x2="0" y2="1">
+    <stop stop-color="#ffe3ab"/><stop offset=".4" stop-color="#b5909a"/><stop offset="1" stop-color="#584768"/>
+  </linearGradient>
+  <linearGradient id="trunk"><stop stop-color="#211b39"/><stop offset=".58" stop-color="#593147"/><stop offset=".9" stop-color="#975365"/><stop offset="1" stop-color="#e9a279"/></linearGradient>
+  <linearGradient id="needles" x2=".25" y2="1"><stop stop-color="#267070"/><stop offset=".52" stop-color="#19455e"/><stop offset="1" stop-color="#101d40"/></linearGradient>
+  <g id="fir" stroke-linejoin="round">
+    <path d="M-14-165L-20-15L-50 7L-13 1L-2 12L9 2L44 6L20-12L12-168Z" fill="url(#trunk)" stroke="#17132e" stroke-width="4"/>
+    <path d="M-11-108L-5-46L-11-19M3-75L9-40L6-17" stroke="#281e39" stroke-width="4"/>
+    <path d="M-11-86L-43-122L-68-132M6-112L42-141" stroke="#201b35" stroke-width="9"/>
+    <path d="M-2-340L-54-242L-27-251L-86-164L-54-171L-107-92L-50-108L-64-82L-7-107L49-79L43-105L103-87L50-173L80-157L32-250L46-241Z" fill="url(#needles)" stroke="#111932" stroke-width="5"/>
+    <path d="M-2-337L44-244L25-253L75-164L45-181L97-92L43-111L48-84L19-128L47-118L13-193L42-183L9-265L25-258Z" fill="#459091" opacity=".74"/>
+    <path d="M-54-174L-12-194L32-178L7-211ZM-31-250L-6-267L24-251L-7-244ZM-39-117L4-148L27-115L0-126Z" fill="#0d2947"/>
+    <path d="M19-289L28-267M51-215L62-194M71-140L87-111" stroke="#99bbaa" stroke-width="4"/>
+  </g>
+  <g id="lantern" stroke="#231731" stroke-width="4">
+    <path d="M-6 0V-75H6V0" fill="url(#trunk)"/>
+    <path d="M-16-91L-11-56H12L16-91Z" fill="#ffb448"/>
+    <path d="M-21-91L0-110L21-91Z" fill="#512841"/>
+    <circle cy="-75" r="52" fill="url(#glow)" stroke="none"/>
+    <path d="M-3-83V-66" stroke="#fffbc1" stroke-width="7"/>
+  </g>
+  <g id="stones">
+    <path d="M-19 2L-10-6L13-5L22 2L13 6H-14Z" fill="#463752"/>
+    <path d="M-19 2L-10-6L13-5L5 0Z" fill="#dcb7a6"/>
+  </g>
 </defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+ <g id="terrain"><path d="M-50 183Q196 214 402 197Q615 211 850 174V600H-50Z" fill="url(#meadow)"/>
+ <path d="M0 235Q250 183 415 226L166 235L345 245L0 276M800 213Q633 205 472 234L646 222L800 241Z" fill="#abccc1" opacity=".44"/>
+ <path d="M391 199C537 232 266 271 357 289S600 331 447 384S345 462 568 600H183Q123 467 361 371C532 302 216 336 318 267S467 222 391 199" fill="#292446" opacity=".65"/>
+ <path d="M395 199C526 236 287 265 358 289S592 320 441 380S342 460 563 600H192Q139 470 362 375C555 291 203 349 329 265S448 226 385 199" fill="url(#dirt)"/>
+ <path d="M336 265Q296 302 412 311M418 382Q332 423 333 456M251 592Q202 505 316 436" stroke="#e3bfad" stroke-width="6" opacity=".48"/>
+ <path d="M0 298Q93 280 248 314L191 314L281 376L0 405M800 292Q613 286 536 337L594 321L530 376L800 404ZM0 470L241 424L0 549M800 422L525 450L800 566" fill="#0e3448" opacity=".56"/>
+ <use href="#stones" transform="translate(395 345) scale(.44)"/><use href="#stones" transform="translate(436 356) scale(.3)"/>
+ <use href="#stones" transform="translate(377 270) scale(.32)"/><use href="#stones" transform="translate(359 414) scale(.74)"/>
+ <use href="#stones" transform="translate(394 498) scale(1.14)"/><use href="#stones" transform="translate(374 513) scale(.66)"/>
+ <use href="#stones" transform="translate(458 566) scale(.75)"/>
+ </g>
+ <g data-depth="1770"><use href="#fir" transform="translate(211 245) scale(.48)"/><use href="#fir" transform="translate(583 239) scale(-.41 .41)"/>
+ <use href="#fir" transform="translate(154 267) scale(.71)"/><use href="#fir" transform="translate(652 275) scale(-.67 .67)"/>
+ </g>
+ <g data-depth="1280"><use href="#fir" transform="translate(48 309) scale(.93)"/><use href="#fir" transform="translate(765 334) scale(-1 1)"/>
+ <use href="#lantern" transform="translate(348 272) scale(.51)"/><use href="#lantern" transform="translate(560 383) scale(.83)"/>
+ <use href="#lantern" transform="translate(92 462) scale(.95)"/>
+ </g>
+ <use href="#bug" x="212" y="322"/><use href="#bug" x="238" y="304"/><use href="#bug" x="563" y="293"/>
+</g>

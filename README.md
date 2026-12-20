@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the local address printed by Astro. The routes are `/`, `/games/fishin/`, `/games/hoop-shot/`, `/games/christmas-drive-by/`, `/games/high-moon/`, `/games/half-empty/`, `/games/hotdog-boy/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
+Open the local address printed by Astro. The routes are `/`, `/games/fishin/`, `/games/swish/`, `/games/christmas-drive-by/`, `/games/high-moon/`, `/games/half-empty/`, `/games/hotdog-boy/`, `/games/homerundle/`, `/games/flydle/`, `/about/` and `/privacy/`. No keys, environment variables, accounts, external APIs or scheduled jobs are required. Use **Try practice** to repeat games without consuming a daily attempt.
 
 ## Verify
 
@@ -99,7 +99,7 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-All eight games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. High Moon pairs an original minor-key carnival waltz with synthesized cork pops and hit cues. Christmas Drive-By has a sleigh tune with flute, glockenspiel and pizzicato strings. Fishin uses a light calypso melody. Hoop Shot pairs a keyboard riff with drums and bass. No commercial recordings are used.
+All eight games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. High Moon pairs an original minor-key carnival waltz with synthesized cork pops and hit cues. Christmas Drive-By has a sleigh tune with flute, glockenspiel and pizzicato strings. Fishin uses a light calypso melody. Swish pairs a keyboard riff with drums and bass. No commercial recordings are used.
 
 The seven local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
 
@@ -118,9 +118,9 @@ The v2 generator shuffles six pitch families, varying speed, break direction and
 
 [Hotdog Boy](src/pages/games/hotdog-boy.astro) and Flydle share round controls, persistence, timeout recovery, results and sharing in `src/platform/rounds.ts` and `src/platform/roundResults.ts`. Each game supplies its own simulation, input, audio and rendering. The game navigation in `GameRail.astro` lists the other available games and switches to horizontal scrolling on narrow screens.
 
-Hotdog Boy v3 uses an 800 × 500 field. The upright hot dog travels from a center height of −132 to 632 so the entire sprite clears the field. Existing v1 and v2 saves keep their original timings and catch ranges. After a 480 ms squeeze and 350 ms launch, the hot dog stays above the screen for 1.8 seconds plus or minus 0.2, 0.75 or 1.45 seconds, selected by the daily seed. It returns at 1,050, 1,400 or 1,750 logical px/s with 480 px/s² acceleration. One tap, click or Space press freezes the result at the event timestamp. A tap before re-entry or a timeout scores zero.
+Hotdog Boy v4 uses an 800 × 630 field. The upright hot dog travels from a center height of −262 to 632 so the entire sprite clears the field. Existing v1 through v3 saves keep their original timings and catch ranges. After a 480 ms squeeze and 350 ms launch, the hot dog stays above the screen for 1.8 seconds plus or minus 0.2, 0.75 or 1.45 seconds, selected by the daily seed. It returns at 1,600, 2,050 or 2,500 logical px/s with 480 px/s² acceleration. One tap, click or Space press freezes the result at the event timestamp. A tap before re-entry or a timeout scores zero.
 
-Distance is measured vertically from the bun center. The default catch range is 226 px, the sum of the bun and hot dog half lengths minus 4 px for the rounded tip. Up to 18 px earns PERFECT and 1,000 points. Up to 104 px earns CAUGHT. Smaller overlaps beyond the tip earn SAVED. The catch stays where it landed. Any overhanging majority bends around the bun, and an early miss closes the bun and bounces the hot dog away. Both partial outcomes score `round(1000 × (1 − distance / range))`, with a minimum of one. Anything else is a drop. Practice sliders adjust the starting speed, increase per round, mean wait, variation and catch range. Variation is capped to allow at least 150 ms above the screen.
+Distance is measured vertically from the bun center. The default catch range is 226 px, the sum of the bun and hot dog half lengths minus 4 px for the rounded tip. Up to 18 px earns PERFECT and 1,000 points. Up to 104 px earns CAUGHT. Smaller overlaps beyond the tip earn SAVED. The catch stays where it landed. When more than half protrudes above the bun, the exposed part bends. A low catch stays straight. On an early miss the hand closes the bun and the hot dog bounces away. Both partial outcomes score `round(1000 × (1 − distance / range))`, with a minimum of one. Anything else is a drop. Practice sliders adjust the starting speed, increase per round, mean wait, variation and catch range. Variation is capped to allow at least 150 ms above the screen.
 
 
 ## Half Empty
@@ -129,17 +129,17 @@ Distance is measured vertically from the bun center. The default catch range is 
 
 Hold the scene with a mouse, pen or finger, or hold Space. The pitcher lifts for 340 ms and the stream takes 160 ms to reach the cup. The matching release freezes the fill at the event timestamp, even outside the scene. Losing focus, cancelling a touch or leaving during a pour forfeits that round. Practice supports 50–175% flow.
 
-The v2 generator selects a cylinder, party cup or pint glass, then a single- or double-ridge fountain cup, then an hourglass, pear, diamond, beehive, flask or ripple cup. Each profile defines both the SVG walls and a table of cumulative volume from circular frustums. The liquid level and the dashed 50% line use that table. Pitcher animation never affects the score.
+The v3 generator selects a cylinder, party cup or pint glass, then a single- or double-ridge fountain cup, then an hourglass, pear, diamond, beehive, flask or ripple cup. A second seeded sequence changes the proportions of each shape. Party and pint cup taper varies by up to 25% from the base design, the single ridge starts at 25–40% of the height and the double ridges move independently. Even the straightest cups have a subtle change in taper. Each profile defines both the SVG walls and a table of cumulative volume from circular frustums. The liquid level and the dashed 50% line use that table. Pitcher animation never affects the score.
 
 For elapsed time as a fraction `u` of the fill duration after the first drop, the cup fills to `u × (1.2 − 0.2u)` of its capacity. Overflow scores zero. Fill is rounded to the nearest 0.1 percentage point. From 49% through 51% full, the score is 1,000. Outside that range, the score falls linearly to zero at 0% or 100% full.
 
 ## High Moon
 
-[High Moon](src/pages/games/high-moon.astro) is a three-round cardboard shooting gallery. The v3 daily seed schedules ten werewolves and eight innocents per round. Cutouts peek over rocks, bushes and a stump or run through six gaps in the trees. New targets appear every 480, 385 or 315 ms on average. Pairs of wolves appear in different gaps while other targets are still visible. Existing v1 and v2 attempts retain their previous schedules. Each wave is faster. Practice rerolls the gallery and offers a 60–135% pace slider.
+[High Moon](src/pages/games/high-moon.astro) uses a perspective projection for six forest clearings. A lateral camera move shifts nearby cover more than distant objects. Reduced motion fixes the camera. The cardboard targets peek up or cross behind cover, changing apparent size as they approach. The v4 schedule starts a new target every 500, 410 or 345 ms on average. Previous attempts keep their original target schedules and flat scoring. Practice allows a 60–135% pace.
 
-Fire with a click, a tap or a lane key (Q W E above A S D). Input and rendering share the same vertical curve, horizontal position and tree boundaries. Each key fires at the center of a clearing. Pointer shots are transformed to local SVG coordinates and checked against the exposed silhouette at the event timestamp. Each cutout scores once. All shots have a 145 ms cooldown.
+Click or tap the exposed silhouette, or fire at a clearing with Q/W for far, A/S for middle and Z/X for near. Pointer shots use the projected position, camera offset, scale and visible part of the cutout at the event timestamp. Each target counts once. Shots have a 145 ms cooldown.
 
-Each wolf earns 100 points and each innocent costs 100. Empty shots cost nothing. The round score is floored at zero after penalties and capped by the ten wolves. Interrupting a live round scores zero. The maximum daily score is 3,000.
+Each round contains three far wolves worth 200 points each, four middle wolves worth 150 each and three close wolves worth 100 each. Each innocent costs 100 points. The round score cannot fall below zero. Empty shots cost nothing and interrupting a round earns zero. The maximum daily score is 4,500.
 
 ## Christmas Drive-By
 
@@ -150,12 +150,12 @@ Tap, click or press Space before a chimney passes Santa to release its one prese
 
 ## Fishin
 
-[Fishin](src/pages/games/fishin.astro) gives you three casts. Click Cast line, then steer by moving the pointer, dragging a finger or holding ← and →. The hook descends at 42, 48 and 55 logical px/s and can move sideways at 150 px/s. The v1 generator leaves a continuous route between the schools to the bottom gold fish. Motion and collision checks use fixed 5 ms steps, including between input events. The first fish caught ends that cast.
+[Fishin](src/pages/games/fishin.astro) gives you three casts. Click Cast line, then steer by moving the pointer, dragging a finger or holding ← and →. The hook descends at 58, 67 and 77 logical px/s and can move sideways at 210 px/s. Each cast has 11 fish and four jellyfish. Some fish zigzag, and hitting a pink jellyfish ends the cast for zero points. The v2 generator leaves a continuous route between the schools to the bottom gold fish. Motion and collision checks use fixed 5 ms steps, including between input events. The first fish caught ends that cast.
 
 From 10 m to 50 m, catches earn 100, 150, 200, 250 or 300 points. A crown means triple points. A miss earns zero. The maximum is 2,700 points. Practice lets you change the sink speed.
 
-## Hoop Shot
+## Swish
 
-[Hoop Shot](src/pages/games/hoop-shot.astro) gives you five shots at hoops with changing height and increasing distance. Aim with the pointer or ↑ and ↓. Hold the pointer or Space to charge and release to throw. The daily reaches full power in 1.3 seconds and times out after seven seconds of holding. Practice lets you change the charge time.
+[Swish](src/pages/games/swish.astro) gives you five shots at hoops with changing height and increasing distance. Drag from anywhere on the court to set angle and power. Release inside the starting circle (18 logical pixels) to cancel. Release beyond it to launch. The attempt starts on launch, so cancelling or taking time to aim cannot spend a shot. Full power requires 210 logical pixels by default. Practice adjusts that distance. Keyboard controls are ↑ and ↓ for angle, ← and → for power, Escape to cancel and Space to shoot.
 
-The v1 simulation integrates at 240 Hz with gravity, collisions against the rim and backboard, and a downward crossing test for baskets. A basket earns 1,000 points, including bank shots. Misses earn zero. The maximum is 5,000 points.
+The old Hoop Shot page redirects to Swish. Its internal game ID stays `hoop-shot` to keep saved scores, streaks and the original hoop positions. The v1 simulation integrates at 240 Hz with gravity, collisions against the rim and backboard, and a downward crossing test for baskets. A basket earns 1,000 points, including bank shots. Misses earn zero. The maximum is 5,000 points.

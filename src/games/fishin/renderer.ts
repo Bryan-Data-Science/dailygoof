@@ -39,21 +39,25 @@ export function renderer(line: Line) {
     Object.assign(line, newLine());
     done = bit = false;
     call.setAttribute('display', 'none');
+    elements.forEach((el, i) => el.setAttribute('display', i < l.fish.length ? 'inline' : 'none'));
     l.fish.forEach((f, i) => {
       elements[i]!.querySelector('use')!.setAttribute(
         'href',
-        f.gold ? '#gold' : '#fish-' + f.species,
+        f.motion === 'jelly' ? '#jelly' : f.gold ? '#gold' : '#fish-' + f.species,
       );
     });
     paint(l, splash);
     ui.phase.textContent = 'Gold ×3';
-    ui.hint.textContent = 'Steer with your mouse, a finger or ← →. Dodge the shallows.';
+    ui.hint.textContent = 'Steer with a finger, mouse or ← →. Avoid the pink jellyfish.';
   }
   function draw(l: Level, t: number, audio: ReturnType<typeof soundEffects> | null) {
     ui.board.dataset.phase = 'playing';
     advance(l, line, t);
     if (line.catch) {
-      if (!bit) audio?.play(495, 660);
+      if (!bit) {
+        if (line.catch.fish.motion === 'jelly') audio?.play(260, 130);
+        else audio?.play(495, 660);
+      }
       bit = true;
       const u = reduced.matches ? 1 : Math.min(1, (t - line.catch.time) / 520);
       line.y = (1 - u * u) * (102 + (l.rate * (line.catch.time - splash)) / 1000) + 135 * u * u;
@@ -61,7 +65,9 @@ export function renderer(line: Line) {
     }
     paint(l, t);
     const label = bit
-      ? 'Fish on!'
+      ? line.catch?.fish.motion === 'jelly'
+        ? 'Ouch!'
+        : 'Fish on!'
       : t < splash
         ? 'Casting…'
         : Math.max(0, Math.round((line.y - 83) / 7.1)) + ' m';
@@ -78,9 +84,17 @@ export function renderer(line: Line) {
             (50 + 5 * r.depth) +
             (r.gold ? ' × 3' : '') +
             ' pts'
-        : 'The hook came up empty.',
+        : r.outcome === 'STUNG'
+          ? 'Jellyfish sting · 0 pts'
+          : 'The hook came up empty.',
     );
-    call.textContent = r.depth ? (r.gold ? 'GOLD ×3' : 'CAUGHT') : 'NO BITE';
+    call.textContent = r.depth
+      ? r.gold
+        ? 'GOLD ×3'
+        : 'CAUGHT'
+      : r.outcome === 'STUNG'
+        ? 'STUNG!'
+        : 'NO BITE';
     call.setAttribute('display', 'inline');
   }
   return {

@@ -1,23 +1,23 @@
 export const hoopShot = {
   id: 'hoop-shot',
-  name: 'Hoop Shot',
+  name: 'Swish',
   version: 1,
-  route: '/games/hoop-shot/',
+  route: '/games/swish/',
   available: true,
   rounds: 5,
   roundLabel: 'shots',
   maxPoints: 1000,
   duration: '30 sec',
   thumbnail: '/games/hoop-shot/poster.webp',
-  description: 'Pick an angle, hold for power and lob the ball through the hoop.',
+  description: 'Drag to aim, set your power and lob the ball through the hoop.',
   instructions: [
     {
       title: 'Line up',
-      text: 'Point above and to the right of the ball. The arrow shows your launch angle. On a phone, press and slide to aim.',
+      text: 'Start anywhere on the court. Drag up and right or pull down and left. The arrow follows your angle, and a longer drag adds power.',
     },
     {
-      title: 'Hold for power',
-      text: 'Hold anywhere on the court to fill the meter. Release to shoot. The bar stops at full power. You can also aim with the up and down keys and hold Space.',
+      title: 'Shoot or cancel',
+      text: 'Release to shoot. Slide back to the starting circle and release to cancel for free. With a keyboard, use ↑ ↓ for angle, ← → for power and Space to shoot.',
     },
     {
       title: 'Read the rim',

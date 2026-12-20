@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { levels, position, slots, type Target } from '../../src/games/high-moon/simulation.ts';
+import { levels, position, slots, pan, type Target } from '../../src/games/high-moon/simulation.ts';
 
-const daily = levels('high-moon:2026-06-10:v3');
+const daily = levels('high-moon:2026-06-10:v4');
 async function open(page: Page) {
   const t = Date.parse('2026-06-10T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
@@ -12,8 +12,8 @@ async function open(page: Page) {
 async function aim(page: Page, target: Target, time: number, touch = false) {
   const rect = (await page.locator('#field').boundingBox())!;
   const slot = position(target, time);
-  const x = rect.x + (rect.width * slot.x) / 800;
-  const y = rect.y + (rect.height * (slot.y - 70)) / 520;
+  const x = rect.x + (rect.width * (slot.x + pan(time) * slot.scale)) / 800;
+  const y = rect.y + (rect.height * (slot.y - 52 * slot.scale)) / 600;
   if (touch) await page.touchscreen.tap(x, y);
   else await page.mouse.click(x, y);
 }
@@ -30,12 +30,12 @@ test('moon gallery awards wolf hits, penalizes civilians and saves a complete da
   await aim(page, first.targets[0]!, 1020);
   await page.clock.fastForward(60);
   await page.screenshot({ path: info.outputPath('hit.png') });
-  await expect(page.locator('#total')).toHaveText('100');
+  await expect(page.locator('#total')).toHaveText('200');
   await page.clock.fastForward(575);
   await aim(page, first.targets[1]!, 1655);
   await page.clock.fastForward(60);
-  await expect(page.locator('#total')).toHaveText('0');
-  await expect(page.locator('#award-3')).toHaveText('−100');
+  await expect(page.locator('#total')).toHaveText('100');
+  await expect(page.locator('#award-1')).toHaveText('−100');
   await page.clock.fastForward(first.clock.end);
   await expect(page.locator('#recap')).toHaveText('1/10 wolves · −100');
   await page.click('#action');
@@ -51,12 +51,12 @@ test('moon gallery awards wolf hits, penalizes civilians and saves a complete da
       await page.keyboard.press(slots[target.slot]!.key);
     }
     await page.clock.fastForward(level.clock.end - t + 30);
-    await expect(page.locator('#round-points')).toHaveText('1,000 pts');
+    await expect(page.locator('#round-points')).toHaveText('1,500 pts');
     await page.click('#action');
   }
-  await expect(page.locator('#score')).toHaveText('2,000');
+  await expect(page.locator('#score')).toHaveText('3,100');
   await page.reload();
-  await expect(page.locator('#score')).toHaveText('2,000');
+  await expect(page.locator('#score')).toHaveText('3,100');
   await expect(page.locator('#played')).toHaveText('1');
   await page.goto('/');
   await page.screenshot({ path: info.outputPath('home.png') });
@@ -73,7 +73,7 @@ test('touch aim, interruption and practice pace', async ({ browser }, info) => {
   await page.clock.fastForward(1000);
   await aim(page, daily[0]!.targets[0]!, 1000, true);
   await page.clock.fastForward(80);
-  await expect(page.locator('#total')).toHaveText('100');
+  await expect(page.locator('#total')).toHaveText('200');
   await page.reload();
   await page.clock.fastForward(20000);
   await expect(page.locator('#round')).toHaveText('Round 2 / 3');

@@ -1,4 +1,5 @@
 ---
+import { cancelRadius } from '../../games/hoop-shot/simulation';
 import ArcadeGame from '../../components/ArcadeGame.astro';
 import { hoopShot as game } from '../../games/hoop-shot/meta';
 import Court from '../../games/hoop-shot/court.svg?raw';
@@ -7,14 +8,14 @@ import Court from '../../games/hoop-shot/court.svg?raw';
 <ArcadeGame
   game={game}
   title="Long distance basketball"
-  hint="Aim and hold to charge your shot. Release to throw."
-  slider="charge"
-  label="Time to full power"
-  min={700}
-  max={2400}
-  step={50}
-  value={1300}
-  unit=" ms"
+  hint="Drag anywhere to aim and set power. Release to shoot."
+  slider="range"
+  label="Drag distance for full power"
+  min={120}
+  max={320}
+  step={10}
+  value={210}
+  unit=" px"
 >
   <svg
     viewBox="0 0 800 520"
@@ -42,6 +43,10 @@ import Court from '../../games/hoop-shot/court.svg?raw';
     <g id="vector" stroke="#251733" stroke-width="3">
       <path d="M19-5H86V-15L111 0L86 15V5H19Z" fill="#fff17c" />
     </g>
+    <g id="gesture" visibility="hidden" stroke="#fff9d5" stroke-width="3">
+      <path id="drag-line" stroke-dasharray="4 8" />
+      <circle id="cancel" r={cancelRadius} fill="#231a39" fill-opacity=".55" />
+    </g>
     <g id="ball">
       <use href="#orange" />
     </g>
@@ -61,7 +66,7 @@ import Court from '../../games/hoop-shot/court.svg?raw';
         stroke-width="3"
       />
     </g>
-    <g transform="translate(22 24)">
+    <g id="power-meter" transform="translate(22 24)">
       <rect width="285" height="42" rx="21" fill="#201833" stroke="#ffefd4" stroke-width="2" />
       <rect x="13" y="13" width="190" height="16" rx="8" fill="#63517a" />
       <rect id="charge" x="13" y="13" height="16" rx="8" fill="#ffcf37" />
@@ -90,8 +95,7 @@ import Court from '../../games/hoop-shot/court.svg?raw';
   </svg>
   <Fragment slot="scoring">
     A basket earns 1,000 points, whether it goes straight in, rattles off the rim or banks off the
-    glass. Misses score zero. Make all five for 5,000 points. Release within seven seconds of
-    starting your shot.
+    glass. Misses score zero. Make all five for 5,000 points.
   </Fragment>
 </ArcadeGame>
 <style>
@@ -103,3 +107,20 @@ import Court from '../../games/hoop-shot/court.svg?raw';
   import { mount } from '../../games/hoop-shot/controller';
   mount();
 </script>
+<style is:global>
+  @media (max-width: 650px) and (orientation: portrait) {
+    #hoop-shot #field {
+      padding-top: 18%;
+      overflow: hidden;
+    }
+    #hoop-shot #field svg {
+      overflow: visible;
+    }
+    #hoop-shot #power-meter {
+      transform: translate(20px, -118px) scale(1.23);
+    }
+    #hoop-shot #above {
+      display: none;
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { levels } from '../../src/games/hotdog-boy/simulation.ts';
 const date = '2026-06-30';
-const daily = levels('hotdog-boy:' + date + ':v3');
+const daily = levels('hotdog-boy:' + date + ':v4');
 async function open(page: Page) {
   const t = Date.parse(date + 'T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
@@ -65,7 +65,7 @@ test('mobile practice uses custom timing without spending a daily attempt', asyn
   await page.tap('#mode');
   await page.locator('#variance').press('Home');
   await page.locator('#speed').press('End');
-  await expect(page.locator('#actual-speed')).toContainText('2000 px/s');
+  await expect(page.locator('#actual-speed')).toContainText('2600 px/s');
   await page.tap('#action');
   await page.clock.fastForward(910);
   await page.tap('#field');
@@ -87,7 +87,7 @@ test('the grip closes on a miss, overhangs droop and a caught hot dog stays put'
   const dog = page.locator('#sausage');
   for (const [i, l] of daily.entries()) {
     await page.click('#action');
-    await page.clock.fastForward(Math.round(l.center) - [410, 105, 35][i]!);
+    await page.clock.fastForward(Math.round(l.center) - [410, 78, 30][i]!);
     const before = await dog.getAttribute('transform');
     await page.locator('#field').click();
     await page.clock.fastForward(450);
@@ -106,4 +106,18 @@ test('the grip closes on a miss, overhangs droop and a caught hot dog stays put'
     await page.screenshot({ path: info.outputPath('catch-' + i + '.png') });
     if (i < 2) await page.click('#action');
   }
+});
+
+test('a low edge catch stays straight at the release point', async ({ page }, info) => {
+  await open(page);
+  await page.click('#action');
+  await page.clock.fastForward(Math.round(daily[0]!.center) + 91);
+  const dog = page.locator('#sausage');
+  const where = await dog.getAttribute('transform');
+  await page.locator('#field').click();
+  await page.clock.fastForward(550);
+  await expect(page.locator('#call')).toHaveText('SAVED');
+  await expect(page.locator('#bent')).toBeHidden();
+  expect(await dog.getAttribute('transform')).toBe(where);
+  await page.screenshot({ path: info.outputPath('low.png') });
 });
