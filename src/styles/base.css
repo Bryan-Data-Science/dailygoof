@@ -768,7 +768,7 @@ body:has(.arcade) .brand img {
   box-shadow: 0 4px var(--ink);
 }
 #cat-burglar .tap-call {
-  top: 45%;
+  top: 65%;
 }
 .tap-call {
   top: 15%;
@@ -795,4 +795,43 @@ body:has(.arcade) .brand img {
 }
 #main.arcade .page > #christmas-drive-by {
   --ratio: 1.055;
+}
+
+/* The only action between rounds sits in the play area, clear of the score. */
+.arcade #board[data-phase='reveal'] .scene > #action {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  min-height: clamp(44px, 7cqw, 62px);
+  min-width: min(52cqw, 235px);
+  padding: 6px 18px;
+  font: clamp(1.16rem, 3.6cqw, 1.7rem)/1 var(--display);
+}
+.arcade #board[data-phase='reveal'] .controls {
+  justify-content: center;
+  text-align: center;
+}
+.arcade #board[data-phase='reveal'] #round-call {
+  top: 19%;
+  padding: 0.5cqw 2cqw;
+  border-width: 2px;
+  border-radius: 14px;
+  font-size: clamp(0.74rem, 2.2cqw, 1.125rem);
+}
+.arcade #board[data-phase='reveal'] #round-points {
+  font-size: clamp(1.3rem, 4cqw, 2.5rem);
+}
+#flydle .phase-cue {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  user-select: none;
+}
+#flydle [data-phase='track'] .phase-cue {
+  top: 11%;
+  font-size: clamp(1.2rem, 4cqw, 2.3rem);
 }

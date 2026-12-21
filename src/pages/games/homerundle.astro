@@ -10,14 +10,14 @@ import '../../games/homerundle/game.css';
 ---
 
 <Shell
-  title="Homerundle — Daily home run derby | Dailygoof"
+  title="Homerun Derby — Ten daily pitches | Dailygoof"
   description="Bat against ten wild pitches in a daily baseball game. Aim for the sweet spot, time your swing and hit home runs for ten times the points."
   image={game.thumbnail}
 >
   <article class="derby" id="homerundle">
     <div class="row derby-heading">
       <h1>
-        Homerundle <span id="edition"></span>
+        Homerun Derby <span id="edition"></span>
       </h1>
       <div class="tools">
         <a href="#rules" id="rules-link">
@@ -30,7 +30,7 @@ import '../../games/homerundle/game.css';
         </button>
       </div>
     </div>
-    <noscript>Enable JavaScript to play Homerundle.</noscript>
+    <noscript>Enable JavaScript to play Homerun Derby.</noscript>
     <p role="status" id="notice" hidden></p>
     <section id="board" class="panel" data-phase="ready" aria-label="Home run derby">
       <div class="scoreboard">
@@ -62,10 +62,6 @@ import '../../games/homerundle/game.css';
           <img class="stadium" fetchpriority="high" src="/games/homerundle/park.svg" alt="" />
           <div id="pitcher" set:html={pitcher} aria-hidden="true" />
           <div id="zone"></div>
-          <div id="meter" hidden>
-            <span></span>
-            <i></i>
-          </div>
           <div id="shadow" hidden></div>
           <img id="baseball" src="/games/homerundle/ball.svg" alt="" hidden />
           <div id="aim"></div>
@@ -83,7 +79,7 @@ import '../../games/homerundle/game.css';
       <div class="row commentary">
         <div role="status" aria-live="polite">
           <b id="cue">Aim the dark circle at the ball</b>
-          <span id="hint">Swing when the needle reaches the center mark.</span>
+          <span id="hint">Swing as the ball crosses the plate.</span>
         </div>
       </div>
     </section>
@@ -161,7 +157,7 @@ import '../../games/homerundle/game.css';
     </form>
     <Reset />
     <section id="rules">
-      <h2>How to play Homerundle</h2>
+      <h2>How to play Homerun Derby</h2>
       <ol>
         {game.instructions.map((item) => (
           <li>
@@ -173,13 +169,13 @@ import '../../games/homerundle/game.css';
       <h3>How to hit a home run</h3>
       <p>
         Gold means you can make contact. For maximum distance, put the dot in the middle of the ball
-        and swing as the needle crosses the center mark below the box. A perfect swing goes 500 ft.
-        A fair ball needs at least <b>350 ft</b> for a home run.
+        and swing as it crosses the plate. A perfect swing goes 500 ft. A fair ball needs at least{' '}
+        <b>350 ft</b> for a home run.
       </p>
       <p>
         Aim and timing both matter. With the daily settings, a perfectly centered swing 100 ms
-        before the mark goes 423 ft. Miss the center of the ball by 25 px on that same swing and it
-        travels only 326 ft.
+        before the ball reaches the plate goes 423 ft. Miss the center of the ball by 25 px on that
+        same swing and it travels only 326 ft.
       </p>
       <p>
         Ten pitches come automatically. Fastballs zip past, sliders cut sideways, and knuckleballs

@@ -205,7 +205,7 @@ export function mount() {
     const now = performance.now(),
       gap = config().gap * 1000;
     function animate() {
-      feedback(performance.now() - now, gap);
+      feedback(performance.now() - now);
       raf = requestAnimationFrame(animate);
     }
     animate();

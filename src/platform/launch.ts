@@ -19,7 +19,7 @@ export function launchScreen(
     '<div class="launch-menu"><div class="launch-actions"></div><div class="launch-tools"><button type="button">Instructions</button><button type="button">Practice</button><button type="button"></button></div></div><strong class="briefing" role="status" hidden></strong>';
   scene.append(overlay);
   const menu = get('.launch-menu'),
-    brief = get('.briefing');
+    brief = overlay.querySelector<HTMLElement>('.briefing')!;
   const [rules, practice, sound] = overlay.querySelectorAll('button');
   const dialog = document.createElement('dialog');
   dialog.className = 'game-guide';
@@ -57,6 +57,7 @@ export function launchScreen(
     board.dataset.intro = 'menu';
     overlay.hidden = menu.hidden = false;
     brief.hidden = true;
+    get('.launch-tools').hidden = resume;
     get('.launch-actions').append(button);
     button.hidden = false;
     button.querySelector('span')!.textContent = resume
@@ -69,6 +70,12 @@ export function launchScreen(
   function run(start: () => void) {
     if (timer !== undefined || button.disabled || document.hidden) return;
     board.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (get('.launch-tools').hidden) {
+      close();
+      button.hidden = true;
+      start();
+      return;
+    }
     board.dataset.intro = 'brief';
     menu.hidden = true;
     brief.hidden = false;

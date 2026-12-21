@@ -17,6 +17,7 @@ export type Level = { fish: Fish[]; steer: number; rate: number; clock: { end: n
 export const water = 102;
 export function levels(seed: string, settings = defaults): Level[] {
   const random = randomSequence(seed);
+  const spacious = !/:v[123](?:$|:)/.test(seed);
   const old = /:v1(?:$|:)/.test(seed);
   const depths = old || /:v2(?:$|:)/.test(seed) ? rows : deepRows;
   const last = depths.length - 1;
@@ -27,7 +28,7 @@ export function levels(seed: string, settings = defaults): Level[] {
     const prize = 260 + random() * 280;
     // Leave a continuous route through the gaps, within the hook's turning speed.
     const first = 400 + random() * 48 - 24;
-    const route = [first + (prize < 400 ? -120 : 120)];
+    const route = [spacious ? 400 : first + (prize < 400 ? -120 : 120)];
     for (let i = 1; i < last; i++) {
       const previous = route[i - 1]!;
       const reach = (last - i) * 70;
@@ -47,6 +48,10 @@ export function levels(seed: string, settings = defaults): Level[] {
         const jelly = !old && row > 0 && i === jellyIndex;
         const golden =
           row === last ? i === 0 : row === goldRow && i === (old ? bonus : 1 - jellyIndex);
+        // Leave the landing lane clear and thin alternating schools without losing a
+        // deep prize, a zigzag swimmer or a jellyfish.
+        if (spacious && ((row === 0 && i === 0) || (row > 0 && row % 2 === 0 && i === -1)))
+          continue;
         fish.push({
           row,
           origin: origin + i * (old ? 240 : 320),

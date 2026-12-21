@@ -10,7 +10,7 @@ async function open(page: Page, id: string) {
   await page.clock.pauseAt(t);
   await page.goto('/games/' + id + '/');
   await expect(page.locator('.launch-menu')).toBeVisible();
-  return id + ':2026-06-30:v1';
+  return id + ':2026-06-30:v2';
 }
 test('start choices, practice sliders and a negative Cat Burglar score survive the right transitions', async ({
   page,
@@ -20,6 +20,8 @@ test('start choices, practice sliders and a negative Cat Burglar score survive t
   await expect(page.locator('dialog[open]')).toContainText('Lead your target');
   await page.keyboard.press('Escape');
   await page.locator('.launch-tools button').nth(1).click();
+  await expect(page.locator('#walk')).toHaveValue('160');
+  await expect(page.locator('#crane')).toHaveValue('125');
   await page.locator('#walk').press('End');
   await page.locator('#crane').press('Home');
   await expect(page.locator('#value-walk')).toHaveText('160');
@@ -31,7 +33,7 @@ test('start choices, practice sliders and a negative Cat Burglar score survive t
   await page.reload();
   await expect(page.locator('#round')).toHaveText('Level 1 / 3');
   for (const [i, l] of cats.levels(seed).entries()) {
-    await play(page);
+    if (!i) await play(page);
     if (i) {
       const target = l.walkers.find((w) => w.person && w.crossing > l.fall)!;
       await page.clock.fastForward(Math.round(target.crossing - l.fall));
@@ -46,8 +48,8 @@ test('start choices, practice sliders and a negative Cat Burglar score survive t
 });
 test('Wave Jumper keyboard jumps can clear all three levels', async ({ page }) => {
   const seed = await open(page, 'wave-jumper');
+  await play(page);
   for (const l of waves.levels(seed)) {
-    await play(page);
     let prev = 0;
     for (const at of l.arrivals) {
       await page.clock.fastForward(at - 360 - prev);
@@ -75,7 +77,7 @@ test('Hypnotize counts taps in both directions and stops on a missed crossing', 
   await play(page, '#action', true);
   await page.clock.fastForward(Math.round(l.first));
   await page.tap('#field');
-  await page.clock.fastForward(l.interval);
+  await page.clock.fastForward(Math.round(l.crossings[1]!) - Math.round(l.first));
   await page.tap('#field');
   await page.clock.fastForward(40);
   await expect(page.locator('#phase')).toHaveText('2 / 100');

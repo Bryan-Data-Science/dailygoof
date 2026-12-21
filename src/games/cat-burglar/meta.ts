@@ -1,7 +1,7 @@
 export const catBurglar = {
   id: 'cat-burglar',
   name: 'Cat Burglar',
-  version: 1,
+  version: 2,
   route: '/games/cat-burglar/',
   available: true,
   rounds: 3,
@@ -14,11 +14,11 @@ export const catBurglar = {
   instructions: [
     {
       title: 'Watch the sidewalk',
-      text: 'Each level gives you 12 seconds and one drop. Cats walk one way, then people join in, then everyone walks both ways.',
+      text: 'Each level gives you 12 seconds and one drop. Cats walk one way at first. In level two, cats and people walk both ways. Six more pedestrians join the crowd in level three.',
     },
     {
       title: 'Lead your target',
-      text: 'Tap the scene, use Drop bag or press Space before a cat reaches the yellow marker. The crane takes a second to reach the pavement.',
+      text: 'Tap the scene, use Drop bag or press Space before a cat reaches the yellow marker. The crane takes 0.8 seconds to reach the pavement.',
     },
     {
       title: 'Watch for people',

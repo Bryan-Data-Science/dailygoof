@@ -36,10 +36,11 @@ test('practice sliders update size, timing and speed, and cutouts reject taps', 
   await page.mouse.click(field.x + field.width * 0.53, field.y + field.height * 0.53);
   if (await page.locator('#feedback').isHidden())
     await page.mouse.click(field.x + field.width * 0.47, field.y + field.height * 0.47);
-  await step(page, 'Next round');
-  await expect(page.locator('#actual-speed')).toContainText('230 px/s');
+  await expect(page.locator('#action')).toHaveText('Next round');
   await step(page, 'Reset defaults');
   await expect(page.locator('#actual-speed')).toContainText('310 px/s');
+  await step(page, 'Next round');
+  await expect(page.locator('#board')).toHaveAttribute('data-phase', 'track');
 });
 const challenge = levels('flydle:' + day + ':v4');
 
@@ -85,11 +86,11 @@ test('three rounds, physical-time clicks, double input, stats and selectable sha
     [1, 46, 'CAUGHT'],
     [2, 110, 'CLOSE'],
   ] as const) {
-    await play(page);
+    if (!i) await play(page);
     await catchFly(page, i, offset);
     await expect(page.locator('#feedback .outcome')).toHaveText(result);
     const value = await page.locator('#feedback').textContent();
-    await page.locator('#field').click();
+    await page.locator('#field').click({ position: { x: 45, y: 45 } });
     expect(await page.locator('#feedback').textContent()).toBe(value);
     await expect(page.locator('#mark')).toBeVisible();
     if (i === 0) {
@@ -97,6 +98,11 @@ test('three rounds, physical-time clicks, double input, stats and selectable sha
       await expect(page.locator('.splat')).toBeVisible();
     }
     if (i === 1) await expect(page.locator('#target .sticks')).toBeVisible();
+    const scene = (await page.locator('.scene').boundingBox())!;
+    const btn = (await page.locator('#action').boundingBox())!;
+    expect(Math.abs(btn.x + btn.width / 2 - (scene.x + scene.width / 2))).toBeLessThan(1);
+    expect(Math.abs(btn.y + btn.height / 2 - (scene.y + scene.height / 2))).toBeLessThan(1);
+    await expect(page.locator('.launch')).toBeHidden();
     await snap(page, result);
     await step(page, i === 2 ? 'See results' : 'Next round');
   }
@@ -124,6 +130,7 @@ test('early mouse input, dark transition, right click, outside click, deadline, 
 }) => {
   await visit(page);
   await play(page);
+  await expect(page.locator('.phase-cue')).toHaveText('Watch');
   await page.clock.fastForward(2400);
   await page.locator('#field').click();
   await expect(page.locator('#target')).toBeVisible();
@@ -142,11 +149,13 @@ test('early mouse input, dark transition, right click, outside click, deadline, 
   await page.clock.fastForward(17);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'dark');
   await expect(page.locator('#target')).toBeHidden();
+  await expect(page.locator('.phase-cue')).toHaveText('Track');
   await page.clock.fastForward(2900);
   await page.locator('#field').click();
   await page.clock.fastForward(100);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'catch');
   await expect(page.locator('#target')).toBeHidden();
+  await expect(page.locator('.phase-cue')).toHaveText('Catch');
   await page.locator('#phase').click();
   await page.locator('#field').click({ button: 'right' });
   await snap(page, 'catch');
@@ -190,7 +199,7 @@ test('UTC rollover while idle and while playing; rounds remain associated with t
   await expect(page.locator('#challenge')).toHaveText('#182');
   await page.clock.fastForward(86398000);
   for (let i = 0; i < 3; i++) {
-    await play(page);
+    if (!i) await play(page);
     await page.clock.fastForward(11050);
     await step(page, i === 2 ? 'See results' : 'Next round');
   }
@@ -207,7 +216,7 @@ test('practice never consumes the daily or changes stats; sound preferences pers
   await step(page, 'Try practice');
   await expect(page.locator('#challenge')).toHaveText('Practice');
   for (let i = 0; i < 3; i++) {
-    await play(page);
+    if (!i) await play(page);
     await page.clock.fastForward(11050);
     await step(page, i === 2 ? 'See results' : 'Next round');
   }
@@ -231,7 +240,7 @@ test('blocked local storage warns but all rounds remain playable', async ({ page
   await visit(page);
   await expect(page.locator('#storage-note')).toBeVisible();
   for (let i = 0; i < 3; i++) {
-    await play(page);
+    if (!i) await play(page);
     await page.clock.fastForward(11050);
     await step(page, i === 2 ? 'See results' : 'Next round');
   }
@@ -252,7 +261,7 @@ test.describe('touchscreen', () => {
     await expect(page.locator('#action')).toBeEnabled();
     await snap(page, 'phone-ready');
     for (let i = 0; i < 3; i++) {
-      await play(page, '#action', true);
+      if (!i) await play(page, '#action', true);
       await page.locator('#field').tap();
       await catchFly(page, i, i === 2 ? 240 : 0, true);
       await expect(page.locator('#feedback .outcome')).toHaveText(i === 2 ? 'MISS' : 'PERFECT');

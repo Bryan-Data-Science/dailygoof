@@ -1,7 +1,7 @@
 export const fishin = {
   id: 'fishin',
   name: 'Fishin',
-  version: 3,
+  version: 4,
   route: '/games/fishin/',
   available: true,
   rounds: 3,

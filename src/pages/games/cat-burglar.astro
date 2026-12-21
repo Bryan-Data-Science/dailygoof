@@ -13,7 +13,7 @@ import scene from '../../games/cat-burglar/scene.svg?raw';
   min={50}
   max={150}
   step={5}
-  value={100}
+  value={125}
   unit="%"
   start="Start"
 >
@@ -31,12 +31,12 @@ import scene from '../../games/cat-burglar/scene.svg?raw';
       Walk speed{' '}
       <b>
         <output id="value-walk" for="walk">
-          100
+          160
         </output>
         %
       </b>
     </label>
-    <input type="range" id="walk" name="walk" min="50" max="160" step="5" value="100" />
+    <input type="range" id="walk" name="walk" min="50" max="160" step="5" value="160" />
   </Fragment>
   <Fragment slot="scoring">
     A cat earns 1,000 points. A miss earns zero. A person costs 1,000, even if that takes your total

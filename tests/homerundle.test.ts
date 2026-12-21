@@ -105,3 +105,14 @@ test('the bat pivots from upright through the aimed spot and returns to stance',
     assert.deepEqual(path[0]!.grip, path.at(-1)!.grip);
   }
 });
+
+test('the incoming ball continues along its tangent through the plate', () => {
+  for (const p of pitches('homerundle:2026-06-30:v2')) {
+    const at = ballAt(p, p.flight),
+      before = ballAt(p, p.flight - 1),
+      after = ballAt(p, p.flight + 1);
+    for (const key of ['x', 'y', 'radius'] as const)
+      assert.ok(Math.abs(after[key] + before[key] - 2 * at[key]) < 0.02);
+    assert.ok(after.y > at.y && after.radius > at.radius);
+  }
+});

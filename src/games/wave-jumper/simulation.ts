@@ -8,14 +8,21 @@ export function jump(age: number) {
 }
 export function levels(seed: string, s = defaults) {
   const rng = randomSequence(seed);
+  const original = /:v1(?:$|:)/.test(seed);
+  const speeds = original ? [365, 468, 575] : [455, 590, 740];
+  const heights = original ? [98, 124, 148] : [132, 156, 170];
+  const gaps = original ? [1720, 1310, 960] : [1190, 905, 765];
   return [0, 1, 2].map((i) => {
-    const speed = ([365, 468, 575][i]! * s.pace) / 100;
-    const height = [98, 124, 148][i]!;
+    const speed = (speeds[i]! * s.pace) / 100;
+    const height = heights[i]!;
     const arrivals: number[] = [];
     for (
       let t = 1500 + Math.round(220 * rng());
       t < 9820;
-      t += Math.max(805, Math.round((([1720, 1310, 960][i]! + rng() * 130) * 100) / s.pace))
+      t += Math.max(
+        original ? 805 : 755,
+        Math.round(((gaps[i]! + rng() * (original ? 130 : 300 - i * 52)) * 100) / s.pace),
+      )
     )
       arrivals.push(t);
     return { speed, height, arrivals, clock: { end: 10000 } };

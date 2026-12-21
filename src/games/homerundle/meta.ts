@@ -1,6 +1,6 @@
 export const homerundle = {
   id: 'homerundle',
-  name: 'Homerundle',
+  name: 'Homerun Derby',
   version: 2,
   route: '/games/homerundle/',
   available: true,
@@ -18,7 +18,7 @@ export const homerundle = {
     },
     {
       title: 'Time your swing',
-      text: 'Click, tap or press Space once per pitch. The box turns gold when you can hit. Aim for the middle of the gold band on the bar below it.',
+      text: 'Click, tap or press Space once per pitch. The box turns gold when you can hit. For the most power, time your swing as the ball crosses the plate.',
     },
     {
       title: 'Go deep',

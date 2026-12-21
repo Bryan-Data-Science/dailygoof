@@ -14,16 +14,17 @@ test('Fishin reels in the first fish on each cast and remembers the total', asyn
 }, info) => {
   await open(page, 'fishin');
   for (let i = 0; i < 3; i++) {
-    await play(page);
+    if (!i) await play(page);
     await page.clock.fastForward(900);
+    await expect(page.locator('#board')).toHaveAttribute('data-phase', 'playing');
     if (!i) await page.screenshot({ path: info.outputPath('cast.png') });
     await page.clock.fastForward(11000);
-    await expect(page.locator('#phase')).toHaveText('+100 pts');
+    await expect(page.locator('#phase')).toHaveText(['+300 pts', '+1,350 pts', '+250 pts'][i]!);
     await play(page);
   }
-  await expect(page.locator('#score')).toContainText('300');
+  await expect(page.locator('#score')).toContainText('1,900');
   await page.reload();
-  await expect(page.locator('#score')).toContainText('300');
+  await expect(page.locator('#score')).toContainText('1,900');
 });
 
 test('Swish aims, cancels, flies and persists five baskets', async ({ page }, info) => {

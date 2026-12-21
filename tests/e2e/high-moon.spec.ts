@@ -48,7 +48,6 @@ test('moon gallery awards wolf hits, penalizes civilians and saves a complete da
   await expect(page.locator('#recap')).toHaveText('1/10 wolves · −100');
   await play(page);
   for (const level of daily.slice(1)) {
-    await play(page);
     let t = 0;
     for (const target of level.targets.toSorted((a, b) => a.start + a.end - (b.start + b.end))) {
       if (target.kind !== 'wolf') continue;

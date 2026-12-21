@@ -14,7 +14,7 @@ type Result = Round & { detail: string };
 export function mountTapGame<L extends Level, S extends Record<string, number>>(
   game: Game,
   defaults: S,
-  levels: (seed: string, settings: S) => L[],
+  levels: (seed: string, settings?: S) => L[],
   sample: (level: L, t: number, taps: number[]) => State,
   paint: (level: L, t: number, taps: number[]) => void,
   valid: (r: Round) => boolean,
@@ -43,7 +43,7 @@ export function mountTapGame<L extends Level, S extends Record<string, number>>(
   mountRounds<L, Result, S, number[]>({
     game,
     defaults,
-    levels: (seed, s = defaults) => levels(seed, s),
+    levels,
     view: {
       ...ui,
       ready(p, l) {

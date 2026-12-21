@@ -56,8 +56,9 @@ export function mountRounds<
   const launch = launchScreen(game, action, mode, audio, signal);
   const manual = config.waitForInput;
   function showLaunch() {
-    if (!manual || !p.rounds.length) launch.show(practice);
-    else launch.close();
+    if (!p.rounds.length) launch.show(practice);
+    else if (manual) launch.close();
+    else launch.show(practice, true);
   }
   const policy = get('#policy'),
     policyText = policy.textContent;
@@ -74,7 +75,7 @@ export function mountRounds<
   const settings = { ...defaults };
   let practiceSeed = '';
   function tune() {
-    if (!practice || stage !== 'ready') return;
+    if (!practice || (stage !== 'ready' && stage !== 'reveal')) return;
     for (const key of Object.keys(settings)) {
       const input = tuning.elements.namedItem(key) as HTMLInputElement;
       Object.assign(settings, { [key]: input.valueAsNumber });
@@ -82,15 +83,19 @@ export function mountRounds<
     }
     challenge = levels(practiceSeed, settings);
     get('#actual-speed').textContent = config.practiceLabel(settings, p.rounds.length);
-    view.ready(p, challenge[p.rounds.length]!, true);
-    showLaunch();
+    if (stage === 'ready') view.ready(p, challenge[p.rounds.length]!, true);
   }
-  tuning.addEventListener('input', tune, { signal });
+  function retune() {
+    const menu = view.board.dataset.intro;
+    tune();
+    if (menu) showLaunch();
+  }
+  tuning.addEventListener('input', retune, { signal });
   get('#restore').addEventListener(
     'click',
     () => {
       tuning.reset();
-      tune();
+      retune();
     },
     { signal },
   );
@@ -122,8 +127,9 @@ export function mountRounds<
     get('#challenge').textContent = practice ? 'Practice' : '#' + dayNumber(p.day);
     mode.textContent = practice ? 'Back to daily' : 'Try practice';
     mode.disabled = !loaded;
-    tuning.hidden = !practice || stage !== 'ready';
-    mode.hidden = stage === 'running' || stage === 'reveal';
+    tuning.hidden =
+      !practice || (stage !== 'ready' && !(stage === 'reveal' && p.rounds.length < game.rounds));
+    mode.hidden = stage === 'running' || (!practice && stage === 'reveal');
     policy.textContent = practice ? 'Unlimited practice · No daily scores or streaks' : policyText;
     policy.hidden = stage === 'results' && !practice;
     get('#today').hidden = practice || p.day === utcDay() || stage !== 'results';
@@ -132,13 +138,12 @@ export function mountRounds<
       stage === 'running' || stage === 'reveal' || (stage === 'ready' && p.rounds.length > 0),
     );
   }
-  function ready() {
+  function ready(continueNow = false) {
     stage = 'ready';
     if (practice) tune();
-    else {
-      view.ready(p, challenge[p.rounds.length]!, false);
-      showLaunch();
-    }
+    else view.ready(p, challenge[p.rounds.length]!, false);
+    if (continueNow) launch.close();
+    else showLaunch();
     resumeMusic();
     action.disabled = !loaded;
     refreshControls();
@@ -208,6 +213,14 @@ export function mountRounds<
     sounds.stopEffect();
     stage = 'reveal';
     view.reveal(p, level);
+    get('.scene').append(action);
+    action.hidden = false;
+    pressedAction = false;
+    if (practice && p.rounds.length < game.rounds)
+      get('#actual-speed').textContent = config.practiceLabel(settings, p.rounds.length);
+    action.querySelector('span')!.textContent =
+      p.rounds.length === game.rounds ? 'See results' : 'Next round';
+    action.focus({ preventScroll: true });
     refreshControls();
     if (sound) {
       if (
@@ -278,9 +291,20 @@ export function mountRounds<
     started = timestamp ?? performance.now();
     draw();
   }
+  // A touch ending a round can synthesize a click on the new button under
+  // the finger. Require a fresh press for pointer clicks, but allow keyboard activation.
+  let pressedAction = false;
+  action.addEventListener(
+    'pointerdown',
+    () => {
+      pressedAction = true;
+    },
+    { signal },
+  );
   action.addEventListener(
     'click',
-    () => {
+    (event) => {
+      if (stage === 'reveal' && event.detail > 0 && !pressedAction) return;
       if (stage === 'ready') {
         resumeMusic();
         launch.run(() => {
@@ -293,8 +317,9 @@ export function mountRounds<
           get('#results').scrollIntoView({ block: 'center', behavior: 'instant' });
           get('#summary').focus({ preventScroll: true });
         } else {
-          ready();
-          (action.hidden ? view.fieldEl : action).focus({ preventScroll: true });
+          ready(true);
+          if (manual) view.fieldEl.focus({ preventScroll: true });
+          else begin();
         }
       }
     },

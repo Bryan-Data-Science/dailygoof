@@ -57,6 +57,7 @@ test('a slow hook can weave through all four gaps and earn 3× for a deep golden
 for (const [version, depths] of [
   [2, rows],
   [3, deepRows],
+  [4, deepRows],
 ] as const)
   test('v' + version + ' has moving hazards and a route through to gold', () => {
     const last = depths.length - 1;
@@ -64,7 +65,10 @@ for (const [version, depths] of [
       const casts = levels('fishin:' + day + ':v' + version);
       for (const [round, l] of casts.entries()) {
         assert.equal(l.rate, [58, 67, 77][round]);
-        assert.equal(l.fish.filter((f) => f.motion !== 'jelly').length, depths.length * 2 + 1);
+        assert.equal(
+          l.fish.filter((f) => f.motion !== 'jelly').length,
+          depths.length * 2 + 1 - (version === 4 ? 4 : 0),
+        );
         const hazards = l.fish.filter((f) => f.motion === 'jelly');
         assert.equal(hazards.length, last);
         assert.ok(l.fish.some((f) => f.motion === 'zigzag'));
@@ -73,6 +77,15 @@ for (const [version, depths] of [
         assert.equal(sting.outcome, 'STUNG');
         assert.equal(sting.points, 0);
         assert.ok(validResult(sting));
+        if (version === 4) {
+          const idle = newLine();
+          advance(l, idle, splash + 1100);
+          assert.equal(idle.catch, null);
+          for (const f of l.fish.filter((f) => !f.row)) {
+            for (let t = splash; t < splash + 1200; t += 40)
+              assert.ok(Math.abs(swim(f, t).x - 400) > 135);
+          }
+        }
         const collision = newLine();
         const time = splash + (1000 * (depths[jelly.row]! - water)) / l.rate;
         advance(
@@ -83,7 +96,9 @@ for (const [version, depths] of [
         assert.equal(collision.catch?.fish.motion, 'jelly');
         const times = depths.map((y) => splash + ((y - water) * 1000) / l.rate);
         const center = (i: number) => {
-          const f = l.fish[3 * i + 1]!;
+          if (version === 4 && i === 0) return 400;
+          const band = l.fish.filter((f) => f.row === i);
+          const f = band[band.length === 2 ? 0 : 1]!;
           return f.origin + (f.vx * (times[i]! - splash)) / 1000;
         };
         const line = newLine();
@@ -91,7 +106,14 @@ for (const [version, depths] of [
           x0 = 400;
         for (const [i, t] of times.entries()) {
           const x =
-            center(i) + (i === last ? 0 : i === 0 ? (center(last) < 400 ? -120 : 120) : 160);
+            center(i) +
+            (i === last || (version === 4 && i === 0)
+              ? 0
+              : i === 0
+                ? center(last) < 400
+                  ? -120
+                  : 120
+                : 160);
           for (let a = t0; a < t; a += 50) {
             advance(l, line, a);
             line.aim = x0 + (x - x0) * Math.min(1, (a + 50 - t0) / (t - t0));

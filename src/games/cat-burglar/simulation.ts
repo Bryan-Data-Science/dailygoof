@@ -1,23 +1,30 @@
 import { randomSequence } from '../../platform/daily.ts';
 import type { State } from '../../platform/tapGame.ts';
-export const defaults = { crane: 100, walk: 100 };
-export function levels(seed: string, s = defaults) {
+export const defaults = { crane: 125, walk: 160 };
+export function levels(seed: string, settings?: typeof defaults) {
+  const original = /:v1(?:$|:)/.test(seed);
+  const s = settings ?? (original ? { crane: 100, walk: 100 } : defaults);
   const rng = randomSequence(seed);
   return [0, 1, 2].map((round) => {
-    const fall = Math.round(100000 / s.crane),
-      speed = ([114, 142, 167][round]! * s.walk) / 100;
+    const fall = Math.round(100000 / s.crane);
+    const mixed = round >= (original ? 2 : 1);
+    const crowded = !original && round === 2;
+    const speed = ((mixed ? 167 : round === 0 ? 114 : 142) * s.walk) / 100;
     const phase = rng() * 550;
-    const walkers = Array.from({ length: round === 2 ? 8 : 6 }, (_, i) => ({
-      person: round > 0 && i % 3 === 1,
-      dir: round === 2 && i % 2 ? -1 : 1,
-      crossing: phase + (1000 * i * (round === 2 ? 149 : 192)) / speed,
+    // Keep the street length fixed. All six additional crossings are people.
+    const count = crowded ? 14 : mixed ? 8 : 6;
+    const cycle = (1000 * (mixed ? 8 * 149 : 6 * 192)) / speed;
+    const walkers = Array.from({ length: count }, (_, i) => ({
+      person: crowded ? ![0, 3, 6, 9, 12].includes(i) : round > 0 && i % 3 === 1,
+      dir: mixed && i % 2 ? -1 : 1,
+      crossing: phase + (cycle * i) / count,
       colour: Math.floor(rng() * 4),
     }));
     return {
       walkers,
       fall,
       speed,
-      cycle: (1000 * walkers.length * (round === 2 ? 149 : 192)) / speed,
+      cycle,
       clock: { end: 12000 + fall + 750 },
     };
   });
@@ -29,7 +36,17 @@ export function walkerX(l: Level, i: number, t: number) {
   return 400 + (w.dir * l.speed * dt) / 1000;
 }
 export function caught(l: Level, t: number) {
-  return l.walkers.findIndex((_, i) => Math.abs(walkerX(l, i, t) - 400) <= 46);
+  // In a crowd, grab the walker closest to the center of the bag.
+  let nearest = -1,
+    distance = 46;
+  for (let i = 0; i < l.walkers.length; i++) {
+    const dx = Math.abs(walkerX(l, i, t) - 400);
+    if (dx <= distance) {
+      nearest = i;
+      distance = dx;
+    }
+  }
+  return nearest;
 }
 export function sample(l: Level, t: number, taps: number[]): State {
   const at = taps[0];

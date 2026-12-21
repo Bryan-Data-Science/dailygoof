@@ -19,18 +19,19 @@ test('a centered swing goes deep and ten pitches complete the daily', async ({ p
   const pitch = lineup[0]!;
   await page.clock.fastForward(windup + pitch.flight);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'contact');
-  const meter = (await page.locator('#meter').boundingBox())!;
-  const zone = (await page.locator('#zone').boundingBox())!;
-  expect(meter.y).toBeGreaterThan(zone.y + zone.height);
-  expect(meter.y).toBeLessThan(zone.y + zone.height + box.height * 0.06);
-  expect(meter.x + meter.width / 2).toBeCloseTo(zone.x + zone.width / 2, 0);
+  await expect(page.locator('#meter')).toHaveCount(0);
+  await expect(page.locator('h1')).toContainText('Homerun Derby');
+  const atPlate = await page.locator('#baseball').boundingBox();
   await page.mouse.click(
     box.x + (box.width * pitch.target.x) / 960,
     box.y + (box.height * pitch.target.y) / 600,
   );
   await expect(page.locator('#hr')).toHaveText('1');
   await expect(page.locator('#score')).toHaveText('5,000');
-  await page.clock.fastForward(2000);
+  await page.clock.fastForward(60);
+  const swung = await page.locator('#baseball').boundingBox();
+  expect(swung!.y).toBeGreaterThan(atPlate!.y);
+  await page.clock.fastForward(1940);
   for (const p of lineup.slice(1)) {
     await page.clock.fastForward(windup + p.flight + p.settings.window + 50);
     await page.clock.fastForward(2000);

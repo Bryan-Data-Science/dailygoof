@@ -201,10 +201,6 @@ export function renderer(shots: Shot[]) {
         : result.hits
           ? 'No innocents hit!'
           : 'No wolves hit';
-    get('.controls').append(action);
-    get('#action span').textContent = p.rounds.length === 3 ? 'See results' : 'Next round';
-    action.hidden = false;
-    action.focus({ preventScroll: true });
   }
   return { board, fieldEl, ready, draw, reveal };
 }

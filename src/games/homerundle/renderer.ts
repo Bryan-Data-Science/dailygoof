@@ -25,10 +25,7 @@ export function fieldView() {
     shadow = get('#shadow'),
     aim = get('#aim'),
     zone = get('#zone'),
-    call = get('#call'),
-    meter = get('#meter'),
-    bar = get('#meter span'),
-    needle = get('#meter i');
+    call = get('#call');
   const bat = get('#bat');
   bat.style.transform = rest;
   let swing: Animation | undefined;
@@ -38,7 +35,6 @@ export function fieldView() {
     aim.style.width = xPct(2 * s.radius);
     zone.style.width = xPct(size.width);
     zone.style.height = yPct(size.height);
-    meter.style.top = yPct(375 + size.height / 2 + 19);
   }
   // Move the joints through set, knee lift, stride, release and follow-through.
   // The ball leaves the hand at the trajectory's exact starting coordinate.
@@ -97,35 +93,26 @@ export function fieldView() {
     pose(-windup);
     board.dataset.phase = ready ? 'ready' : 'windup';
     ball.hidden = shadow.hidden = call.hidden = true;
-    meter.hidden = ready;
     get('#start').hidden = !ready;
-    bar.style.transform = '';
-    needle.style.left = '0%';
-    if (ready)
-      cue('Aim the dark circle at the ball', 'Swing when the needle reaches the center mark.');
+    if (ready) cue('Aim the dark circle at the ball', 'Swing as the ball crosses the plate.');
     else cue('Windup…', 'Watch the pitcher.');
   }
   function frame(p: Pitch, t: number) {
     pose(t, p.origin);
     if (t < 0) return;
-    const offset = t - p.flight;
     const phase = inWindow(p, t) ? 'contact' : 'flight';
     if (board.dataset.phase !== phase) {
       board.dataset.phase = phase;
       cue(
         phase === 'contact' ? 'In range!' : 'Track the ball',
-        'Swing as the needle crosses the center mark.',
+        'Swing as the ball crosses the plate.',
       );
     }
     const point = ballAt(p, t);
     ball.hidden = shadow.hidden = false;
     draw(point, point.radius, t);
-    place(shadow, { x: point.x, y: 288 + 249 * Math.min(1, t / p.flight) });
+    place(shadow, { x: point.x, y: 288 + 249 * (t / p.flight) });
     shadow.style.width = xPct(2 * point.radius);
-    needle.style.left =
-      (offset < -p.settings.window
-        ? (38 * t) / (p.flight - p.settings.window)
-        : Math.min(100, 50 + (12 * offset) / p.settings.window)) + '%';
   }
   function feedback(p: Pitch, t: number, r: Result, point: Point) {
     board.dataset.phase = 'feedback';
@@ -147,9 +134,16 @@ export function fieldView() {
     get('#call strong').textContent = labels[r.outcome];
     get('#call span').textContent = detail;
     const animate = r.offset !== null && !reduced.matches;
+    // Judge the swing at pointer time. Move the barrel and the ball together
+    // during the short swing animation instead of parking the ball for 120 ms.
+    const missed = r.outcome === 'miss';
+    const contact = ballAt(p, t + (animate ? contactMs : 0));
+    const reach = missed
+      ? point
+      : { x: point.x + contact.x - from.x, y: point.y + contact.y - from.y };
     if (animate) {
       swing = bat.animate(
-        swingPath(point).map((pose) => ({
+        swingPath(reach).map((pose) => ({
           transform: batTransform(pose),
           offset: pose.ms / swingMs,
         })),
@@ -158,10 +152,16 @@ export function fieldView() {
       draw(from, from.radius, t);
       ball.hidden = false;
     }
-    return (elapsed: number, gap: number) => {
-      bar.style.transform = 'scaleX(' + Math.max(0, 1 - elapsed / gap) + ')';
+    return (elapsed: number) => {
       const after = elapsed - (animate ? contactMs : 0);
-      if (after < 0) return;
+      if (after < 0 || (missed && !reduced.matches && elapsed < 300)) {
+        const incoming = ballAt(p, t + elapsed);
+        pose(t + elapsed, p.origin);
+        draw(incoming, incoming.radius, t + elapsed);
+        ball.hidden = false;
+        call.hidden = after < 0;
+        return;
+      }
       const u = Math.min(1, after / 600);
       ball.hidden = reduced.matches || r.outcome === 'miss' || u >= 1;
       call.hidden = !ball.hidden && after < 360;
@@ -170,11 +170,14 @@ export function fieldView() {
         const endY = r.outcome === 'home' ? 132 : 410 - r.distance * 0.55;
         draw(
           {
-            x: from.x + (endX - from.x) * u,
-            y: from.y + (endY - from.y) * u - 4 * u * (1 - u) * (r.outcome === 'home' ? 185 : 95),
+            x: contact.x + (endX - contact.x) * u,
+            y:
+              contact.y +
+              (endY - contact.y) * u -
+              4 * u * (1 - u) * (r.outcome === 'home' ? 185 : 95),
           },
-          from.radius * (1 - u) + 4 * u,
-          t + after,
+          contact.radius * (1 - u) + 4 * u,
+          t + elapsed,
         );
       }
     };

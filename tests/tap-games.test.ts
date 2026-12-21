@@ -16,7 +16,7 @@ test('the crane catches the walker at landing, including negative scores', () =>
     );
     assert.equal(
       l.walkers.some((w) => w.dir === -1),
-      i === 2,
+      i > 0,
     );
     for (const w of l.walkers) {
       const at = w.crossing + l.cycle - l.fall;
@@ -26,6 +26,16 @@ test('the crane catches the walker at landing, including negative scores', () =>
     }
     assert.equal(cat.sample(l, l.clock.end, []).result?.points, 0);
   }
+  assert.deepEqual(cat.defaults, { walk: 160, crane: 125 });
+  assert.deepEqual(
+    stages.map((l) => [l.walkers.length, l.walkers.filter((w) => w.person).length]),
+    [
+      [6, 0],
+      [8, 3],
+      [14, 9],
+    ],
+  );
+  assert.equal(stages[1]!.speed, stages[2]!.speed);
   const fast = cat.levels('cats', { crane: 125, walk: 150 })[0]!;
   assert.equal(fast.fall, 800);
   assert.equal(fast.speed, 171);
@@ -33,7 +43,11 @@ test('the crane catches the walker at landing, including negative scores', () =>
 test('a correctly timed jump clears every wave in all three 10-second levels', () => {
   for (let day = 0; day < 60; day++) {
     const levels = wave.levels(String(day));
-    for (const l of levels) {
+    for (const [i, l] of levels.entries()) {
+      const old = wave.levels('wave-jumper:' + day + ':v1')[i]!;
+      assert.ok(l.height > old.height && l.speed > old.speed);
+      assert.ok(l.arrivals.length >= old.arrivals.length);
+      assert.equal(wave.crash(l, l.arrivals[0]!, [l.arrivals[0]! - 120]), l.arrivals[0]);
       const taps = l.arrivals.map((t) => t - wave.jumpTime / 2);
       assert.ok(taps.every((at, i) => !i || at - taps[i - 1]! >= wave.jumpTime));
       assert.equal(wave.sample(l, 9999, taps).result, undefined);
@@ -46,7 +60,11 @@ test('the watch crosses at the scoring time and stops on a miss or 100', () => {
   const [l] = watch.levels('one');
   assert.ok(l);
   assert.notEqual(l.interval, watch.levels('two')[0]!.interval);
-  const taps = Array.from({ length: 100 }, (_, i) => l.first + i * l.interval);
+  const taps = l.crossings;
+  const gaps = taps.slice(1).map((at, i) => at - taps[i]!);
+  assert.ok(gaps.every((v, i) => !i || v < gaps[i - 1]!));
+  assert.ok(gaps.at(-1)! < gaps[0]! * 0.4);
+  assert.ok(taps.length === 100);
   for (const t of taps) assert.ok(Math.abs(watch.angle(l, t)) < 0.0001);
   assert.equal(watch.sample(l, l.clock.end, taps).result?.points, 100);
   assert.equal(watch.sample(l, l.clock.end, taps.slice(0, 17)).result?.points, 17);

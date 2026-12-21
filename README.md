@@ -69,7 +69,7 @@ The store validates schema v1, migrates legacy v0 attempt/settings flags on read
 
 ## Flydle tuning
 
-The field is 800 × 480 logical pixels. In `simulation.ts`, `sprite` defines the 48 × 40 model. Keep the CSS size, SVG aspect ratio and model coordinates aligned when changing it. The v4 fly is 75 logical pixels wide. Its orientation and hitbox follow horizontal travel. In practice, adjust fly width, starting speed, watch time and wait time before each round. Speed increases by 50 logical px/s per round. Sliders keep their values until reset or page reload.
+Flydle shows Watch while the fly is visible, Track at blackout and Catch when taps count. The field is 800 × 480 logical pixels. In `simulation.ts`, `sprite` defines the 48 × 40 model. Keep the CSS size, SVG aspect ratio and model coordinates aligned when changing it. The v4 fly is 75 logical pixels wide. Its orientation and hitbox follow horizontal travel. In practice, adjust fly width, starting speed, watch time and wait time before each round. Speed increases by 50 logical px/s per round. Sliders keep their values until reset or page reload.
 
 | Round | Speed (px/s) | Catch radius | Close radius |
 | --- | ---: | ---: | ---: |
@@ -99,7 +99,7 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-All eleven games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. High Moon pairs an original minor-key carnival waltz with synthesized cork pops and hit cues. Christmas Drive-By has a sleigh tune with flute, glockenspiel and pizzicato strings. Fishin uses a light calypso melody. Swish pairs a keyboard riff with drums and bass. Cat Burglar uses pizzicato strings, Wave Jumper features steel drums and Hypnotize has sustained chords. No commercial recordings are used.
+All eleven games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerun Derby uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. High Moon pairs an original minor-key carnival waltz with synthesized cork pops and hit cues. Christmas Drive-By has a sleigh tune with flute, glockenspiel and pizzicato strings. Fishin uses a light calypso melody. Swish pairs a keyboard riff with drums and bass. Cat Burglar uses pizzicato strings, Wave Jumper features steel drums and Hypnotize has sustained chords. No commercial recordings are used.
 
 The ten local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
 
@@ -107,11 +107,11 @@ The ten local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrum
 
 [Lilita One](https://fontsource.org/fonts/lilita-one) and [DM Sans](https://fontsource.org/fonts/dm-sans) are bundled locally from Fontsource under the SIL Open Font License 1.1. Copyright and license texts are included in [public/licenses](public/licenses).
 
-## Homerundle
+## Homerun Derby
 
-[Homerundle](src/pages/games/homerundle.astro) gives you ten pitches from behind home plate. Move the circle with the mouse and click or press Space to swing. Touch players tap the ball directly. The gold strike zone marks the timing window. Fair hits earn one point per foot, with a 10× multiplier at 350 feet or more. The maximum is 500 feet and 5,000 points per pitch. Misses and fouls earn zero.
+[Homerun Derby](src/pages/games/homerundle.astro) gives you ten pitches from behind home plate. Move the circle with the mouse and click or press Space to swing. Touch players tap the ball directly. The gold strike zone marks the timing window. Fair hits earn one point per foot, with a 10× multiplier at 350 feet or more. The maximum is 500 feet and 5,000 points per pitch. Misses and fouls earn zero.
 
-The v2 generator shuffles six pitch families, varying speed, break direction and target. The renderer and scorer sample the same trajectory in a 960 × 600 field. Practice settings apply to the next pitch and stay in memory. Defaults are 120% speed, 2 seconds of feedback before the next windup, 75% box size, 100% movement, a 35 px sweet spot radius and ±250 ms timing tolerance. Saved v1 games retain their original settings. The timing bar beneath the box and scoring use the same gold window. A fair hit travels `round(20 + 480 × (1 − timing²) × (1 − error²))` feet. Timing is the offset divided by tolerance. Error is the distance from the ball center divided by the sum of the sweet spot radius and 16 px of contact allowance. The field shows swing timing directly beneath the result, with distance for fair balls or an off-target indication for missed aim. The recap lists pitch, result, distance and points. Each windup lasts 850 ms. Simulation, input, rendering and scoring live in `src/games/homerundle/`. All games share the sound helper in `src/platform/`.
+The v2 generator shuffles six pitch families, varying speed, break direction and target. The renderer and scorer sample the same trajectory in a 960 × 600 field. Practice settings apply to the next pitch and stay in memory. Defaults are 120% speed, 2 seconds of feedback before the next windup, 75% box size, 100% movement, a 35 px sweet spot radius and ±250 ms timing tolerance. Saved v1 games retain their original settings. The strike zone turns gold during the scoring window. The ball continues through the plate and moves during the 120 ms swing. Scoring uses the instant of input. The original URL and game ID preserve saved scores. A fair hit travels `round(20 + 480 × (1 − timing²) × (1 − error²))` feet. Timing is the offset divided by tolerance. Error is the distance from the ball center divided by the sum of the sweet spot radius and 16 px of contact allowance. The field shows swing timing directly beneath the result, with distance for fair balls or an off-target indication for missed aim. The recap lists pitch, result, distance and points. Each windup lasts 850 ms. Simulation, input, rendering and scoring live in `src/games/homerundle/`. All games share the sound helper in `src/platform/`.
 
 
 ## Hotdog Boy
@@ -150,7 +150,7 @@ Tap, click or press Space before a chimney passes Santa to release its one prese
 
 ## Fishin
 
-[Fishin](src/pages/games/fishin.astro) gives you three casts. Click Start, then steer by moving the pointer, dragging a finger or holding ← and →. The hook descends at 58, 67 and 77 logical px/s and can move sideways at 210 px/s. Each cast has 17 fish and seven jellyfish. Some fish zigzag, and hitting a pink jellyfish ends the cast for zero points. The v3 generator leaves a continuous route between the schools to the bottom gold fish. Motion and collision checks use fixed 5 ms steps, including between input events. The first fish caught ends that cast.
+[Fishin](src/pages/games/fishin.astro) gives you three casts. Click Start, then steer by moving the pointer, dragging a finger or holding ← and →. The hook descends at 58, 67 and 77 logical px/s and can move sideways at 210 px/s. Each cast has 13 fish and seven jellyfish. Some fish zigzag, and hitting a pink jellyfish ends the cast for zero points. The v4 generator leaves the water below the starting hook clear and provides a continuous route between the schools to the bottom gold fish. Motion and collision checks use fixed 5 ms steps, including between input events. The first fish caught ends that cast.
 
 From 10 m to 80 m, catches earn 100 to 450 points in steps of 50. A crown means triple points. A miss earns zero. The maximum is 4,050 points. Practice lets you change the sink speed.
 
@@ -163,16 +163,16 @@ The old Hoop Shot page redirects to Swish. Its internal game ID stays `hoop-shot
 
 ## Starting a game
 
-The game menu offers instructions, practice, sound and Start. A 1.2 second reminder precedes play. Leaving during this reminder spends no attempt. Half Empty and Swish wait for the first pour or shot before recording an attempt.
+The first round opens with Start, instructions, practice and sound. A 1.2 second reminder precedes the first round. The centered Next round button goes straight to play for subsequent rounds. Leaving during this reminder spends no attempt. Half Empty and Swish wait for the first pour or shot before recording an attempt.
 
 ## Cat Burglar
 
-[Cat Burglar](src/pages/games/cat-burglar.astro) gives one drop per level. Click, tap or press Space within 12 seconds. The bag takes one second to reach the sidewalk at normal speed. A cat scores 1,000 points, a pedestrian costs 1,000 points and an empty bag scores zero. Totals may be negative. Practice adjusts crane and walking speeds independently.
+[Cat Burglar](src/pages/games/cat-burglar.astro) gives one drop per level. Click, tap or press Space within 12 seconds. The crane defaults to 125% speed (800 ms to the sidewalk) and walkers to 160%. The first level has only cats. The second has five cats and three people moving in both directions. The third adds six more people. A cat scores 1,000 points, a pedestrian costs 1,000 points and an empty bag scores zero. Totals may be negative. Practice adjusts crane and walking speeds independently.
 
 ## Wave Jumper
 
-[Wave Jumper](src/pages/games/wave-jumper.astro) has three ten-second levels. Click, tap or press Space to jump for 720 ms. Each crest checks clearance at the instant it reaches the rock. Survive for one point per 10 ms, up to 1,000 per level. Later levels have taller, faster, more frequent waves.
+[Wave Jumper](src/pages/games/wave-jumper.astro) has three ten-second levels. Click, tap or press Space to jump for 720 ms. Each crest checks clearance at the instant it reaches the rock. Survive for one point per 10 ms, up to 1,000 per level. Waves get taller, faster and closer together. At default settings, the window for clearing a crest narrows from about 366 ms to 153 ms.
 
 ## Hypnotize
 
-[Hypnotize](src/pages/games/hypnotize.astro) uses a daily pendulum interval of 630–1,000 ms. Click, tap or press Space within 115 ms of the bottom crossing in either direction. Each crossing earns one point. A missed crossing or mistimed tap ends the single run, which caps at 100.
+[Hypnotize](src/pages/games/hypnotize.astro) starts with a daily interval of 950–1,200 ms between bottom crossings. The watch accelerates continuously until the interval reaches about 36% of its starting value. Click, tap or press Space within 115 ms of the bottom crossing in either direction. Each crossing earns one point. A missed crossing or mistimed tap ends the single run, which caps at 100.

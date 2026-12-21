@@ -234,10 +234,6 @@ export function renderer(drops: Drop[]) {
     get('#recap').textContent = recap(result);
     call.hidden = false;
     explain.textContent = result.hits === count ? 'Perfect delivery!' : recap(result);
-    get('.controls').append(action);
-    get('#action span').textContent = p.rounds.length === 3 ? 'See results' : 'Next level';
-    action.hidden = false;
-    action.focus({ preventScroll: true });
   }
   return { board, fieldEl, ready, draw, reveal };
 }

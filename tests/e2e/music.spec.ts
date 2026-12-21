@@ -69,7 +69,7 @@ test('music follows the sound preference through menus, reveals and game changes
   await page.clock.fastForward(12000);
   await expect(root).toHaveAttribute('data-loops', tune!);
   await play(page);
-  const next = await root.getAttribute('data-loops');
+  const next = (await root.getAttribute('data-loops'))!.split(',')[0];
   expect(Number(next)).toBeGreaterThan(1);
   expect(next).not.toBe(tune);
   await page.click('#audio');

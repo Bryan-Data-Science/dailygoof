@@ -202,10 +202,6 @@ export function renderer() {
     call.textContent = dropped ? 'YOU DROPPED YOUR GLIZZY!' : r.outcome;
     call.hidden = false;
     hint.textContent = timingText(r);
-    get('.controls').append(action);
-    get('#action span').textContent =
-      p.rounds.length === hotdogBoy.rounds ? 'See results' : 'Next round';
-    action.hidden = false;
   }
   return {
     board,

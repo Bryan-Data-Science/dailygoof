@@ -96,9 +96,26 @@ export function pitches(seed: string, settings = dailySettings(seed)): Pitch[] {
 
 export function ballAt(p: Pitch, elapsed: number) {
   const t = Math.max(0, elapsed / p.flight);
-  // Perspective accelerates the apparent approach. After the plate, keep moving
-  // toward the catcher, with bounded lateral drift for a late swing.
-  const u = Math.min(t, 1);
+  // Continue along the incoming tangent through the plate. Ease the sideways
+  // break after contact while the ball keeps dropping and growing in perspective.
+  if (t > 1) {
+    const dt = t - 1;
+    const slope = 1.55 - Math.PI * p.pace;
+    const bendSlope =
+      p.kind === 'Slider'
+        ? -1.65 * Math.PI
+        : p.kind === 'Knuckleball' || p.kind === 'Screwball'
+          ? 0
+          : -Math.PI;
+    const vx = (p.target.x - p.origin.x) * slope + p.side * bendSlope;
+    const vy = (p.target.y - p.origin.y) * slope + Math.PI * p.lift;
+    return {
+      x: p.target.x + (vx * dt) / (1 + 3 * dt),
+      y: p.target.y + vy * dt + 150 * dt * dt,
+      radius: 26 + 19 * slope * dt + 100 * dt * dt,
+    };
+  }
+  const u = t;
   const depth = u / (1.55 - 0.55 * u) + p.pace * Math.sin(Math.PI * u);
   const arc = Math.sin(Math.PI * u);
   const bend =
@@ -109,15 +126,10 @@ export function ballAt(p: Pitch, elapsed: number) {
         : p.kind === 'Screwball'
           ? Math.sin(2 * Math.PI * u) * arc
           : arc;
-  const past = Math.max(0, elapsed - p.flight) / 150;
   return {
-    x:
-      p.origin.x +
-      (p.target.x - p.origin.x) * depth +
-      p.side * bend +
-      (p.target.x - center.x) * past * 0.18,
-    y: p.origin.y + (p.target.y - p.origin.y) * depth - p.lift * arc + past * 36,
-    radius: 7 + 19 * depth + past * 18,
+    x: p.origin.x + (p.target.x - p.origin.x) * depth + p.side * bend,
+    y: p.origin.y + (p.target.y - p.origin.y) * depth - p.lift * arc,
+    radius: 7 + 19 * depth,
   };
 }
 

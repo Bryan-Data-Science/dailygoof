@@ -82,6 +82,7 @@ export function renderer() {
     get('.scene').append(action);
     button('Start round');
   }
+  const cue = get('.phase-cue');
   function showPhase(state: 'track' | 'dark' | 'catch', elapsed: number, level: Level) {
     if (board.dataset.phase !== state) {
       board.dataset.phase = state;
@@ -96,9 +97,13 @@ export function renderer() {
     const timing = level.clock;
     const [name, end, length] = {
       track: ['Watch', timing.track, timing.track],
-      dark: ['Wait', timing.catch, timing.catch - timing.track],
-      catch: ['Catch now', timing.end, timing.end - timing.catch],
+      dark: ['Track', timing.catch, timing.catch - timing.track],
+      catch: ['Catch', timing.end, timing.end - timing.catch],
     }[state] as [string, number, number];
+    // A short, nonblocking cue follows the actual phase clock, even after a slow frame.
+    const active = elapsed - (end - length) < Math.min(length, 650);
+    cue.hidden = !active;
+    if (active && cue.textContent !== name) cue.textContent = name;
     text('#phase', name + ' · ' + Math.ceil((end - elapsed) / 1000) + 's');
     if (state === 'track') {
       const { x, y, left } = motion(level, elapsed);
@@ -114,6 +119,7 @@ export function renderer() {
     sprite.style.scale = fly.left ? '-1 1' : '1 1';
     target.style.transform = '';
     place(target, fly);
+    cue.hidden = true;
     board.dataset.phase = 'reveal';
     board.dataset.outcome = result.outcome;
     get('.inner').style.width = (level.catchRadius * 200) / level.size + '%';
@@ -135,8 +141,6 @@ export function renderer() {
     color(get('#feedback .outcome'), result);
     text('#distance', distanceText(result));
     text('#points', '+' + numberText(result.points) + ' pts');
-    get('.controls').append(action);
-    button(p.rounds.length === flydle.rounds ? 'See results' : 'Next round');
   }
   return { board, fieldEl, ready, showPhase, reveal };
 }

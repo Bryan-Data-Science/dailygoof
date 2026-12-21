@@ -1,7 +1,7 @@
 export const hypnotize = {
   id: 'hypnotize',
   name: 'Hypnotize',
-  version: 1,
+  version: 2,
   route: '/games/hypnotize/',
   available: true,
   rounds: 1,
@@ -14,7 +14,7 @@ export const hypnotize = {
   instructions: [
     {
       title: 'Find the beat',
-      text: 'The watch starts at the side and swings through the gray circle. Its speed changes each day.',
+      text: 'The watch starts at the side and swings through the gray circle. It starts slowly and speeds up each swing. The starting tempo changes daily.',
     },
     {
       title: 'Tap at the bottom',

@@ -23,10 +23,6 @@ export function arcadeView(game: Game, unit: string, start?: string) {
     phase.textContent = (r.points < 0 ? '' : '+') + numberText(r.points) + ' pts';
     get('#total').textContent = numberText(total(p));
     hint.textContent = message;
-    get('.controls').append(action);
-    get('#action span').textContent =
-      p.rounds.length === game.rounds ? 'See results' : 'Next ' + unit.toLowerCase();
-    action.hidden = false;
   }
   return { board, fieldEl, phase, hint, ready, reveal };
 }

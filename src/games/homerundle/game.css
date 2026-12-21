@@ -301,61 +301,6 @@ body[data-session] #park {
   min-width: 178px;
   flex-shrink: 0;
 }
-#meter {
-  left: 50%;
-  translate: -50% 0;
-  width: max(120px, 32%);
-  height: clamp(10px, 1.9cqw, 16px);
-  box-shadow:
-    0 0 0 1px #fff,
-    0 3px 4px #34180073;
-  border-radius: 6px;
-  border: 2px solid var(--navy);
-  background: #e3e8eb;
-  flex-shrink: 0;
-}
-#meter span {
-  position: absolute;
-  inset: 0 38%;
-  background: var(--yellow);
-  border-inline: 1px solid var(--navy);
-}
-#meter span::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 50%;
-  width: 3px;
-  translate: -50% 0;
-  background: #ac361f;
-}
-[data-phase='feedback'] #meter span::after {
-  display: none;
-}
-#meter i {
-  position: absolute;
-  background: var(--navy);
-  width: 5px;
-  height: clamp(17px, 3.2cqw, 26px);
-  box-shadow: 0 0 0 1.5px white;
-  border-radius: 3px;
-  top: 50%;
-  left: 0;
-  translate: -50% -50%;
-}
-[data-phase='feedback'] #meter {
-  height: 9px;
-  overflow: hidden;
-  border: none;
-}
-[data-phase='feedback'] #meter span {
-  inset: 0;
-  transform-origin: left;
-  border: 0;
-  background: var(--navy);
-}
-[data-phase='feedback'] #meter i {
-  display: none;
-}
 .byline {
   flex-wrap: wrap;
   justify-content: center;

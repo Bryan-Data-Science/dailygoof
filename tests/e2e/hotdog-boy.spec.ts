@@ -20,7 +20,7 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
   await page.screenshot({ path: info.outputPath('ready.png') });
   await page.click('#audio');
   for (const [i, l] of daily.entries()) {
-    await play(page);
+    if (!i) await play(page);
     await page.clock.fastForward(420);
     if (i === 0) await page.screenshot({ path: info.outputPath('squeeze.png') });
     await page.clock.fastForward(500);
@@ -51,7 +51,7 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
   await page.reload();
   await expect(page.locator('#score')).toHaveText(score);
   await expect(page.locator('#played')).toHaveText('1');
-  await page.getByRole('link', { name: 'Homerundle' }).click();
+  await page.getByRole('link', { name: 'Homerun Derby' }).click();
   await expect(page.locator('#start')).toBeEnabled();
 });
 test('mobile practice uses custom timing without spending a daily attempt', async ({
@@ -72,7 +72,6 @@ test('mobile practice uses custom timing without spending a daily attempt', asyn
   await page.tap('#field');
   await expect(page.locator('#call')).toHaveText('YOU DROPPED YOUR GLIZZY!');
   await page.screenshot({ path: info.outputPath('phone.png') });
-  await play(page, '#action', true);
   await page.tap('#mode');
   await expect(page.locator('#round')).toHaveText('Round 1 / 3');
   await play(page, '#action', true);
@@ -87,7 +86,7 @@ test('the grip closes on a miss, overhangs droop and a caught hot dog stays put'
   await open(page);
   const dog = page.locator('#sausage');
   for (const [i, l] of daily.entries()) {
-    await play(page);
+    if (!i) await play(page);
     await page.clock.fastForward(Math.round(l.center) - [410, 78, 30][i]!);
     const before = await dog.getAttribute('transform');
     await page.locator('#field').click();

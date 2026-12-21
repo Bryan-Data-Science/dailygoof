@@ -24,7 +24,7 @@ test('thirty timed deliveries by mouse and Space persist across reload', async (
   await page.click('#audio');
   await page.screenshot({ path: info.outputPath('ready.png') });
   for (const [round, level] of route.entries()) {
-    await play(page);
+    if (!round) await play(page);
     const rect = (await page.locator('#field').boundingBox())!;
     let t = 0;
     for (let i = 0; i < 10; i++) {

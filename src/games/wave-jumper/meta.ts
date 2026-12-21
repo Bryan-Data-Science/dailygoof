@@ -1,7 +1,7 @@
 export const waveJumper = {
   id: 'wave-jumper',
   name: 'Wave Jumper',
-  version: 1,
+  version: 2,
   route: '/games/wave-jumper/',
   available: true,
   rounds: 3,
@@ -22,7 +22,7 @@ export const waveJumper = {
     },
     {
       title: 'Stay dry',
-      text: 'Survive ten seconds per level. Each level brings faster, taller waves with less space between them.',
+      text: 'Survive ten seconds per level. Each level brings faster, taller waves and shorter, uneven gaps.',
     },
   ],
 } as const;

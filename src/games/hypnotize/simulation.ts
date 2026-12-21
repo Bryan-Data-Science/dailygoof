@@ -3,21 +3,44 @@ import type { State } from '../../platform/tapGame.ts';
 export const defaults = { tempo: 100 };
 export const tolerance = 115;
 export function levels(seed: string, s = defaults) {
-  const interval = Math.round(((630 + randomSequence(seed)() * 370) * 100) / s.tempo);
-  const first = 500 + interval / 2;
-  return [{ interval, first, clock: { end: Math.ceil(first + 99 * interval + tolerance + 1) } }];
+  const original = /:v1(?:$|:)/.test(seed);
+  const random = randomSequence(seed)();
+  const interval = Math.round(
+    ((original ? 630 + random * 370 : 950 + random * 250) * 100) / s.tempo,
+  );
+  // Count half swings. A constant increase in frequency keeps angular motion
+  // continuous, including at the bottom. Solve the same curve for each tap time.
+  const rate = 1 / interval;
+  const finalRate = original ? rate : rate / 0.36;
+  const duration = 199 / (rate + finalRate);
+  const acceleration = (finalRate - rate) / duration;
+  const crossings = Array.from({ length: 100 }, (_, i) => {
+    const turns = i + 0.5;
+    return 500 + (2 * turns) / (rate + Math.sqrt(rate * rate + 2 * acceleration * turns));
+  });
+  return [
+    {
+      interval,
+      rate,
+      acceleration,
+      crossings,
+      first: crossings[0]!,
+      clock: { end: Math.ceil(crossings[99]! + tolerance + 1) },
+    },
+  ];
 }
 export type Level = ReturnType<typeof levels>[number];
 export function angle(l: Level, t: number) {
-  return 57 * Math.cos((Math.max(0, t - 500) * Math.PI) / l.interval);
+  const dt = Math.max(0, t - 500);
+  return 57 * Math.cos(Math.PI * dt * (l.rate + 0.5 * l.acceleration * dt));
 }
 export function sample(l: Level, t: number, taps: number[]): State {
   let hits = 0;
   for (const tap of taps) {
-    if (hits === 100 || Math.abs(tap - (l.first + l.interval * hits)) > tolerance) break;
+    if (hits === 100 || Math.abs(tap - l.crossings[hits]!) > tolerance) break;
     hits++;
   }
-  const done = hits === 100 || hits < taps.length || t > l.first + hits * l.interval + tolerance;
+  const done = hits === 100 || hits < taps.length || t > l.crossings[hits]! + tolerance;
   return {
     phase: hits + ' / 100',
     cue: hits ? 480 + hits * 4 : undefined,
