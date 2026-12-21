@@ -101,7 +101,7 @@ function decode(raw: string, game: Game, day: string): Progress | null {
         r.id === roundId(p, i) &&
         typeof r.outcome === 'string' &&
         Number.isInteger(r.points) &&
-        r.points >= 0 &&
+        r.points >= (game.minPoints ?? 0) &&
         r.points <= game.maxPoints &&
         (r.distance === null || (Number.isFinite(r.distance) && r.distance >= 0)),
     )
@@ -118,7 +118,7 @@ export function summarize(history: Stats['history'], today: string): Stats {
   );
   let date = Date.parse(today),
     streak = 0,
-    best = 0,
+    best = -Infinity,
     sum = 0;
   if (!byDate.has(today)) date -= DAY_MS;
   while (byDate.has(utcDay(date))) {
@@ -132,7 +132,7 @@ export function summarize(history: Stats['history'], today: string): Stats {
   const played = byDate.size;
   return {
     played,
-    best,
+    best: played ? best : 0,
     average: played ? Math.round(sum / played) : 0,
     streak,
     history: [...byDate]

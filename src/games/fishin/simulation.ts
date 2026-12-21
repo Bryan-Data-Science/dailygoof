@@ -2,6 +2,7 @@ import { randomSequence } from '../../platform/daily.ts';
 export const defaults = { sink: 100 };
 export const splash = 550;
 export const rows = [154, 225, 296, 367, 438];
+export const deepRows = [...rows, 509, 580, 651];
 export type Fish = {
   row: number;
   origin: number;
@@ -17,6 +18,8 @@ export const water = 102;
 export function levels(seed: string, settings = defaults): Level[] {
   const random = randomSequence(seed);
   const old = /:v1(?:$|:)/.test(seed);
+  const depths = old || /:v2(?:$|:)/.test(seed) ? rows : deepRows;
+  const last = depths.length - 1;
   return (old ? [42, 48, 55] : [58, 67, 77]).map((pace, round) => {
     const rate = (pace * settings.sink) / 100;
     const fish: Fish[] = [];
@@ -25,31 +28,31 @@ export function levels(seed: string, settings = defaults): Level[] {
     // Leave a continuous route through the gaps, within the hook's turning speed.
     const first = 400 + random() * 48 - 24;
     const route = [first + (prize < 400 ? -120 : 120)];
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i < last; i++) {
       const previous = route[i - 1]!;
-      const reach = (4 - i) * 70;
+      const reach = (last - i) * 70;
       const lo = Math.max(previous - 70, prize - reach);
       const hi = Math.min(previous + 70, prize + reach);
       route.push(lo + random() * (hi - lo));
     }
-    for (const [row, y] of rows.entries()) {
+    for (const [row, y] of depths.entries()) {
       const vx =
         (random() < 0.5 ? -1 : 1) * ((old ? 32 : row === 0 ? 42 : 64) + round * 8 + random() * 25);
       // Stagger the gaps and place the deep prize within steering range at crossing.
-      const center = row === 4 ? prize : row === 0 ? first : route[row]! - (old ? 120 : 160);
+      const center = row === last ? prize : row === 0 ? first : route[row]! - (old ? 120 : 160);
       const origin = center - (vx * (y - water)) / rate;
       const bonus = Math.floor(random() * 3) - 1;
-      const jellyIndex = row === 4 ? 1 : row % 2;
+      const jellyIndex = row === last ? 1 : row % 2;
       for (let i = old ? -2 : -1; i <= 1; i++) {
         const jelly = !old && row > 0 && i === jellyIndex;
         const golden =
-          row === 4 ? i === 0 : row === goldRow && i === (old ? bonus : 1 - jellyIndex);
+          row === last ? i === 0 : row === goldRow && i === (old ? bonus : 1 - jellyIndex);
         fish.push({
           row,
           origin: origin + i * (old ? 240 : 320),
           vx,
           phase: random() * Math.PI * 2,
-          size: jelly ? 0.95 : 0.74 + row * 0.115,
+          size: jelly ? 0.95 : 0.74 + Math.min(row, 5) * 0.115,
           motion: jelly
             ? 'jelly'
             : !old && !golden && row > 0 && i === 1 - jellyIndex
@@ -64,7 +67,7 @@ export function levels(seed: string, settings = defaults): Level[] {
       fish,
       rate,
       steer: old ? 150 : 210,
-      clock: { end: Math.ceil(splash + 392000 / rate) },
+      clock: { end: Math.ceil(splash + ((depths[last]! + 56 - water) * 1000) / rate) },
     };
   });
 }
@@ -80,7 +83,7 @@ export function swim(f: Fish, t: number) {
   const drift = f.motion === 'jelly' ? 22 * Math.sin(phase) : 0;
   return {
     x: ((((drift + f.origin + f.vx * s + 80) % 960) + 960) % 960) - 80,
-    y: rows[f.row]! + bob,
+    y: deepRows[f.row]! + bob,
   };
 }
 export type Catch = { fish: Fish; time: number };
@@ -98,7 +101,7 @@ export function advance(l: Level, line: Line, t: number) {
     line.x += Math.max(-step, Math.min(step, line.aim - line.x));
     line.y = water + (l.rate * (line.t - splash)) / 1000;
     for (const fish of l.fish) {
-      if (Math.abs(rows[fish.row]! - line.y) > 55) continue;
+      if (Math.abs(deepRows[fish.row]! - line.y) > 55) continue;
       const { x, y } = swim(fish, line.t);
       if (
         ((line.x - x) / (fish.motion === 'jelly' ? 34 : 39 * fish.size + 6)) ** 2 +

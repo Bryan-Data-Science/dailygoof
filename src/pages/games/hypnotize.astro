@@ -1,0 +1,37 @@
+---
+import ArcadeGame from '../../components/ArcadeGame.astro';
+import { hypnotize as game } from '../../games/hypnotize/meta';
+import scene from '../../games/hypnotize/scene.svg?raw';
+---
+
+<ArcadeGame
+  game={game}
+  title="Hypnotize daily challenge"
+  hint={game.description}
+  slider="tempo"
+  label="Swing speed"
+  min={50}
+  max={150}
+  step={5}
+  value={100}
+  unit="%"
+  start="Start"
+>
+  <svg
+    viewBox="0 0 800 580"
+    aria-hidden="true"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  >
+    <Fragment set:html={scene} />
+  </svg>
+
+  <Fragment slot="scoring">
+    Each crossing within 115 milliseconds of the bottom earns one point, up to 100.
+  </Fragment>
+</ArcadeGame>
+<script>
+  import { mount } from '../../games/hypnotize/controller';
+  mount();
+</script>

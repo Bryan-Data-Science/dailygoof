@@ -60,7 +60,7 @@ import '../../games/christmas-drive-by/game.css';
           aria-describedby="explain"
         >
           <svg
-            viewBox="0 0 800 520"
+            viewBox="0 -180 800 755"
             fill="none"
             stroke-linejoin="round"
             stroke-linecap="round"
@@ -81,7 +81,7 @@ import '../../games/christmas-drive-by/game.css';
                 />
               ))}
             </g>
-            <path d="M0 461Q110 455 232 477T490 477T800 461V520H0Z" fill="#d3ecff" />
+            <path d="M0 461Q110 455 232 477T490 477T800 461V575H0Z" fill="#d3ecff" />
             <g id="street">
               <use href="#home-7" id="previous" />
               {Array.from({ length: count }, (_, i) => (
@@ -97,7 +97,7 @@ import '../../games/christmas-drive-by/game.css';
                 </g>
               ))}
             </g>
-            <rect id="snow" x="-236" y="-194" width="1272" height="908" fill="url(#flurry)" />
+            <rect id="snow" x="-236" y="-380" width="1272" height="980" fill="url(#flurry)" />
             <g id="aim" stroke="#3a2137" stroke-width="4">
               <path d="M-19-16L0-9L19-16L0 4Z" fill="#ffcf29" />
             </g>
@@ -114,11 +114,15 @@ import '../../games/christmas-drive-by/game.css';
               <path id="reins" stroke="#ffbc49" stroke-width="3" />
               <use href="#sled" transform="scale(.77)" />
               <g id="deer">
-                <use class="leg" href="#hoof" />
-                <use class="leg" href="#hoof" />
-                <use href="#stag" />
-                <use class="leg" href="#hoof" />
-                <use class="leg" href="#hoof" />
+                {Array.from({ length: 9 }, (_, i) => (
+                  <g class="team" color={i === 8 ? '#ff3b3b' : '#352142'}>
+                    <use class="leg" href="#hoof" />
+                    <use class="leg" href="#hoof" />
+                    <use href="#stag" />
+                    <use class="leg" href="#hoof" />
+                    <use class="leg" href="#hoof" />
+                  </g>
+                ))}
               </g>
               <g id="loaded">
                 <path d="M0 5V16" stroke="#ffde64" stroke-width="4" />

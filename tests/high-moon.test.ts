@@ -181,3 +181,39 @@ test('v4 gives each day the same maximum, with smaller, more valuable distant ta
     }
   }
 });
+test('v5 generates different forests with plentiful cover, visible heads and balanced rewards', () => {
+  for (let i = 0; i < 120; i++) {
+    const day = levels('high-moon:' + i + ':v5');
+    assert.notDeepEqual(day[0]!.sites, day[1]!.sites);
+    for (const level of day) {
+      assert.ok(level.sites!.length >= 8);
+      assert.equal(new Set(level.sites!.map((s) => s.cover)).size, 3);
+      for (const tree of level.sites!.filter((s) => s.side)) {
+        for (const behind of level.sites!.filter(
+          (s) => s.y < tree.y && s.y - 48 * s.scale < tree.y - 190 * tree.scale,
+        ))
+          assert.ok(Math.abs(behind.x - tree.x - tree.side! * 79 * tree.scale) > 100 * tree.scale);
+      }
+      assert.ok(new Set(level.targets.map((t) => t.slot)).size >= 8);
+      const shots: Shot[] = [];
+      for (const t of level.targets) {
+        assert.ok(t.site && Number.isFinite(t.start));
+        const time = (t.start + t.end) / 2;
+        const pos = position(t, time);
+        const dx = t.site.side ?? 0;
+        if (dx) assert.ok((position(t, t.start + 10).x - pos.x) * dx > 0);
+        if (t.kind === 'wolf') {
+          const result = shoot(
+            level,
+            shots,
+            { x: pos.x, y: pos.y - 48 * pos.scale },
+            time,
+            () => true,
+          );
+          assert.equal(result?.index, level.targets.indexOf(t));
+        }
+      }
+      assert.equal(evaluate('test', level, level.clock.end, shots).points, 1500);
+    }
+  }
+});

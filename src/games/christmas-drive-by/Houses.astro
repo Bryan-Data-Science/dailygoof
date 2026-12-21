@@ -49,10 +49,10 @@ const caps = [
       style = Math.floor(id / 5);
     const [wall, shadow, tile, trim] = palettes[(shape + style * 2) % 5]!;
     const windows = [
-      [-93, -31, 31, 93],
+      [-105, -55, 55, 105],
       [-90, 90],
       [-102, -50, 50, 102],
-      [-95, 0, 95],
+      [-93, 93],
     ][style]!;
     const w = [39, 61, 32, 53][style]!;
     return (
@@ -63,18 +63,18 @@ const caps = [
         stroke-linejoin="round"
         stroke-width="4"
       >
-        <rect x="-140" y="42" width="280" height="218" fill={wall} />
-        {Array.from({ length: 8 }, (_, i) => (
+        <rect x="-140" y="42" width="280" height="161" fill={wall} />
+        {Array.from({ length: 6 }, (_, i) => (
           <path d={`M-137 ${95 + 18 * i}h274`} stroke={shadow} stroke-width="3" />
         ))}
-        <path d="M-131 76V254M131 76V254" stroke={shadow} stroke-width="12" />
+        <path d="M-131 76V200M131 76V200" stroke={shadow} stroke-width="12" />
         <path d={roofs[shape]} fill={tile} />
         <path d="M-145 60L145 60V70H-145Z" fill={trim} stroke="none" />
         <path d={caps[shape]} stroke-width="22" />
         <path d={caps[shape]} stroke="#c7e6ff" stroke-width="15" />
         <path d={caps[shape]} transform="translate(0 -3)" stroke="#fff" stroke-width="10" />
         {style === 2 && (
-          <path d="M-136 85V245M-19 85V245M19 85V245M136 85V245" stroke={tile} stroke-width="9" />
+          <path d="M-136 85V198M-19 85V198M19 85V198M136 85V198" stroke={tile} stroke-width="9" />
         )}
         {windows.map((x) => (
           <g transform={`translate(${x} 120)`}>
@@ -98,12 +98,13 @@ const caps = [
             />
           </g>
         ))}
-        {(style === 1 || style === 2) && (
-          <g>
-            <rect x="-24" y="95" width="48" height="118" rx="8" fill={tile} />
-            <use href="#garland" y="125" />
-          </g>
-        )}
+
+        <g>
+          <rect x="-24" y="95" width="48" height="108" rx="8" fill={tile} />
+          <use href="#garland" y="125" />
+          <circle cx="15" cy="161" r="4" fill="#ffdb33" />
+          <path d="M-32 199h64" stroke="#fafcff" stroke-width="8" />
+        </g>
         <rect
           x="-151"
           width="302"

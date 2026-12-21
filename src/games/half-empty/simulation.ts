@@ -1,9 +1,29 @@
 import { randomSequence } from '../../platform/daily.ts';
 
 export const defaults = { flow: 100 };
-export const classics = ['Cylinder', 'Party cup', 'Pint glass'] as const;
-export const fountain = ['Fountain', 'Double ridge'] as const;
-export const wild = ['Hourglass', 'Pear', 'Diamond', 'Beehive', 'Flask', 'Ripple'] as const;
+export const classics = [
+  'Cylinder',
+  'Party cup',
+  'Pint glass',
+  'Tumbler',
+  'Tulip',
+  'Highball',
+] as const;
+export const fountain = ['Fountain', 'Double ridge', 'Mega gulp', 'Triple step'] as const;
+export const wild = [
+  'Hourglass',
+  'Pear',
+  'Diamond',
+  'Beehive',
+  'Flask',
+  'Ripple',
+  'Bell',
+  'Peanut',
+  'Lantern',
+  'Goblet',
+  'Rocket',
+  'Seashell',
+] as const;
 type Shape = (typeof classics)[number] | (typeof fountain)[number] | (typeof wild)[number];
 export const cupHeight = 254;
 export const lift = 340,
@@ -16,6 +36,32 @@ function profile(shape: Shape, h: number, v: typeof standard) {
   const x = 2 * h - 1;
   const step = (at: number) => Math.min(1, Math.max(0, (h - at) / 0.03));
   switch (shape) {
+    case 'Tumbler':
+      return 68 + 22 * v.slope * Math.sin(h * Math.PI * 0.78);
+    case 'Tulip':
+      return 54 + 44 * v.slope * Math.sin(h * Math.PI * 0.72) ** 2;
+    case 'Highball':
+      return 51 + 15 * v.slope * (1 - (1 - h) ** 4);
+    case 'Mega gulp':
+      return 44 + 15 * v.slope * h + 44 * v.step * step(v.high);
+    case 'Triple step':
+      return (
+        48 +
+        10 * v.slope * h +
+        v.step * (14 * step(v.low) + 16 * step(0.47 + v.waist) + 16 * step(v.high))
+      );
+    case 'Bell':
+      return 48 + 65 * (1 - h) ** (2 + 5 * v.waist);
+    case 'Peanut':
+      return 52 + v.waist * 120 * x + 48 * Math.sin(2 * Math.PI * (h + v.waist)) ** 2;
+    case 'Lantern':
+      return 39 + 73 * Math.sin(Math.PI * h ** (1 + 3 * v.waist));
+    case 'Goblet':
+      return 35 + 70 * Math.sqrt(Math.max(0, 1 - ((1 - h) / (0.62 + v.waist)) ** 2));
+    case 'Rocket':
+      return 100 - 60 * step(v.low) + 35 * step(v.high);
+    case 'Seashell':
+      return 45 + 45 * h + 22 * Math.abs(Math.sin(5 * Math.PI * (h + v.waist)));
     case 'Cylinder':
       return 82 + v.flare * (h - 0.5);
     case 'Party cup':
@@ -50,20 +96,25 @@ export function vessel(shape: Shape, v = standard) {
     volume.push(volume[i - 1]! + (Math.PI * (a * a + a * b + b * b)) / 3);
   }
   const ridges =
-    shape === 'Fountain'
-      ? [v.ridge, v.ridge + 0.03]
-      : shape === 'Double ridge'
-        ? [v.low, v.low + 0.03, v.high, v.high + 0.03]
-        : shape === 'Party cup'
-          ? [0.78, 0.83, 0.88].map((r) => r + v.waist * 0.72)
-          : [];
+    shape === 'Mega gulp'
+      ? [v.high, v.high + 0.03]
+      : shape === 'Triple step'
+        ? [v.low, 0.47 + v.waist, v.high].flatMap((r) => [r, r + 0.03])
+        : shape === 'Fountain'
+          ? [v.ridge, v.ridge + 0.03]
+          : shape === 'Double ridge'
+            ? [v.low, v.low + 0.03, v.high, v.high + 0.03]
+            : shape === 'Party cup'
+              ? [0.78, 0.83, 0.88].map((r) => r + v.waist * 0.72)
+              : [];
   return { shape, ridges, radius, volume, capacity: volume[cupHeight]! };
 }
 export type Cup = ReturnType<typeof vessel>;
 export function levels(seed: string, settings = defaults) {
   const random = randomSequence(seed);
   return [classics, fountain, wild].map((choices, i) => {
-    const shape = choices[Math.floor(random() * choices.length)]!;
+    const shape =
+      choices[Math.floor(random() * choices.length * (/:v[123](?:$|:)/.test(seed) ? 0.5 : 1))]!;
     const variation = randomSequence(seed + ':profile:' + i);
     const cup = vessel(
       shape,

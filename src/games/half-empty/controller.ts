@@ -9,6 +9,7 @@ export function mount() {
   const view = renderer();
   mountRounds<Level, Result, typeof defaults, true>({
     game,
+    waitForInput: true,
     defaults,
     levels,
     evaluate,

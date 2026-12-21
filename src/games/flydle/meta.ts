@@ -8,6 +8,7 @@ export const flydle = {
   maxPoints: 1000,
   thumbnail: '/games/flydle/poster.webp',
   duration: '1 min',
+  briefing: 'Watch → Track → Catch',
   description: 'Track the fly. When the lights go out, catch it with your chopsticks!',
   instructions: [
     {

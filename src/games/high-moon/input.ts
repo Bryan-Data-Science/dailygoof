@@ -1,4 +1,4 @@
-import { slots, shoot, pan, type Level, type Kind, type Shot, type Point } from './simulation.ts';
+import { shoot, pan, type Level, type Kind, type Shot, type Point } from './simulation.ts';
 
 export function listen(
   field: HTMLElement,
@@ -31,13 +31,4 @@ export function listen(
     { signal },
   );
   field.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
-  window.addEventListener(
-    'keydown',
-    (e) => {
-      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-      const slot = slots.find((s) => s.key === e.key.toUpperCase());
-      if (slot) fire(e, { x: slot.x, y: slot.y - 57 * slot.scale });
-    },
-    { signal },
-  );
 }

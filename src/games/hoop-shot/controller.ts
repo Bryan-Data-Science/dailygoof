@@ -9,6 +9,7 @@ export function mount() {
     view = renderer(aim);
   mountRounds<Level, Result, typeof defaults, Shot>({
     game,
+    waitForInput: true,
     defaults,
     levels,
     view,

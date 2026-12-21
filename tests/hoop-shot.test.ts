@@ -11,7 +11,7 @@ import {
 import { evaluate, validResult } from '../src/games/hoop-shot/scoring.ts';
 const seed = 'hoop-shot:2026-06-30:v1';
 test('each changing hoop can be reached with a descending shot', () => {
-  assert.deepEqual(levels(seed)[0], { x: 513, y: 268, range: 210, clock: { end: 3200 } });
+  assert.deepEqual(levels(seed)[0], { x: 513, y: 268, range: 210, clock: { end: 10200 } });
   for (let i = 0; i < 30; i++) {
     const day = levels(seed + i);
     assert.equal(day.length, 5);
@@ -40,11 +40,11 @@ test('power caps, a bank counts once, and a short throw scores zero', () => {
   const l = levels(seed)[0]!;
   assert.equal(clampAngle(100), 90);
   assert.equal(gesture(origin, { x: 750, y: 50 }, l.range).strength, 1);
-  const bank = throwBall(l, 60, 700 / 1300);
+  const bank = throwBall(l, 41, 952 / 1300);
   assert.equal(bank.outcome, 'BANK');
   assert.ok(bank.audio.length);
   const r = evaluate('r', l, 2000, bank);
-  assert.equal(r.points, 1000);
+  assert.equal(r.points, 750);
   assert.ok(validResult(r));
   assert.ok(!validResult({ ...r, points: 0 }));
   const short = throwBall(l, 54, 100 / 1300);
@@ -61,4 +61,15 @@ test('drag vectors are relative to the touch origin and returning cancels', () =
   assert.deepEqual(drag, gesture({ x: 94, y: 83 }, { x: 34, y: 163 }, range));
   assert.ok(gesture(start, { x: 459, y: 150 }, range).angle > drag.angle);
   assert.ok(gesture(start, { x: 520, y: 70 }, range).strength > drag.strength);
+});
+test('rim contact overrides a bank, and a long rebound plays through to the floor', () => {
+  const l = levels(seed)[0]!;
+  const rim = throwBall(l, 60, 700 / 1300);
+  assert.equal(rim.outcome, 'IN');
+  assert.equal(evaluate('r', l, 2000, rim).points, 500);
+  assert.equal(evaluate('r', l, 2000, throwBall(l, 49, 756 / 1300)).points, 1000);
+  const miss = throwBall(l, 38, 976 / 1300);
+  assert.equal(miss.outcome, 'RIM');
+  assert.ok(miss.duration > 3000);
+  assert.equal(miss.path.at(-1)!.y, 442);
 });

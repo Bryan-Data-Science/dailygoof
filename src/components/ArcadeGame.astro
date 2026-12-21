@@ -102,6 +102,7 @@ const { game, title, hint, slider, label, min, max, value, step, unit, start } =
         </b>
       </label>
       <input type="range" id={slider} name={slider} min={min} max={max} step={step} value={value} />
+      <slot name="extra" />
     </form>
     <div class="under-game">
       <p id="policy">Leaving or hiding an active round counts as a miss.</p>

@@ -99,9 +99,9 @@ For accounts, add an authenticated backend and a synchronization adapter around 
 
 ## Asset credits
 
-All eight games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. High Moon pairs an original minor-key carnival waltz with synthesized cork pops and hit cues. Christmas Drive-By has a sleigh tune with flute, glockenspiel and pizzicato strings. Fishin uses a light calypso melody. Swish pairs a keyboard riff with drums and bass. No commercial recordings are used.
+All eleven games use original vector artwork. Sound is opt-in. With sound enabled, music starts on the ready screen or at the first interaction allowed by the browser. It continues through reveals and results, pauses when the tab is hidden, and resumes when the player returns. Flydle synthesizes a different tune each round and stops buzzing at blackout. Hotdog Boy plays an original ragtime piano piece. Half Empty pairs an original marimba and nylon guitar tune with filtered noise and short rising bubble tones synthesized in Web Audio during the pour. Homerundle uses a stadium-organ arrangement of the opening of the public-domain 1908 chorus “Take Me Out to the Ball Game” (music by Albert Von Tilzer), with an original turnaround. High Moon pairs an original minor-key carnival waltz with synthesized cork pops and hit cues. Christmas Drive-By has a sleigh tune with flute, glockenspiel and pizzicato strings. Fishin uses a light calypso melody. Swish pairs a keyboard riff with drums and bass. Cat Burglar uses pizzicato strings, Wave Jumper features steel drums and Hypnotize has sustained chords. No commercial recordings are used.
 
-The seven local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
+The ten local MP3 tracks were rendered with FluidSynth and the [TimGM6mb instrument bank](https://packages.debian.org/stable/timgm6mb-soundfont) (Tim Brechbill and David Bolton, GPL-2.0, [source and notices](https://sources.debian.org/src/timgm6mb-soundfont/)). The font itself is not bundled. To regenerate the tracks on Debian with libfluidsynth3, timgm6mb-soundfont and FFmpeg installed, run `python3 scripts/music.py`. These tools are only needed for music editing.
 
  Run `npm run poster` to regenerate the checked-in WebP thumbnails after editing the SVGs. Sharp is only used at development time.
 
@@ -129,33 +129,50 @@ Distance is measured vertically from the bun center. The default catch range is 
 
 Hold the scene with a mouse, pen or finger, or hold Space. The pitcher lifts for 340 ms and the stream takes 160 ms to reach the cup. The matching release freezes the fill at the event timestamp, even outside the scene. Losing focus, cancelling a touch or leaving during a pour forfeits that round. Practice supports 50–175% flow.
 
-The v3 generator selects a cylinder, party cup or pint glass, then a single- or double-ridge fountain cup, then an hourglass, pear, diamond, beehive, flask or ripple cup. A second seeded sequence changes the proportions of each shape. Party and pint cup taper varies by up to 25% from the base design, the single ridge starts at 25–40% of the height and the double ridges move independently. Even the straightest cups have a subtle change in taper. Each profile defines both the SVG walls and a table of cumulative volume from circular frustums. The liquid level and the dashed 50% line use that table. Pitcher animation never affects the score.
+The v4 generator chooses from six classic glasses, four ridged cups and twelve unusual shapes. A second seeded sequence changes the proportions of each shape. Party and pint cup taper varies by up to 25% from the base design, the single ridge starts at 25–40% of the height and the double ridges move independently. Even the straightest cups have a subtle change in taper. Each profile defines both the SVG walls and a table of cumulative volume from circular frustums. The liquid level and the dashed 50% line use that table. Pitcher animation never affects the score.
 
 For elapsed time as a fraction `u` of the fill duration after the first drop, the cup fills to `u × (1.2 − 0.2u)` of its capacity. Overflow scores zero. Fill is rounded to the nearest 0.1 percentage point. From 49% through 51% full, the score is 1,000. Outside that range, the score falls linearly to zero at 0% or 100% full.
 
 ## High Moon
 
-[High Moon](src/pages/games/high-moon.astro) uses a perspective projection for six forest clearings. A lateral camera move shifts nearby cover more than distant objects. Reduced motion fixes the camera. The cardboard targets peek up or cross behind cover, changing apparent size as they approach. The v4 schedule starts a new target every 500, 410 or 345 ms on average. Previous attempts keep their original target schedules and flat scoring. Practice allows a 60–135% pace.
+[High Moon](src/pages/games/high-moon.astro) generates 9–12 hiding places per round in three depth bands. Wolves and decoys rise over rocks, poke through bushes and lean out from behind tree trunks. The camera shifts nearby cover more than distant objects. Reduced motion fixes the camera. The v5 schedule introduces a visitor about every 505, 402 or 344 ms, waiting for a site to clear if needed. Practice allows a 60–135% pace.
 
-Click or tap the exposed silhouette, or fire at a clearing with Q/W for far, A/S for middle and Z/X for near. Pointer shots use the projected position, camera offset, scale and visible part of the cutout at the event timestamp. Each target counts once. Shots have a 145 ms cooldown.
+Click or tap the exposed silhouette. Pointer shots use the projected position, camera offset, scale and visible part of the cutout at the event timestamp. Each target counts once. Shots have a 145 ms cooldown.
 
 Each round contains three far wolves worth 200 points each, four middle wolves worth 150 each and three close wolves worth 100 each. Each innocent costs 100 points. The round score cannot fall below zero. Empty shots cost nothing and interrupting a round earns zero. The maximum daily score is 4,500.
 
 ## Christmas Drive-By
 
-[Christmas Drive-By](src/pages/games/christmas-drive-by.astro) uses a v1 seeded route through 20 designs, combining five rooflines with four façades. The first two levels visit each design once and the final level deals ten distinct designs again. Openings vary in height and width. The sleigh flies at 205 logical pixels per second in level one, then 278 in levels two and three. Level three adds a vertical sine wave. Practice allows speeds from 65% to 125%.
+[Christmas Drive-By](src/pages/games/christmas-drive-by.astro) uses a v2 seeded route through 20 designs, combining five rooflines with four façades. The first two levels visit each design once and the final level deals ten distinct designs again. Openings vary in height and width. The sleigh flies at 205 logical pixels per second in level one, then 278 in levels two and three. Level three adds a vertical sine wave. Practice allows speeds from 65% to 125%.
 
 Tap, click or press Space before a chimney passes Santa to release its one present. The gift inherits both components of the sleigh velocity and falls at 790 logical pixels per second squared. The camera follows Santa horizontally. The simulation solves for the moment the bottom of the box reaches the chimney rim. If the box’s center line is inside the opening at that time, it earns 100 points. All other drops and skipped houses earn zero. An interrupted flight forfeits that level. A perfect day is 30 deliveries or 3,000 points.
 
 
 ## Fishin
 
-[Fishin](src/pages/games/fishin.astro) gives you three casts. Click Cast line, then steer by moving the pointer, dragging a finger or holding ← and →. The hook descends at 58, 67 and 77 logical px/s and can move sideways at 210 px/s. Each cast has 11 fish and four jellyfish. Some fish zigzag, and hitting a pink jellyfish ends the cast for zero points. The v2 generator leaves a continuous route between the schools to the bottom gold fish. Motion and collision checks use fixed 5 ms steps, including between input events. The first fish caught ends that cast.
+[Fishin](src/pages/games/fishin.astro) gives you three casts. Click Start, then steer by moving the pointer, dragging a finger or holding ← and →. The hook descends at 58, 67 and 77 logical px/s and can move sideways at 210 px/s. Each cast has 17 fish and seven jellyfish. Some fish zigzag, and hitting a pink jellyfish ends the cast for zero points. The v3 generator leaves a continuous route between the schools to the bottom gold fish. Motion and collision checks use fixed 5 ms steps, including between input events. The first fish caught ends that cast.
 
-From 10 m to 50 m, catches earn 100, 150, 200, 250 or 300 points. A crown means triple points. A miss earns zero. The maximum is 2,700 points. Practice lets you change the sink speed.
+From 10 m to 80 m, catches earn 100 to 450 points in steps of 50. A crown means triple points. A miss earns zero. The maximum is 4,050 points. Practice lets you change the sink speed.
 
 ## Swish
 
 [Swish](src/pages/games/swish.astro) gives you five shots at hoops with changing height and increasing distance. Drag from anywhere on the court to set angle and power. Release inside the starting circle (18 logical pixels) to cancel. Release beyond it to launch. The attempt starts on launch, so cancelling or taking time to aim cannot spend a shot. Full power requires 210 logical pixels by default. Practice adjusts that distance. Keyboard controls are ↑ and ↓ for angle, ← and → for power, Escape to cancel and Space to shoot.
 
-The old Hoop Shot page redirects to Swish. Its internal game ID stays `hoop-shot` to keep saved scores, streaks and the original hoop positions. The v1 simulation integrates at 240 Hz with gravity, collisions against the rim and backboard, and a downward crossing test for baskets. A basket earns 1,000 points, including bank shots. Misses earn zero. The maximum is 5,000 points.
+The old Hoop Shot page redirects to Swish. Its internal game ID stays `hoop-shot` to keep saved scores, and streaks. The v2 simulation integrates at 240 Hz with gravity, collisions against the rim and backboard, and a downward crossing test for baskets. A clean swish scores 1,000 points. A bank earns 750. Any made shot that touches the rim earns 500. Rebounds stay live until a make or floor contact. Misses earn zero. The maximum is 5,000 points.
+
+
+## Starting a game
+
+The game menu offers instructions, practice, sound and Start. A 1.2 second reminder precedes play. Leaving during this reminder spends no attempt. Half Empty and Swish wait for the first pour or shot before recording an attempt.
+
+## Cat Burglar
+
+[Cat Burglar](src/pages/games/cat-burglar.astro) gives one drop per level. Click, tap or press Space within 12 seconds. The bag takes one second to reach the sidewalk at normal speed. A cat scores 1,000 points, a pedestrian costs 1,000 points and an empty bag scores zero. Totals may be negative. Practice adjusts crane and walking speeds independently.
+
+## Wave Jumper
+
+[Wave Jumper](src/pages/games/wave-jumper.astro) has three ten-second levels. Click, tap or press Space to jump for 720 ms. Each crest checks clearance at the instant it reaches the rock. Survive for one point per 10 ms, up to 1,000 per level. Later levels have taller, faster, more frequent waves.
+
+## Hypnotize
+
+[Hypnotize](src/pages/games/hypnotize.astro) uses a daily pendulum interval of 630–1,000 ms. Click, tap or press Space within 115 ms of the bottom crossing in either direction. Each crossing earns one point. A missed crossing or mistimed tap ends the single run, which caps at 100.

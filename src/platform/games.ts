@@ -1,3 +1,6 @@
+import { hypnotize } from '../games/hypnotize/meta.ts';
+import { waveJumper } from '../games/wave-jumper/meta.ts';
+import { catBurglar } from '../games/cat-burglar/meta.ts';
 import { fishin } from '../games/fishin/meta.ts';
 import { hoopShot } from '../games/hoop-shot/meta.ts';
 import { christmasDriveBy } from '../games/christmas-drive-by/meta.ts';
@@ -15,12 +18,17 @@ export interface Game {
   rounds: number;
   roundLabel?: string;
   maxPoints: number;
+  minPoints?: number;
   thumbnail: string;
   duration: string;
   description: string;
+  briefing?: string;
   instructions: readonly { title: string; text: string }[];
 }
 export const games: readonly Game[] = [
+  hypnotize,
+  waveJumper,
+  catBurglar,
   fishin,
   hoopShot,
   christmasDriveBy,

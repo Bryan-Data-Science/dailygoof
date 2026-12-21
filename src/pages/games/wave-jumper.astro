@@ -1,0 +1,37 @@
+---
+import ArcadeGame from '../../components/ArcadeGame.astro';
+import { waveJumper as game } from '../../games/wave-jumper/meta';
+import scene from '../../games/wave-jumper/scene.svg?raw';
+---
+
+<ArcadeGame
+  game={game}
+  title="Wave Jumper daily challenge"
+  hint={game.description}
+  slider="pace"
+  label="Wave speed"
+  min={50}
+  max={150}
+  step={5}
+  value={100}
+  unit="%"
+  start="Start"
+>
+  <svg
+    viewBox="0 0 800 580"
+    aria-hidden="true"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  >
+    <Fragment set:html={scene} />
+  </svg>
+
+  <Fragment slot="scoring">
+    Each hundredth of a second survived earns one point. Clear all three levels for 3,000 points.
+  </Fragment>
+</ArcadeGame>
+<script>
+  import { mount } from '../../games/wave-jumper/controller';
+  mount();
+</script>

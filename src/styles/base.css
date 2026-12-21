@@ -367,16 +367,15 @@ dialog li {
   .arcade {
     display: grid;
     grid-template-columns: clamp(160px, 16vw, 210px) minmax(0, 1fr);
-    width: min(100%, 1510px);
+    width: 100%;
     margin-inline: auto;
-    padding-right: clamp(0px, calc((100vw - 1300px) * 0.5), 155px);
   }
 }
 .field-wrap {
   position: relative;
 }
-.field-wrap #start,
-.scene #action {
+.field-wrap > #start,
+.scene > #action {
   position: absolute;
   z-index: 6;
   left: 50%;
@@ -413,7 +412,7 @@ body:has(.arcade) .brand img {
 }
 #main.arcade .page > article {
   --ratio: 1.535;
-  width: min(98%, 1280px, max(640px, calc((100svh - 119px) * var(--ratio))));
+  width: min(99%, max(600px, calc((100svh - 52px) * var(--ratio))));
   margin-top: 8px;
 }
 .arcade .page :is(.game-heading, .derby-heading) {
@@ -449,7 +448,7 @@ body:has(.arcade) .brand img {
 }
 @media (max-width: 700px) {
   #main.arcade .page > article {
-    width: 98%;
+    width: 100%;
     margin-top: 5px;
   }
   .arcade .page :is(.game-heading, .derby-heading) {
@@ -483,6 +482,12 @@ body:has(.arcade) .brand img {
 #main.arcade .page > article {
   position: relative;
   container-type: inline-size;
+}
+#main.arcade .page > :is(#cat-burglar, #wave-jumper, #hypnotize) {
+  --ratio: 1.378;
+}
+#main.arcade .page > :is(#fishin, #christmas-drive-by) {
+  --ratio: 1.08;
 }
 #main.arcade .page > #high-moon {
   --ratio: 1.33;
@@ -647,4 +652,147 @@ body:has(.arcade) .brand img {
   .arcade .page #board[data-phase='reveal'] .controls .cta {
     pointer-events: auto;
   }
+}
+
+/* Pre-game choices stay within the field on small touch screens too. */
+.launch {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #15142848;
+  container-type: size;
+}
+.launch-menu {
+  --spacing: clamp(5px, 3cqh, 14px);
+  width: min(84cqw, clamp(193px, 39cqw, 285px));
+  display: grid;
+  gap: var(--spacing);
+}
+.launch-actions,
+.launch-tools {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing);
+}
+.arcade #board .launch-menu button {
+  position: static;
+  translate: none;
+  transform: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  width: 85%;
+  border: var(--border);
+  border-radius: 100px;
+  box-shadow: 0 3px var(--ink);
+  font: clamp(1rem, 4.7cqh, 1.38rem)/1 var(--display);
+  min-height: clamp(34px, 18.6cqh, 55px);
+  padding: 0 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  background: #fffaf0;
+}
+.arcade #board .launch-actions :is(#action, #start) {
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(41px, 23cqh, 74px);
+  background: var(--yellow);
+  font: clamp(1.28rem, 6cqh, 2.15rem)/1 var(--display);
+  box-shadow:
+    0 4px var(--ink),
+    inset 0 -5px #ec9e1c;
+}
+.arcade #board .launch-menu button:is(:hover, :focus-visible) {
+  background: #fff0b9;
+  outline-offset: 3px;
+}
+.arcade #board .launch-actions :is(#action, #start):is(:hover, :focus-visible) {
+  background: #ffdf63;
+}
+.arcade #board .launch-menu button:active {
+  translate: 0 2px;
+  box-shadow: 0 1px var(--ink);
+}
+.game-guide {
+  width: min(92vw, 520px);
+  max-height: 80svh;
+  overflow: auto;
+}
+.game-guide h2 {
+  font-size: 2rem;
+}
+.game-guide form {
+  float: right;
+}
+.game-guide h3 {
+  font-size: 1.23rem;
+  margin: 14px 0 4px;
+}
+.game-guide p {
+  line-height: 1.45;
+  font-weight: 550;
+}
+.game-guide ol {
+  padding-left: 19px;
+}
+#board[data-intro] :is(.controls, .commentary, #sign) {
+  visibility: hidden;
+}
+#board[data-intro='brief'] .launch {
+  background: #17112866;
+}
+.briefing {
+  font: clamp(1.65rem, 5.2cqw, 3.4rem)/1.12 var(--display);
+  color: #fff9cf;
+  text-align: center;
+  max-width: 93%;
+  -webkit-text-stroke: 0.14em #201832;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.08em #201832);
+}
+.tap-call,
+.drop-key {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: clamp(1rem, 3.5cqw, 2rem) var(--display);
+  border: 3px solid var(--ink);
+  padding: 0.26em 0.8em;
+  background: #ffda57;
+  color: var(--ink);
+  border-radius: 50px;
+  box-shadow: 0 4px var(--ink);
+}
+#cat-burglar .tap-call {
+  top: 45%;
+}
+.tap-call {
+  top: 15%;
+  font-size: clamp(1.6rem, 6cqw, 4rem);
+  background: #fff5cd;
+}
+.tap-call:is([data-type='CAUGHT'], [data-type='CLEAR!'], [data-type='PERFECT']) {
+  background: #77efc5;
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+}
+.drop-key {
+  bottom: 3%;
+  min-height: 42px;
+}
+@media (max-width: 430px) {
+  .arcade .page article .game-heading h1 {
+    font-size: 1.45rem;
+  }
+  .arcade .page article .tools #help {
+    font-size: 0;
+    gap: 0;
+  }
+}
+#main.arcade .page > #christmas-drive-by {
+  --ratio: 1.055;
 }

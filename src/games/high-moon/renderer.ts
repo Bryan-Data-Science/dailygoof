@@ -2,11 +2,10 @@ import { get } from '../../platform/roundResults.ts';
 import { total, type Progress } from '../../platform/storage.ts';
 import { numberText } from '../../platform/games.ts';
 import type { soundEffects } from '../../platform/sound.ts';
-import { height, slots, pan, position, type Level, type Shot, type Kind } from './simulation.ts';
+import { height, slots, pan, position, type Level, type Shot, type Site } from './simulation.ts';
 import { recap, tally, type Result } from './scoring.ts';
 
 type Audio = ReturnType<typeof soundEffects>;
-const cast: (Kind | null)[] = ['wolf', null, 'bear', 'dog', null, 'wolf'];
 
 // A spring-loaded cork pop with a quick pitch drop.
 function pop(ctx: AudioContext) {
@@ -34,19 +33,52 @@ export function renderer(shots: Shot[]) {
     call = get('#round-call'),
     explain = get('#explain');
   const flash = fieldEl.querySelector<SVGGElement>('#flash')!;
-  const lanes = slots.map((_, i) => ({
-    carrier: fieldEl.querySelector<SVGGElement>('#carrier-' + i)!,
-    figure: fieldEl.querySelector<SVGUseElement>('#figure-' + i)!,
-    award: fieldEl.querySelector<SVGTextElement>('#award-' + i)!,
-  }));
+  function populate(sites: Site[]) {
+    get('#woodland').innerHTML = sites
+      .map(({ x, y, scale, z, cover, side }, i) => {
+        const left = side === -1 ? -47 : cover === 'bush' ? -62 : -104;
+        const right = side === 1 ? 47 : cover === 'bush' ? 62 : 104;
+        const tree = side
+          ? `<use href="#oak" x="${side * 79}"/><use href="#tuft" transform="translate(0 25) scale(1.5 1.1)"/>`
+          : '';
+        const bush = cover === 'bush';
+        return `<g data-depth="${z}" data-cover="${cover}">
+     <g transform="translate(${x} ${y}) scale(${scale})">
+      <ellipse cy="58" rx="118" ry="19" fill="#111537" opacity=".58"/>
+      ${bush ? '<use href="#thicket"/>' : ''}
+     </g>
+     <clipPath id="gap-${i}"><rect x="${x + left * scale}" y="${y - 192 * scale}" width="${(right - left) * scale}" height="${192 * scale}"/></clipPath>
+     <g clip-path="url(#gap-${i})"><g transform="translate(${x} ${y})"><g id="carrier-${i}"><use id="figure-${i}"/></g></g></g>
+     <g transform="translate(${x} ${y}) scale(${scale})">
+       ${tree || `<use href="#${cover}" transform="scale(${i % 2 ? -1 : 1} 1)"/>`}
+       ${bush ? '<use href="#leaves"/><use href="#leaves" transform="scale(-1 1)"/>' : ''}
+       <use href="#tuft" transform="translate(${i % 2 ? -88 : 83} 58) scale(.92)"/>
+       ${i % 3 === 1 ? '<use href="#cap" x="-76" y="56"/>' : '<use href="#bug" x="83" y="19"/>'}
+     </g>
+    </g>`;
+      })
+      .join('');
+    get('#awards').innerHTML = sites
+      .map((s, i) => `<text transform="translate(${s.x} ${s.y})" id="award-${i}"/>`)
+      .join('');
+    return sites.map((_, i) => ({
+      carrier: fieldEl.querySelector<SVGGElement>('#carrier-' + i)!,
+      figure: fieldEl.querySelector<SVGUseElement>('#figure-' + i)!,
+      award: fieldEl.querySelector<SVGTextElement>('#award-' + i)!,
+    }));
+  }
+  let sites: Site[] = [];
+  let lanes: ReturnType<typeof populate> = [];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let bank = 0,
     processed = 0;
   const ground = fieldEl.querySelector<SVGGElement>('#terrain')!;
-  const scenery = Array.from(fieldEl.querySelectorAll<SVGGElement>('[data-depth]')).map((el) => ({
-    el,
-    scale: 800 / Number(el.dataset.depth),
-  }));
+  const layers = () =>
+    Array.from(fieldEl.querySelectorAll<SVGGElement>('[data-depth]')).map((el) => ({
+      el,
+      scale: 800 / Number(el.dataset.depth),
+    }));
+  let scenery = layers();
   function camera(offset: number) {
     // On the ground plane the displacement grows linearly below the horizon.
     const k = offset / 382;
@@ -64,9 +96,9 @@ export function renderer(shots: Shot[]) {
   }
   function ready(p: Progress<Result>, level: Level) {
     const flat = level.targets[0]?.value === undefined;
-    slots.forEach((s, i) => {
-      get('#reward-' + i).textContent = '+' + (flat ? 100 : s.points);
-    });
+    sites = level.sites ?? slots;
+    lanes = populate(sites);
+    scenery = layers();
     shots.length = 0;
     processed = 0;
     bank = total(p);
@@ -78,10 +110,11 @@ export function renderer(shots: Shot[]) {
     score.textContent = numberText(bank);
     reset();
     lanes.forEach(({ carrier, figure }, i) => {
-      if (!cast[i]) return;
+      const visitor = level.targets.slice(0, 4).find((t) => t.slot === i);
+      if (!visitor) return;
       set(carrier, 'visibility', 'visible');
-      set(carrier, 'transform', `scale(${slots[i]!.scale})`);
-      set(figure, 'href', '#' + cast[i]);
+      set(carrier, 'transform', `scale(${sites[i]!.scale})`);
+      set(figure, 'href', '#' + visitor.kind);
       set(figure, 'transform', 'translate(0 -' + (height - 24) + ')');
       set(figure, 'visibility', 'visible');
     });
@@ -121,7 +154,7 @@ export function renderer(shots: Shot[]) {
         const points = good ? '+' + (level.targets[hit.index]!.value ?? 100) : '−100';
         if (award.textContent !== points) award.textContent = points;
         const struck = position(level.targets[hit.index]!, hit.time);
-        const dx = struck.x + offset * struck.scale - slots[lane]!.x;
+        const dx = struck.x + offset * struck.scale - sites[lane]!.x;
         set(award, 'x', String(Math.max(-240, Math.min(240, dx))));
         set(award, 'fill', good ? '#ffe54d' : '#ff8078');
         set(award, 'y', String(reduced.matches ? -76 : -50 - age * 0.1));
@@ -132,7 +165,7 @@ export function renderer(shots: Shot[]) {
         set(
           carrier,
           'transform',
-          `translate(${pose.x - slots[lane]!.x + offset * (pose.scale - slots[lane]!.scale)} 0) scale(${pose.scale})`,
+          `translate(${pose.x - sites[lane]!.x + offset * (pose.scale - sites[lane]!.scale)} 0) scale(${pose.scale})`,
         );
       }
       const struck = hit?.index === index;

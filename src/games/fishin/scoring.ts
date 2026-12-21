@@ -17,7 +17,7 @@ export type Result = ReturnType<typeof evaluate>;
 export function validResult(r: Round): r is Result {
   const { depth, gold } = r as Result;
   return (
-    [0, 10, 20, 30, 40, 50].includes(depth) &&
+    [0, 10, 20, 30, 40, 50, 60, 70, 80].includes(depth) &&
     typeof gold === 'boolean' &&
     (!gold || depth > 0) &&
     r.points === (depth ? (50 + depth * 5) * (gold ? 3 : 1) : 0) &&

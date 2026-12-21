@@ -1,3 +1,4 @@
+import { play } from './launch.ts';
 import { test, expect } from '@playwright/test';
 
 test('music follows the sound preference through menus, reveals and game changes', async ({
@@ -45,11 +46,11 @@ test('music follows the sound preference through menus, reveals and game changes
   await expect(root).not.toHaveAttribute('data-track');
   await page.click('#audio');
   await expect(root).toHaveAttribute('data-track', /hotdog-boy\/theme.mp3$/);
-  await page.click('#action');
+  await play(page);
   await page.clock.fastForward(5000);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'reveal');
   await expect(root).toHaveAttribute('data-track', /hotdog-boy\/theme.mp3$/);
-  await page.click('#action');
+  await play(page);
   await expect(root).toHaveAttribute('data-track', /hotdog-boy\/theme.mp3$/);
   await page.goto('/games/homerundle/');
   await expect(page.locator('#start')).toBeEnabled();
@@ -63,11 +64,11 @@ test('music follows the sound preference through menus, reveals and game changes
   await page.click('#audio');
   const tune = await root.getAttribute('data-loops');
   expect(Number(tune)).toBeGreaterThan(1);
-  await page.click('#action');
+  await play(page);
   await expect(root).toHaveAttribute('data-loops', tune + ',1');
   await page.clock.fastForward(12000);
   await expect(root).toHaveAttribute('data-loops', tune!);
-  await page.click('#action');
+  await play(page);
   const next = await root.getAttribute('data-loops');
   expect(Number(next)).toBeGreaterThan(1);
   expect(next).not.toBe(tune);
@@ -76,6 +77,7 @@ test('music follows the sound preference through menus, reveals and game changes
   await page.goto('/games/half-empty/');
   await page.click('#audio');
   await expect(root).toHaveAttribute('data-track', /half-empty\/theme.mp3$/);
+  await play(page);
   await page.locator('#field').hover();
   await page.mouse.down();
   await page.clock.fastForward(1000);

@@ -23,7 +23,7 @@ test('daily cup shapes and flow are reproducible and drawn from the right round'
       ['Beehive', 3414],
     ],
   );
-  const days = Array.from({ length: 120 }, (_, i) => levels('half-empty:' + i + ':v2'));
+  const days = Array.from({ length: 120 }, (_, i) => levels('half-empty:' + i + ':v4'));
   for (const [round, shapes] of [classics, fountain, wild].entries()) {
     assert.deepEqual(new Set(days.map((d) => d[round]!.cup.shape)), new Set<string>(shapes));
   }
@@ -81,10 +81,10 @@ test('scoring uses cup capacity, rejects interruptions, and only counts liquid a
   }
 });
 
-test('v3 varies the actual halfway level for every silhouette and keeps ridges aligned', () => {
+test('v4 varies the actual halfway level for every silhouette and keeps ridges aligned', () => {
   const mids = new Map<string, Set<number>>();
   for (let i = 0; i < 180; i++) {
-    const key = 'half-empty:' + i + ':v3';
+    const key = 'half-empty:' + i + ':v4';
     const day = levels(key);
     assert.deepEqual(day, levels(key));
     for (const { cup } of day) {
@@ -105,6 +105,6 @@ test('v3 varies the actual halfway level for every silhouette and keeps ridges a
       }
     }
   }
-  assert.equal(mids.size, 11);
+  assert.equal(mids.size, 22);
   for (const [name, heights] of mids) assert.ok(heights.size > 2, name);
 });

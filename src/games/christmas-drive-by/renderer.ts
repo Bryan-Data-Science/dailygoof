@@ -126,7 +126,10 @@ export function renderer(drops: Drop[]) {
     progress = get('#progress');
   const sleigh = svg('#flight'),
     deer = svg('#deer'),
-    legs = deer.querySelectorAll<SVGUseElement>('.leg');
+    team = Array.from(deer.querySelectorAll<SVGGElement>('.team'), (node) => ({
+      node,
+      legs: node.querySelectorAll<SVGUseElement>('.leg'),
+    }));
   const reins = svg('#reins'),
     load = svg('#loaded'),
     sparkles = svg('#sparkles');
@@ -149,14 +152,22 @@ export function renderer(drops: Drop[]) {
     move(snow, -((motion * 0.08) % 236), (motion * 0.062) % 194);
     move(sleigh, dropX, y - 46);
     const stride = motion * 0.011;
-    const lift = 4 * Math.cos(stride);
-    move(deer, 125, -10 + lift, 'scale(.8)');
-    set(reins, 'd', `M43-49Q78 2 139 ${-23 + lift}`);
-    legs.forEach((leg, i) => {
-      const front = i % 2 === 1;
-      const angle = (front ? -1 : 1) * (40 + 29 * Math.sin(stride + (i < 2 ? 0 : 2.5)));
-      move(leg, front ? 14 : -21, -6, `rotate(${angle})`);
+    let far = 'M55 -41',
+      near = far;
+    team.forEach(({ node, legs }, j) => {
+      const lead = j === 8;
+      const x = lead ? 541 : 122 + (j % 4) * 99 + (j < 4 ? 30 : 0);
+      const y = (lead ? -25 : j < 4 ? -57 : 6) + 4 * Math.cos(stride + j);
+      move(node, x, y, lead ? 'scale(.66)' : 'scale(.54)');
+      if (j < 4 || lead) far += ' L' + (x + 9) + ' ' + (y - 8);
+      if (j >= 4) near += ' L' + (x + 9) + ' ' + (y - 8);
+      legs.forEach((leg, i) => {
+        const front = i % 2 === 1;
+        const angle = (front ? -1 : 1) * (40 + 29 * Math.sin(stride + j + (i < 2 ? 0 : 2.5)));
+        move(leg, front ? 14 : -21, -6, `rotate(${angle})`);
+      });
     });
+    set(reins, 'd', far + near);
     set(sparkles, 'opacity', 0.78 + 0.22 * Math.sin(stride));
     const index = nextHouse(level, t);
     const target = level.houses[index];

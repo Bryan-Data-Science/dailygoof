@@ -1,3 +1,4 @@
+import { play } from './launch.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { levels, position } from '../../src/games/flydle/simulation.ts';
 
@@ -20,7 +21,7 @@ test('practice sliders update size, timing and speed, and cutouts reject taps', 
     }, value);
   }
   await expect(page.locator('#actual-speed')).toContainText('180 px/s');
-  await step(page, 'Start round');
+  await play(page);
   const field = (await page.locator('#field').boundingBox())!;
   expect((await page.locator('#target').boundingBox())!.width / field.width).toBeCloseTo(0.09, 3);
   await page.clock.fastForward(1100);
@@ -84,7 +85,7 @@ test('three rounds, physical-time clicks, double input, stats and selectable sha
     [1, 46, 'CAUGHT'],
     [2, 110, 'CLOSE'],
   ] as const) {
-    await step(page, 'Start round');
+    await play(page);
     await catchFly(page, i, offset);
     await expect(page.locator('#feedback .outcome')).toHaveText(result);
     const value = await page.locator('#feedback').textContent();
@@ -112,7 +113,7 @@ test('three rounds, physical-time clicks, double input, stats and selectable sha
   await expect(page.locator('#score')).toHaveText(score);
   await expect(page.locator('#action')).toBeHidden();
   await step(page, 'My stats');
-  await expect(page.locator('dialog li')).toHaveCount(1);
+  await expect(page.locator('dialog[open] li')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.locator('.brand').click();
   await expect(page.locator('#flydle [data-status]')).toHaveText('Completed');
@@ -122,7 +123,7 @@ test('early mouse input, dark transition, right click, outside click, deadline, 
   page,
 }) => {
   await visit(page);
-  await step(page, 'Start round');
+  await play(page);
   await page.clock.fastForward(2400);
   await page.locator('#field').click();
   await expect(page.locator('#target')).toBeVisible();
@@ -156,11 +157,11 @@ test('early mouse input, dark transition, right click, outside click, deadline, 
   await expect(page.locator('#points')).toHaveText('+0 pts');
   await page.reload();
   await expect(page.locator('#round')).toHaveText('Round 2 / 3');
-  await step(page, 'Start round');
+  await play(page);
   await page.clock.fastForward(100);
   await page.reload();
   await expect(page.locator('#round')).toHaveText('Round 3 / 3');
-  await step(page, 'Start round');
+  await play(page);
   await page.clock.fastForward(11050);
   await step(page, 'See results');
   await expect(page.locator('#score')).toHaveText('0');
@@ -189,7 +190,7 @@ test('UTC rollover while idle and while playing; rounds remain associated with t
   await expect(page.locator('#challenge')).toHaveText('#182');
   await page.clock.fastForward(86398000);
   for (let i = 0; i < 3; i++) {
-    await step(page, 'Start round');
+    await play(page);
     await page.clock.fastForward(11050);
     await step(page, i === 2 ? 'See results' : 'Next round');
   }
@@ -206,7 +207,7 @@ test('practice never consumes the daily or changes stats; sound preferences pers
   await step(page, 'Try practice');
   await expect(page.locator('#challenge')).toHaveText('Practice');
   for (let i = 0; i < 3; i++) {
-    await step(page, 'Start round');
+    await play(page);
     await page.clock.fastForward(11050);
     await step(page, i === 2 ? 'See results' : 'Next round');
   }
@@ -230,7 +231,7 @@ test('blocked local storage warns but all rounds remain playable', async ({ page
   await visit(page);
   await expect(page.locator('#storage-note')).toBeVisible();
   for (let i = 0; i < 3; i++) {
-    await step(page, 'Start round');
+    await play(page);
     await page.clock.fastForward(11050);
     await step(page, i === 2 ? 'See results' : 'Next round');
   }
@@ -251,13 +252,13 @@ test.describe('touchscreen', () => {
     await expect(page.locator('#action')).toBeEnabled();
     await snap(page, 'phone-ready');
     for (let i = 0; i < 3; i++) {
-      await page.locator('#action').tap();
+      await play(page, '#action', true);
       await page.locator('#field').tap();
       await catchFly(page, i, i === 2 ? 240 : 0, true);
       await expect(page.locator('#feedback .outcome')).toHaveText(i === 2 ? 'MISS' : 'PERFECT');
       await expect(page.locator('#distance')).toHaveText(/px/);
       await snap(page, 'phone-reveal-' + i);
-      await page.locator('#action').tap();
+      await play(page, '#action', true);
     }
     await expect(page.locator('#results')).toBeVisible();
     await snap(page, 'phone-results');
@@ -273,7 +274,7 @@ test('an additional tab waits for a live attempt instead of consuming or replayi
   context,
 }) => {
   await visit(page);
-  await step(page, 'Start round');
+  await play(page);
   const other = await context.newPage();
   await other.goto(route);
   await expect(other.locator('#notice')).toContainText('original tab');

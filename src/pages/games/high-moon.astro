@@ -8,7 +8,7 @@ import { highMoon as game } from '../../games/high-moon/meta';
 import Forest from '../../games/high-moon/forest.svg?raw';
 import Targets from '../../games/high-moon/targets.svg?raw';
 import Stage from '../../games/high-moon/stage.svg?raw';
-import { slots, project } from '../../games/high-moon/simulation';
+
 import '../../games/high-moon/game.css';
 ---
 
@@ -56,120 +56,23 @@ import '../../games/high-moon/game.css';
         <div
           id="field"
           role="group"
-          aria-label="Shooting gallery. Q and W aim far, A and S in the middle, Z and X close."
+          aria-label="Click or tap the exposed werewolves."
           aria-describedby="explain"
         >
           <svg viewBox="0 0 800 600" fill="none" aria-hidden="true">
             <Fragment set:html={Forest} />
             <Fragment set:html={Targets} />
             <Fragment set:html={Stage} />
-            <defs>
-              {slots.map((s, i) => (
-                <clipPath id={'gap-' + i}>
-                  <rect
-                    x={s.x - s.half}
-                    y={s.y - 192 * s.scale}
-                    width={s.half * 2}
-                    height={192 * s.scale}
-                  />
-                </clipPath>
-              ))}
-            </defs>
-            {slots.map((s, i) => (
-              <g data-depth={s.z}>
-                <g transform={`translate(${s.x} ${s.y + 58 * s.scale}) scale(${s.scale})`}>
-                  <path
-                    d={`M-101 -9H99L${95 + s.worldX * 0.26} 39L${-93 + s.worldX * 0.26} 27Z`}
-                    fill="#0f1838"
-                    opacity=".55"
-                  />
-                  <ellipse rx="128" ry="18" fill="#101a36" opacity=".7" />
-                </g>
-                <g id={'mask-' + i} clip-path={'url(#gap-' + i + ')'}>
-                  <g transform={`translate(${s.x} ${s.y})`}>
-                    <g id={'carrier-' + i}>
-                      <use id={'figure-' + i} />
-                    </g>
-                  </g>
-                </g>
-                <g
-                  transform={`translate(${s.x} ${s.y}) scale(${s.scale})`}
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                >
-                  <use href="#tuft" transform="translate(-105 18) scale(.93 1.45)" />
-                  <use href="#tuft" transform="translate(102 24) scale(-.96 1.89)" />
-                  <use href={'#' + s.cover} transform="scale(1.18 1)" />
-                  <use href="#tuft" transform={`translate(${i % 2 ? -87 : 81} 64) scale(.71)`} />
-                  <use href="#tuft" transform={`translate(${i % 2 ? 106 : -106} 55) scale(.47)`} />
-                  <use href="#bug" x={i % 2 ? -96 : 95} y="-22" />
-                </g>
-                <g
-                  transform={`translate(${s.x} ${s.y + 31 * s.scale}) scale(${0.66 + s.scale * 0.3})`}
-                >
-                  <rect
-                    x="-43"
-                    y="-14"
-                    width="86"
-                    height="28"
-                    rx="6"
-                    fill="#1e1731"
-                    stroke="#937968"
-                    stroke-width="2"
-                  />
-                  <text x="-29" y="6" font-size="17" text-anchor="middle" fill="#f9e8ce">
-                    {s.key}
-                  </text>
-                  <text
-                    id={'reward-' + i}
-                    x="11"
-                    y="7"
-                    font-size="20"
-                    text-anchor="middle"
-                    fill="#ffdc72"
-                  >
-                    +{s.points}
-                  </text>
-                </g>
-              </g>
-            ))}
-            <g data-depth="595" stroke-linecap="round">
-              <use href="#fir" transform="translate(-12 570) scale(.99 1.2)" />
-              <use href="#fir" transform="translate(813 578) scale(-1.12 1.32)" />
-              <use href="#lantern" transform="translate(703 542) scale(1.37)" />
-              {[-1, 1].map((side) => (
-                <g>
-                  {[620, 690, 790, 890].map((z) => {
-                    const p = project(side * 291, 0, z);
-                    return (
-                      <use
-                        href="#tuft"
-                        transform={`translate(${p.x} ${p.y}) scale(${p.scale * 1.6})`}
-                      />
-                    );
-                  })}
-                </g>
-              ))}
-              <use href="#bush" transform="translate(64 542) scale(1.65)" />
-              <use href="#bush" transform="translate(795 509) scale(1.8)" />
-              <use href="#cap" transform="translate(198 587) scale(1.64)" />
-              <use href="#cap" transform="translate(236 591)" />
-              <use href="#bug" x="113" y="484" />
-              <use href="#bug" x="648" y="524" />
-            </g>
-            {slots.map((s, i) => (
-              <g transform={`translate(${s.x} ${s.y})`}>
-                <text
-                  id={`award-${i}`}
-                  text-anchor="middle"
-                  font-size="46"
-                  stroke="#191531"
-                  stroke-linejoin="round"
-                  stroke-width="9"
-                  paint-order="stroke"
-                />
-              </g>
-            ))}
+            <g id="woodland" stroke-linejoin="round" stroke-linecap="round" />
+            <g
+              id="awards"
+              text-anchor="middle"
+              font-size="42"
+              stroke="#191531"
+              stroke-linejoin="round"
+              stroke-width="9"
+              paint-order="stroke"
+            />
             <g
               id="flash"
               visibility="hidden"

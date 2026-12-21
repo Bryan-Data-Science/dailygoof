@@ -8,6 +8,7 @@ export const hotdogBoy = {
   maxPoints: 1000,
   duration: '30 sec',
   thumbnail: '/games/hotdog-boy/poster.webp',
+  briefing: 'Tap when it lands in the bun',
   description: 'One bun. One flying hot dog. Catch it on the way down before it slips away!',
   instructions: [
     {

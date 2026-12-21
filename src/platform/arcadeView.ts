@@ -20,7 +20,7 @@ export function arcadeView(game: Game, unit: string, start?: string) {
   function reveal(p: Progress<Round>, message: string) {
     board.dataset.phase = 'reveal';
     const r = p.rounds.at(-1)!;
-    phase.textContent = '+' + numberText(r.points) + ' pts';
+    phase.textContent = (r.points < 0 ? '' : '+') + numberText(r.points) + ' pts';
     get('#total').textContent = numberText(total(p));
     hint.textContent = message;
     get('.controls').append(action);

@@ -11,18 +11,66 @@ export function project(x: number, elevation: number, z: number) {
   const scale = 800 / z;
   return { x: 400 + x * scale, y: 100 + (382 - elevation) * scale, scale };
 }
-function clearing(worldX: number, z: number, key: string, cover: string, points: number) {
+function clearing(worldX: number, z: number, cover: string, points: number) {
   const p = project(worldX, 60, z);
-  return { ...p, worldX, z, key, cover, points, half: p.scale * 104 };
+  return { ...p, worldX, z, cover, points, half: p.scale * 104 };
 }
+// Retained for saved challenges generated before v5.
 export const slots = [
-  clearing(-268, 1650, 'Q', 'stump', 200),
-  clearing(240, 1530, 'W', 'rock', 200),
-  clearing(-400, 1090, 'A', 'bush', 150),
-  clearing(365, 1010, 'S', 'stump', 150),
-  clearing(-155, 705, 'Z', 'rock', 100),
-  clearing(125, 652, 'X', 'bush', 100),
+  clearing(-268, 1650, 'stump', 200),
+  clearing(240, 1530, 'rock', 200),
+  clearing(-400, 1090, 'bush', 150),
+  clearing(365, 1010, 'stump', 150),
+  clearing(-155, 705, 'rock', 100),
+  clearing(125, 652, 'bush', 100),
 ];
+type Cover = 'tree' | 'bush' | 'rock';
+export type Site = ReturnType<typeof clearing> & { cover: string; side?: number };
+function forest(random: () => number, shuffle: <T>(a: T[]) => T[]) {
+  const sites: Site[] = [];
+  // Spread the available ground unevenly. Wider gaps can accommodate a whole tree.
+  for (const [band, base] of [239, 367, 511].entries()) {
+    const count = [4, 3, 2][band]! + (random() < 0.53 ? 1 : 0);
+    const gap = [121, 163, 219][band]!;
+    const margin = [70, 94, 119][band]!;
+    const slack = 800 - 2 * margin - gap * (count - 1);
+    const offsets = Array.from({ length: count }, () => random() * slack).sort((a, b) => a - b);
+    const kinds = shuffle<Cover>(['rock', 'bush', 'tree', 'tree', 'rock']).slice(0, count);
+    if (!band) {
+      // A tree on this edge always has a free side. Keep all three silhouettes in play.
+      kinds[0] = 'tree';
+      if (!kinds.includes('bush')) kinds[1] = 'bush';
+      if (!kinds.includes('rock')) kinds[kinds.findIndex((v, i) => i > 0 && v === 'tree')] = 'rock';
+    }
+    for (let i = 0; i < count; i++) {
+      const x = margin + i * gap + offsets[i]!;
+      const y = base + (random() - 0.5) * 35;
+      const scale = (y + 45) / 508;
+      const z = 800 / scale;
+      let cover = kinds[i]!;
+      const side = shuffle([-1, 1]).find((d) => {
+        const trunk = x + d * 79 * scale;
+        return (
+          trunk > 16 &&
+          trunk < 784 &&
+          sites.every((s) => {
+            const behindCrown = s.y - 125 * s.scale < y - 184 * scale;
+            const clearance =
+              (behindCrown ? 111 : 40) * scale + 85 * s.scale + 16 * Math.abs(s.scale - scale);
+            return Math.abs(s.x - trunk) > clearance;
+          })
+        );
+      });
+      if (cover === 'tree' && !side) cover = i % 2 ? 'bush' : 'rock';
+      sites.push({
+        ...clearing((x - 400) / scale, z, cover, 200 - 50 * band),
+        y,
+        side: cover === 'tree' ? side : undefined,
+      });
+    }
+  }
+  return sites.sort((a, b) => b.z - a.z);
+}
 export type Kind = 'wolf' | 'bear' | 'dog' | 'ranger' | 'camper';
 export type Target = {
   kind: Kind;
@@ -32,8 +80,9 @@ export type Target = {
   direction?: 1 | -1;
   peek?: number;
   value?: number;
+  site?: Site;
 };
-export type Level = { targets: Target[]; clock: { end: number } };
+export type Level = { sites?: Site[]; targets: Target[]; clock: { end: number } };
 export function levels(seed: string, settings = defaults): Level[] {
   const random = randomSequence(seed);
   const scale = 100 / settings.pace;
@@ -43,6 +92,52 @@ export function levels(seed: string, settings = defaults): Level[] {
       [list[i], list[j]] = [list[j]!, list[i]!];
     }
     return list;
+  }
+  if (!/:v[1-4](?:$|:)/.test(seed)) {
+    return [505, 402, 344].map((gap, round) => {
+      const sites = forest(random, shuffle);
+      const targets: Target[] = [];
+      const decoys = shuffle<Kind>([
+        'dog',
+        'bear',
+        'ranger',
+        'camper',
+        'dog',
+        'bear',
+        'ranger',
+        'camper',
+      ]);
+      // Favor less visited cover while keeping the same total reward every day.
+      const used = sites.map(() => 0);
+      const queue = shuffle([
+        200, 200, 200, 150, 150, 150, 150, 100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0,
+      ]);
+      let start = 440;
+      for (const price of queue) {
+        const options = shuffle(
+          sites.map((_, j) => j).filter((j) => !price || sites[j]!.points === price),
+        );
+        const freeAt = (j: number) =>
+          Math.max(start, ...targets.filter((t) => t.slot === j).map((t) => t.end + 141));
+        // If several wolves need the same depth, wait until the first site clears.
+        const j = options.sort((a, b) => freeAt(a) - freeAt(b) || used[a]! - used[b]!)[0]!;
+        start = freeAt(j);
+        const site = sites[j]!;
+        used[j] = used[j]! + 1;
+        const duration = Math.round((1290 - round * 140 + random() * 135) * scale);
+        targets.push({
+          kind: price ? 'wolf' : decoys.pop()!,
+          slot: j,
+          start,
+          end: start + duration,
+          site,
+          value: price || -100,
+          peek: Math.round(105 + random() * 19),
+        });
+        start += Math.round(gap * scale * (0.91 + random() * 0.18));
+      }
+      return { sites, targets, clock: { end: Math.max(...targets.map((t) => t.end)) + 200 } };
+    });
   }
   if (!/:v[123](?:$|:)/.test(seed)) {
     return [500, 410, 345].map((gap, round) => {
@@ -196,7 +291,13 @@ export function visibleHeight(target: Target, time: number) {
   return (target.peek ?? height) * (1 - (1 - u) ** 3);
 }
 export function position(t: Target, time: number) {
-  const slot = slots[t.slot]!;
+  const slot = t.site ?? slots[t.slot]!;
+  if (t.site) {
+    const { x, y, scale, side } = t.site;
+    const rise = visibleHeight(t, time);
+    if (side) return { x: x + side * 132 * scale * (1 - rise / t.peek!), y, scale, shown: t.peek! };
+    return { x, y, scale, shown: rise };
+  }
   if (!t.direction)
     return { x: slot.x, y: slot.y, scale: slot.scale, shown: visibleHeight(t, time) };
   const u = (time - t.start) / (t.end - t.start);
@@ -214,7 +315,10 @@ export function position(t: Target, time: number) {
   return { x: p.x, y: slot.y, scale: p.scale, shown: u > 0 && u < 1 ? (t.peek ?? height) : 0 };
 }
 export function exposed(t: Target, x: number) {
-  const slot = slots[t.slot]!;
+  const slot = t.site ?? slots[t.slot]!;
+  const dx = (x - slot.x) / slot.scale;
+  if (t.site?.side) return dx * t.site.side <= 47 && Math.abs(dx) <= 104;
+  if (t.site?.cover === 'bush') return Math.abs(dx) <= 62;
   return Math.abs(slot.x - x) <= slot.half;
 }
 export type Point = { x: number; y: number };
@@ -230,7 +334,9 @@ export function shoot(
   if (time < 0 || time >= level.clock.end || time - (shots.at(-1)?.time ?? -Infinity) < reload)
     return;
   const index = level.targets.findIndex((target, i) => {
-    if (!exposed(target, point.x - camera * slots[target.slot]!.scale)) return false;
+    if (time <= target.start || time >= target.end) return false;
+    if (!exposed(target, point.x - camera * (target.site ?? slots[target.slot]!).scale))
+      return false;
     const pose = position(target, time);
     const x = (point.x - pose.x) / pose.scale - camera,
       y = (point.y - pose.y) / pose.scale;

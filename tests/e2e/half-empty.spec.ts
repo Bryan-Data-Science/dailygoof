@@ -1,7 +1,8 @@
+import { play } from './launch.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { levels, lift, firstDrop, fillHeight } from '../../src/games/half-empty/simulation.ts';
 
-const daily = levels('half-empty:2026-06-30:v3');
+const daily = levels('half-empty:2026-06-30:v4');
 async function open(page: Page) {
   const t = Date.parse('2026-06-30T12:00:00Z');
   await page.clock.install({ time: t - 10000 });
@@ -11,6 +12,7 @@ async function open(page: Page) {
 }
 test('mouse capture, keyboard pour, overflow and saved daily results', async ({ page }, info) => {
   await open(page);
+  await play(page);
   const field = page.locator('#field');
   await expect(page.locator('#phase')).toHaveText(daily[0]!.cup.shape);
   await page.screenshot({ path: info.outputPath('ready.png') });
@@ -39,7 +41,7 @@ test('mouse capture, keyboard pour, overflow and saved daily results', async ({ 
   await expect(page.locator('#cup-juice')).toHaveAttribute('height', height!);
   await expect(page.locator('#total')).toHaveText('1,000');
   await page.screenshot({ path: info.outputPath('perfect.png') });
-  await page.click('#action');
+  await play(page);
   await expect(page.locator('#phase')).toHaveText(daily[1]!.cup.shape);
   await expect(pitcher).toHaveAttribute('transform', rest!);
   await expect(page.locator('#target')).toBeHidden();
@@ -48,14 +50,14 @@ test('mouse capture, keyboard pour, overflow and saved daily results', async ({ 
   await page.screenshot({ path: info.outputPath('pour.png') });
   await page.keyboard.up('Space');
   await expect(page.locator('#sign')).toHaveText('SHORT');
-  await page.click('#action');
+  await play(page);
   await expect(page.locator('#phase')).toHaveText(daily[2]!.cup.shape);
   await field.hover();
   await page.mouse.down();
   await page.clock.fastForward(daily[2]!.clock.end + 40);
   await page.mouse.up();
   await expect(page.locator('#sign')).toHaveText('SPILL');
-  await page.click('#action');
+  await play(page);
   await expect(page.locator('#played')).toHaveText('1');
   const score = await page.locator('#score').innerText();
   await page.reload();
@@ -74,6 +76,7 @@ test('phone practice supports a held touch, slider and interrupted daily recover
   await page.tap('#mode');
   await page.locator('#flow').press('Home');
   await expect(page.locator('#value-flow')).toHaveText('50');
+  await play(page, '#action', true);
   const session = await page.context().newCDPSession(page);
   const field = (await page.locator('#field').boundingBox())!;
   await session.send('Input.dispatchTouchEvent', {
@@ -85,9 +88,10 @@ test('phone practice supports a held touch, slider and interrupted daily recover
   await page.screenshot({ path: info.outputPath('phone.png') });
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.locator('#sign')).toHaveText('SHORT');
-  await page.tap('#action');
+  await play(page, '#action', true);
   await page.tap('#mode');
   await expect(page.locator('#round')).toHaveText('Round 1 / 3');
+  await play(page);
   await page.locator('#field').focus();
   await page.keyboard.down('Space');
   await page.clock.fastForward(500);

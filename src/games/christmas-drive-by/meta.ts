@@ -1,13 +1,14 @@
 export const christmasDriveBy = {
   id: 'christmas-drive-by',
   name: 'Christmas Drive-By',
-  version: 1,
+  version: 2,
   route: '/games/christmas-drive-by/',
   available: true,
   rounds: 3,
   maxPoints: 1000,
   duration: '1 min',
   thumbnail: '/games/christmas-drive-by/poster.webp',
+  briefing: 'Drop early • Aim for chimneys',
   description: 'Ride with Santa. Time each drop to land presents in snowy chimneys.',
   instructions: [
     {

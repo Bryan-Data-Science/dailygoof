@@ -1,3 +1,4 @@
+import { launchScreen } from './launch.ts';
 import { utcDay, dayNumber } from './daily.ts';
 import { browserStore, finish, fresh, start } from './storage.ts';
 import { share, shareText } from './share.ts';
@@ -33,6 +34,7 @@ interface TimedGame<L, R extends Round, S extends Record<string, number>, Input>
   // Simulations may finish on contact or at the end of an animated shot.
   resolved?: () => Input | null | undefined;
   timeoutInput?: Input;
+  waitForInput?: boolean;
   music: (audio: Audio, round: number) => void;
   load?: () => Promise<void>;
 }
@@ -51,6 +53,12 @@ export function mountRounds<
     notice = get('#notice'),
     audio = get('#audio'),
     action = get<HTMLButtonElement>('#action');
+  const launch = launchScreen(game, action, mode, audio, signal);
+  const manual = config.waitForInput;
+  function showLaunch() {
+    if (!manual || !p.rounds.length) launch.show(practice);
+    else launch.close();
+  }
   const policy = get('#policy'),
     policyText = policy.textContent;
   let sound = db.settings().sound;
@@ -75,6 +83,7 @@ export function mountRounds<
     challenge = levels(practiceSeed, settings);
     get('#actual-speed').textContent = config.practiceLabel(settings, p.rounds.length);
     view.ready(p, challenge[p.rounds.length]!, true);
+    showLaunch();
   }
   tuning.addEventListener('input', tune, { signal });
   get('#restore').addEventListener(
@@ -126,12 +135,16 @@ export function mountRounds<
   function ready() {
     stage = 'ready';
     if (practice) tune();
-    else view.ready(p, challenge[p.rounds.length]!, false);
+    else {
+      view.ready(p, challenge[p.rounds.length]!, false);
+      showLaunch();
+    }
     resumeMusic();
     action.disabled = !loaded;
     refreshControls();
   }
   function summarize() {
+    launch.close();
     stage = 'results';
     resumeMusic();
     roundResults(game, config.distanceText, p, practice, db.stats(game, p.day));
@@ -229,7 +242,14 @@ export function mountRounds<
     frame = requestAnimationFrame(draw);
   }
   function begin(timestamp?: number) {
-    if (!loaded || document.hidden || action.disabled || stage !== 'ready') return;
+    if (
+      view.board.dataset.intro ||
+      !loaded ||
+      document.hidden ||
+      action.disabled ||
+      stage !== 'ready'
+    )
+      return;
     if (!practice) {
       if (!p.rounds.length && p.day !== utcDay()) {
         openDaily();
@@ -261,8 +281,13 @@ export function mountRounds<
   action.addEventListener(
     'click',
     () => {
-      if (stage === 'ready') begin();
-      else if (stage === 'reveal') {
+      if (stage === 'ready') {
+        resumeMusic();
+        launch.run(() => {
+          if (manual) view.fieldEl.focus({ preventScroll: true });
+          else begin();
+        });
+      } else if (stage === 'reveal') {
         if (p.rounds.length === game.rounds) {
           summarize();
           get('#results').scrollIntoView({ block: 'center', behavior: 'instant' });

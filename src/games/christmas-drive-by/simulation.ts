@@ -6,7 +6,13 @@ export const count = 10;
 const gravity = 790;
 const frequency = (2 * Math.PI) / 3.45;
 export type House = { design: number; x: number; top: number; width: number };
-export type Level = { houses: House[]; speed: number; wave: boolean; clock: { end: number } };
+export type Level = {
+  houses: House[];
+  speed: number;
+  wave: boolean;
+  altitude: number;
+  clock: { end: number };
+};
 export type Drop = { index: number; at: number; land: number; offset: number; hit: boolean };
 export function levels(seed: string, settings = defaults): Level[] {
   const random = randomSequence(seed);
@@ -35,7 +41,13 @@ export function levels(seed: string, settings = defaults): Level[] {
       };
     });
     const end = Math.ceil(((x - dropX) * 1000) / speed) + 1200;
-    return { speed, houses, wave: round === 2, clock: { end } };
+    return {
+      speed,
+      houses,
+      altitude: /:v1(?:$|:)/.test(seed) ? 162 : 22,
+      wave: round === 2,
+      clock: { end },
+    };
   });
 }
 export const travel = (level: Level, t: number) => (level.speed * t) / 1000;
@@ -47,7 +59,7 @@ export function nextHouse(level: Level, t: number) {
 export function flight(level: Level, t: number) {
   const phase = t * 0.001 * frequency;
   return {
-    y: 162 + (level.wave ? 8 + 34 * Math.sin(phase) : 0),
+    y: level.altitude + (level.wave ? 8 + 34 * Math.sin(phase) : 0),
     vy: level.wave ? 34 * frequency * Math.cos(phase) : 0,
   };
 }

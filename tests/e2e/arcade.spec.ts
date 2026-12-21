@@ -1,3 +1,4 @@
+import { play } from './launch.ts';
 import { test, expect, type Page } from '@playwright/test';
 
 async function open(page: Page, game: string) {
@@ -13,12 +14,12 @@ test('Fishin reels in the first fish on each cast and remembers the total', asyn
 }, info) => {
   await open(page, 'fishin');
   for (let i = 0; i < 3; i++) {
-    await page.click('#action');
+    await play(page);
     await page.clock.fastForward(900);
     if (!i) await page.screenshot({ path: info.outputPath('cast.png') });
     await page.clock.fastForward(11000);
     await expect(page.locator('#phase')).toHaveText('+100 pts');
-    await page.click('#action');
+    await play(page);
   }
   await expect(page.locator('#score')).toContainText('300');
   await page.reload();
@@ -27,8 +28,9 @@ test('Fishin reels in the first fish on each cast and remembers the total', asyn
 
 test('Swish aims, cancels, flies and persists five baskets', async ({ page }, info) => {
   await open(page, 'swish');
+  await play(page);
   await expect(page.locator('h1')).toContainText('Swish');
-  for (const [i, power] of [723, 863, 859, 926, 1020].entries()) {
+  for (const [i, power] of [714, 836, 927, 1007, 1002].entries()) {
     await expect(page.locator('#round')).toHaveText('Shot ' + (i + 1) + ' / 5');
     const b = (await page.locator('#field svg').boundingBox())!;
     const move = async (dx: number, dy: number) =>
@@ -49,20 +51,21 @@ test('Swish aims, cancels, flies and persists five baskets', async ({ page }, in
       await expect(page.locator('#board')).toHaveAttribute('data-phase', 'ready');
       await page.reload();
       await expect(page.locator('#round')).toHaveText('Shot 1 / 5');
+      await play(page);
       await move(0, 0);
       await page.mouse.down();
     }
     const length = 18 + (power / 1300) * 192,
-      angle = (54 * Math.PI) / 180;
+      angle = (60 * Math.PI) / 180;
     await move(length * Math.cos(angle), -length * Math.sin(angle));
     await page.clock.fastForward(2000);
-    await expect(page.locator('#phase')).toContainText('54°');
+    await expect(page.locator('#phase')).toContainText('60°');
     await page.mouse.up();
     await page.clock.fastForward(600);
     if (!i) await page.screenshot({ path: info.outputPath('arc.png') });
     await page.clock.fastForward(2500);
     await expect(page.locator('#phase')).toHaveText('+1,000 pts');
-    await page.click('#action');
+    await play(page);
   }
   await expect(page.locator('#score')).toContainText('5,000');
   await page.reload();
@@ -79,7 +82,7 @@ test('touch steering is speed limited and a touch release launches the basketbal
   });
   await open(page, 'fishin');
   await page.tap('#mode');
-  await page.tap('#action');
+  await play(page, '#action', true);
   await page.clock.fastForward(550);
   await page.locator('#field').tap({ position: { x: 10, y: 140 } });
   await page.clock.fastForward(200);
@@ -89,6 +92,7 @@ test('touch steering is speed limited and a touch release launches the basketbal
   await page.goto('/games/hoop-shot/');
   await expect(page.locator('#round')).toContainText('1 /');
   await page.tap('#mode');
+  await play(page, '#action', true);
   await expect(page).toHaveURL(/games\/swish\/$/);
   await page.locator('#field').tap({ position: { x: 140, y: 55 } });
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'ready');
@@ -112,6 +116,7 @@ test('touch steering is speed limited and a touch release launches the basketbal
 });
 test('Swish keyboard controls adjust, cancel and release without a timer', async ({ page }) => {
   await open(page, 'swish');
+  await play(page);
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#phase')).toHaveText('55° · 1%');

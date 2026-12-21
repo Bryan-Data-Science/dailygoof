@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as cat from '../src/games/cat-burglar/simulation.ts';
+import * as wave from '../src/games/wave-jumper/simulation.ts';
+import * as watch from '../src/games/hypnotize/simulation.ts';
+test('the crane catches the walker at landing, including negative scores', () => {
+  const stages = cat.levels('cats');
+  assert.equal(
+    stages[0]!.walkers.some((w) => w.person),
+    false,
+  );
+  for (const [i, l] of stages.entries()) {
+    assert.equal(
+      l.walkers.some((w) => w.person),
+      i > 0,
+    );
+    assert.equal(
+      l.walkers.some((w) => w.dir === -1),
+      i === 2,
+    );
+    for (const w of l.walkers) {
+      const at = w.crossing + l.cycle - l.fall;
+      if (at >= 12000) continue;
+      assert.equal(cat.sample(l, at + l.fall, [at]).result, undefined);
+      assert.equal(cat.sample(l, l.clock.end, [at]).result?.points, w.person ? -1000 : 1000);
+    }
+    assert.equal(cat.sample(l, l.clock.end, []).result?.points, 0);
+  }
+  const fast = cat.levels('cats', { crane: 125, walk: 150 })[0]!;
+  assert.equal(fast.fall, 800);
+  assert.equal(fast.speed, 171);
+});
+test('a correctly timed jump clears every wave in all three 10-second levels', () => {
+  for (let day = 0; day < 60; day++) {
+    const levels = wave.levels(String(day));
+    for (const l of levels) {
+      const taps = l.arrivals.map((t) => t - wave.jumpTime / 2);
+      assert.ok(taps.every((at, i) => !i || at - taps[i - 1]! >= wave.jumpTime));
+      assert.equal(wave.sample(l, 9999, taps).result, undefined);
+      assert.equal(wave.sample(l, 10000, taps).result?.points, 1000);
+      assert.equal(wave.sample(l, 10000, taps.slice(1)).result?.outcome, 'SPLASH!');
+    }
+  }
+});
+test('the watch crosses at the scoring time and stops on a miss or 100', () => {
+  const [l] = watch.levels('one');
+  assert.ok(l);
+  assert.notEqual(l.interval, watch.levels('two')[0]!.interval);
+  const taps = Array.from({ length: 100 }, (_, i) => l.first + i * l.interval);
+  for (const t of taps) assert.ok(Math.abs(watch.angle(l, t)) < 0.0001);
+  assert.equal(watch.sample(l, l.clock.end, taps).result?.points, 100);
+  assert.equal(watch.sample(l, l.clock.end, taps.slice(0, 17)).result?.points, 17);
+  assert.equal(watch.sample(l, l.first + 140, [l.first, l.first + 140]).result?.points, 1);
+});

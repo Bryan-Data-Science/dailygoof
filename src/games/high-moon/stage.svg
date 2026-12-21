@@ -45,7 +45,27 @@
  </g>
  <g data-depth="1280"><use href="#fir" transform="translate(48 309) scale(.93)"/><use href="#fir" transform="translate(765 334) scale(-1 1)"/>
  <use href="#lantern" transform="translate(348 272) scale(.51)"/><use href="#lantern" transform="translate(560 383) scale(.83)"/>
- <use href="#lantern" transform="translate(92 462) scale(.95)"/>
  </g>
  <use href="#bug" x="212" y="322"/><use href="#bug" x="238" y="304"/><use href="#bug" x="563" y="293"/>
 </g>
+<defs>
+ <g id="oak" stroke="#1a1632" stroke-width="5">
+  <path fill="url(#trunk)" d="M-32 36V-183L-76-255L-59-269L-25-225L-17-314H26L28-182L72-220L83-202L31-139L32 31L65 62L15 55L4 69L-17 57L-62 61Z"/>
+  <path d="M-18-170V30L-29 46M4-188L14-71L8-25M22-107V31L35 47" stroke="#2e1b39" stroke-width="6"/>
+  <ellipse cy="-72" rx="8" ry="16" fill="#3e263a"/>
+  <path fill="url(#needles)" d="M-45-226Q-96-210-92-257Q-112-285-64-302Q-61-349-7-346Q30-367 62-318Q105-319 96-268Q124-216 63-214Q42-179-3-206Q-41-192-45-226"/>
+  <path d="M-72-266Q-36-259-25-295Q4-275 38-294Q36-256 75-261" stroke="#408080" stroke-width="12"/>
+ </g>
+ <g id="leaves" fill="#266758" stroke="#172035" stroke-width="4">
+  <path d="M-62 23V-34Q-65-85-97-57Q-118-64-117-24Q-142 11-95 23Z"/>
+  <path d="M-104-32q18-17 26 2m-18 20 12 5" stroke="#6abb8b" stroke-width="6"/>
+ </g>
+</defs>
+<defs>
+ <g id="thicket" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-91 32Q-130-39-81-56Q-80-99-35-90Q-8-125 23-89Q73-109 80-56Q128-30 86 34Z" fill="#245954" stroke="#131b35" stroke-width="5"/>
+  <path d="M-77-52Q-78-95-36-84Q-10-120 26-82Q63-100 75-55" stroke="#60ac8b" stroke-width="8"/>
+  <path d="M-42-51Q-31-73-10-63Q20-80 41-46M-61-32Q-38-41-29-23M12-33Q38-53 51-27" stroke="#163e46" stroke-width="12"/>
+  <path d="M-54-67h2M34-68h1M24-56h1" stroke="#ff7a77" stroke-width="8"/>
+ </g>
+</defs>

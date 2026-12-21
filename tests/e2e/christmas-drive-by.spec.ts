@@ -1,3 +1,4 @@
+import { play } from './launch.ts';
 import { test, expect, type Page } from '@playwright/test';
 import {
   levels,
@@ -5,7 +6,7 @@ import {
   predict,
   type Level,
 } from '../../src/games/christmas-drive-by/simulation.ts';
-const route = levels('christmas-drive-by:2026-12-24:v1');
+const route = levels('christmas-drive-by:2026-12-24:v2');
 async function open(page: Page) {
   const t = Date.parse('2026-12-24T12:00Z');
   await page.clock.install({ time: t - 10000 });
@@ -23,7 +24,7 @@ test('thirty timed deliveries by mouse and Space persist across reload', async (
   await page.click('#audio');
   await page.screenshot({ path: info.outputPath('ready.png') });
   for (const [round, level] of route.entries()) {
-    await page.click('#action');
+    await play(page);
     const rect = (await page.locator('#field').boundingBox())!;
     let t = 0;
     for (let i = 0; i < 10; i++) {
@@ -40,7 +41,7 @@ test('thirty timed deliveries by mouse and Space persist across reload', async (
     }
     await page.clock.fastForward(level.clock.end - t + 40);
     await expect(page.locator('#round-points')).toHaveText('1,000 pts');
-    await page.click('#action');
+    await play(page);
   }
   await expect(page.locator('#score')).toHaveText('3,000');
   await page.reload();
@@ -62,15 +63,15 @@ test('phone touch, missed delivery feedback and isolated practice settings', asy
   await page.locator('#speed').press('Home');
   await expect(page.locator('#value-speed')).toHaveText('65');
   await page.tap('#mode');
-  await page.tap('#action');
+  await play(page, '#action', true);
   await page.clock.fastForward(200);
   await page.tap('#field');
-  await page.clock.fastForward(700);
+  await page.clock.fastForward(990);
   await expect(page.locator('#delivery-0 .call')).toHaveText('Early');
   await page.tap('#field');
-  await page.clock.fastForward(center(route[0]!, 1) - 900);
+  await page.clock.fastForward(center(route[0]!, 1) - 1190);
   await page.tap('#field');
-  await page.clock.fastForward(740);
+  await page.clock.fastForward(960);
   await expect(page.locator('#delivery-0 .call')).toBeHidden();
   await expect(page.locator('#delivery-1 .call')).toBeVisible();
   await expect(page.locator('#total')).toHaveText('100');

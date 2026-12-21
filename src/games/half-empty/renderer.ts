@@ -168,6 +168,7 @@ export function renderer() {
                 (r.distance === 1 ? 'point' : 'points') +
                 (r.amount < r.capacity / 2 ? ' under' : ' over'));
     get('#action span').textContent = p.rounds.length === 3 ? 'See results' : 'Next round';
+    get('.controls').append(action);
     action.hidden = false;
   }
   return { board, fieldEl, ready, draw, reveal };

@@ -1,7 +1,7 @@
 export const hoopShot = {
   id: 'hoop-shot',
   name: 'Swish',
-  version: 1,
+  version: 2,
   route: '/games/swish/',
   available: true,
   rounds: 5,
@@ -9,6 +9,7 @@ export const hoopShot = {
   maxPoints: 1000,
   duration: '30 sec',
   thumbnail: '/games/hoop-shot/poster.webp',
+  briefing: 'Drag to aim • Release to shoot',
   description: 'Drag to aim, set your power and lob the ball through the hoop.',
   instructions: [
     {

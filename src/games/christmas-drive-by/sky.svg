@@ -34,7 +34,7 @@
    <path d="M10 40h8M32 40h8M93 65h8M178 36h8M237 59h7M280 29h7M303 29h7M365 54h7" stroke="#ffdc91" stroke-width="10" stroke-linecap="butt"/>
   </g>
  </defs>
- <rect width="800" height="520" fill="url(#polar)"/>
+ <rect y="-180" width="800" height="755" fill="url(#polar)"/>
  <path d="M-70 58Q136 184 347 67T840 106L800 0H0Z" fill="url(#aurora)"/>
  <path d="M-50 166Q50 198 344 101T858 129L800 0H0Z" fill="url(#aurora)" opacity=".54"/>
  <rect width="800" height="324" fill="url(#starlight)"/>

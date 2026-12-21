@@ -1,3 +1,4 @@
+import { play } from './launch.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { pitches, windup } from '../../src/games/homerundle/simulation.ts';
 const day = '2026-06-30';
@@ -13,7 +14,7 @@ async function visit(page: Page) {
 test('a centered swing goes deep and ten pitches complete the daily', async ({ page }, info) => {
   await visit(page);
   await page.screenshot({ path: info.outputPath('diamond.png') });
-  await page.locator('#start').click();
+  await play(page, '#start');
   const box = (await page.locator('#park').boundingBox())!;
   const pitch = lineup[0]!;
   await page.clock.fastForward(windup + pitch.flight);
@@ -56,13 +57,13 @@ test('mobile tuning is isolated and leaving a live daily forfeits one pitch', as
   await page.locator('#box').press('End');
   await expect(page.locator('#value-box')).toHaveText('125');
   await page.screenshot({ path: info.outputPath('practice.png'), fullPage: true });
-  await page.tap('#start');
+  await play(page, '#start', true);
   await page.clock.fastForward(1000);
   await page.tap('#park');
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'feedback');
   await page.tap('#mode');
   await expect(page.locator('#count')).toHaveText('1 / 10');
-  await page.tap('#start');
+  await play(page, '#start', true);
   await page.reload();
   await page.clock.fastForward(4000);
   await expect(page.locator('#count')).toHaveText('2 / 10');
@@ -71,7 +72,7 @@ test('mobile tuning is isolated and leaving a live daily forfeits one pitch', as
 });
 test('a swing on gold reports timing separately from aim', async ({ page }) => {
   await visit(page);
-  await page.locator('#start').click();
+  await play(page, '#start');
   const pitch = lineup[0]!;
   await page.clock.fastForward(windup + pitch.flight - 160);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'contact');

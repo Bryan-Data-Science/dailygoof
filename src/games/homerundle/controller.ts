@@ -1,3 +1,4 @@
+import { launchScreen } from '../../platform/launch.ts';
 import { utcDay, dayNumber } from '../../platform/daily.ts';
 import { browserStore, fresh, start, finish, total } from '../../platform/storage.ts';
 import { numberText } from '../../platform/games.ts';
@@ -25,6 +26,7 @@ export function mount() {
     audio = soundEffects();
   const play = get<HTMLButtonElement>('#start'),
     mode = get<HTMLButtonElement>('#mode');
+  const launch = launchScreen(game, play, mode, get('#sound'), signal);
   const settings = { ...defaults };
   let sound = db.settings().sound,
     practice = false,
@@ -138,10 +140,13 @@ export function mount() {
       : p.rounds.length
         ? 'Resume'
         : 'Play ball';
-    if (done) recap();
-    else {
+    if (done) {
+      launch.close();
+      recap();
+    } else {
       scoreboard();
       view.reset(config(), true);
+      launch.show(practice, p.rounds.length > 0);
     }
   }
   function reset(isPractice: boolean) {
@@ -226,7 +231,7 @@ export function mount() {
       play.blur();
       get('#board').scrollIntoView({ block: 'nearest', behavior: 'instant' });
       resumeMusic();
-      deliver();
+      launch.run(deliver);
     },
     { signal },
   );

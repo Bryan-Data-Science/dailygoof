@@ -39,8 +39,13 @@ export function renderer(aim: Aim) {
   }
   function position(x: number, y: number, spin: number) {
     ball.setAttribute('transform', `translate(${x} ${y}) rotate(${spin})`);
-    above.setAttribute('visibility', y < -16 ? 'visible' : 'hidden');
-    if (y < -16) above.setAttribute('transform', `translate(${x} 0)`);
+    above.setAttribute('visibility', y < -21 || x > 821 || x < -21 ? 'visible' : 'hidden');
+    above.setAttribute(
+      'transform',
+      x > 821 || x < -21
+        ? `translate(${x > 821 ? 800 : 0} ${Math.max(22, y)}) rotate(${x > 821 ? 90 : -90})`
+        : `translate(${x} 0)`,
+    );
     shadow.setAttribute('cx', String(x));
     shadow.setAttribute('opacity', String(0.12 + 0.3 * Math.max(0, y / 463)));
   }

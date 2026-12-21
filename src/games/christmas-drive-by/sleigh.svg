@@ -17,20 +17,20 @@
   <path d="M-81-65L-56-62" stroke="#ffcc37" stroke-width="7"/>
   <use href="#parcel" transform="translate(-91 -50) rotate(-20) scale(.82)"/>
   <!-- Santa -->
-  <path d="M-48-18Q-48-59-2-60Q17-62 32-49L46-59L57-43L19-20Z" fill="#d81938"/>
-  <path d="M41-61L48-76Q57-83 62-75L65-66Q76-64 65-53L55-46" fill="#278168"/>
-  <path d="M40-65L61-50L54-39L32-54Z" fill="white"/>
-  <path d="M-47-60Q-57-80-29-88L6-87Q33-83 26-62Q43-53 31-40Q34-25 16-25Q6-9-11-21Q-26-17-33-32Q-54-29-49-47Q-60-54-47-60" fill="#fffdf2"/>
-  <path d="M-34-63Q-31-86-5-86Q23-84 24-62L20-48H-26Z" fill="#ffbc89" stroke-width="3"/>
-  <path d="M-35-58Q-47-69-47-56Q-42-46-32-50" fill="#ff9663" stroke-width="3"/>
-  <path d="M-41-78Q-49-100-27-103Q4-112 22-83L-14-75L-44-83L-61-66Q-65-90-41-98" fill="#f02b43"/>
-  <path d="M-44-78Q-39-91-20-92L16-87Q32-85 24-70L-28-73Q-43-62-44-78" fill="#fffdf2"/>
-  <circle cx="-60" cy="-69" r="11" fill="#fffdf2"/>
-  <path d="M-17-64V-61M11-64V-61" stroke-width="6"/>
-  <path d="M-26-56h6M15-56h4" stroke="#ed6a5f" stroke-width="5"/>
-  <path d="M-12-46Q0-21 13-46Z" fill="#ad293e" stroke-width="3"/>
-  <path d="M0-55Q-11-57-19-48L-26-47Q-21-35 0-44Q16-34 25-46Q20-46 15-52Q8-58 0-55" fill="white" stroke-width="2.6"/>
-  <ellipse cy="-54" rx="9" ry="6" fill="#ff8461" stroke-width="2.5"/>
+  <path d="M-46-20Q-50-75-4-78Q24-79 36-60L54-74L64-53L34-26Z" fill="#e72d3e"/>
+  <path d="M42-74Q39-103 51-95L58-107Q77-111 76-89L63-66Z" fill="#198965"/>
+  <path d="M37-75L46-85L71-70L62-57Z" fill="#fff9eb"/>
+  <path d="M-43-89Q-52-145-3-140Q25-137 31-102L-27-95L-58-116Z" fill="#f73a48"/>
+  <circle cx="-57" cy="-114" r="12" fill="#fffcf0"/>
+  <path d="M-36-87Q-46-68-34-60Q-25-47-6-45Q6-36 24-48Q44-56 32-88" fill="#fffdf0"/>
+  <ellipse cy="-88" rx="34" ry="29" fill="#ffc092"/>
+  <path d="M-36-94Q-54-112-29-117Q1-125 31-114Q44-109 34-96Q-6-107-36-94Z" fill="#fffef5"/>
+  <path d="M-12-89v3m31-3v3" stroke-width="6"/>
+  <path d="M-24-80h6m41 0h4" stroke="#ff8667" stroke-width="5"/>
+  <path d="M-33-80Q-54-81-39-60Q-40-46-24-46Q-7-26 10-40Q33-40 34-58Q43-67 32-79Q0-57-33-80Z" fill="#fffdf0"/>
+  <path d="M-4-69Q5-51 16-69Z" fill="#9f2740" stroke-width="3"/>
+  <path d="M5-80Q-10-84-24-69Q-11-62 5-72Q18-62 31-69Q19-82 5-80" stroke-width="2.6" fill="white"/>
+  <ellipse cx="5" cy="-80" rx="9" ry="6" fill="#ff855f" stroke-width="2.4"/>
   <!-- Carved red sleigh -->
   <path d="M-111-49Q-107-61-85-58Q-54-56-43-37L46-36Q45-60 68-56Q87-53 83-38L70-38L60-13H-69Q-88-15-95-46Z" fill="#d91b40"/>
   <path d="M-85-43L-66-22H45L53-33H-49L-66-45Z" fill="#fd4951" stroke="none"/>
@@ -50,7 +50,7 @@
   <path d="M34-34Q44-53 67-45Q68-22 45-26Q37-28 34-34" fill="#ffdbab" stroke="none"/>
   <path d="M39-50v3" stroke-width="7"/>
   <path d="M43-38Q48-31 55-36" stroke-width="3"/>
-  <circle cx="66" cy="-48" r="10" fill="#fc3947"/><circle cx="63" cy="-52" r="3" fill="white" stroke="none"/>
+  <circle cx="66" cy="-48" r="10" fill="currentColor"/><circle cx="63" cy="-52" r="3" fill="white" stroke="none"/>
   <path d="M-18-15h1M-6-13h1" stroke="#ffdda0" stroke-width="6"/>
  </g>
  <g id="hoof" stroke-linecap="round">

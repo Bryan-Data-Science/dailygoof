@@ -187,3 +187,31 @@ for fishing in (True,False):
                 note(start+[0,.75,1.5,2.75][i],chord[j]+12,.24 if i!=3 else .7,69,2)
     if fishing:render('fishin',116,64,[32,24,114])
     else:render('hoop-shot',98,64,[33,4,26])
+
+# Cat Burglar, a tiptoeing pizzicato line answered by a low reed.
+for bar,root in enumerate([45,45,50,52,45,48,47,40]):
+    start=bar*4
+    for i,pitch in enumerate([0,7,12,7]):
+        note(start+i,root+pitch,.34,80,1)
+    for i,pitch in enumerate([12,15,19,18,19,15] if bar%2==0 else [19,18,15,14,12,7]):
+        note(start+[0,.75,1.25,2,2.5,3.5][i],root+pitch,.29,86)
+    note(start+1.5,root+3,.31,65,2)
+    note(start+3,root+7,.31,65,2)
+render('cat-burglar',112,32,[45,32,71])
+
+# Wave Jumper, bright steel drums over offbeat guitar.
+for bar,root in enumerate([48,53,48,55,48,53,55,48]):
+    start=bar*4
+    for i in range(4):
+        note(start+i,root-12+7*(i%2),.54,84,1)
+        for n in [4,7,12]:note(start+i+.5,root+n,.28,66,2)
+    for i,n in enumerate(([16,19,21,19,16,12],[12,14,16,19,14,12])[bar%2]):
+        note(start+[0,.5,1.25,2,2.75,3.5][i],root+n,.34,82)
+render('wave-jumper',124,32,[114,33,24])
+
+# Hypnotize, long overlapping chords without a competing rhythmic pulse.
+for bar,root in enumerate([50,46,48,45,50,53,48,45]):
+    for i,n in enumerate([0,7,15 if root==50 else 16,24]):
+        note(bar*4+i*.16,root+n,3.4,55,1)
+    note(bar*4+.25,root+19,3,56)
+render('hypnotize',69,32,[10,89])

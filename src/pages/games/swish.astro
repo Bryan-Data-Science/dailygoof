@@ -48,7 +48,7 @@ import Court from '../../games/hoop-shot/court.svg?raw';
       <circle id="cancel" r={cancelRadius} fill="#231a39" fill-opacity=".55" />
     </g>
     <g id="ball">
-      <use href="#orange" />
+      <use href="#orange" transform="scale(1.3125)" />
     </g>
     <g id="net">
       <path d="M-45 2L-29 67H29L45 2Z" fill="#fffdf2" opacity=".16" />
@@ -94,8 +94,8 @@ import Court from '../../games/hoop-shot/court.svg?raw';
     />
   </svg>
   <Fragment slot="scoring">
-    A basket earns 1,000 points, whether it goes straight in, rattles off the rim or banks off the
-    glass. Misses score zero. Make all five for 5,000 points.
+    A clean swish earns 1,000 points. Bank it off the glass for 750. Any basket that touches the rim
+    earns 500, even after a bank. Misses score zero.
   </Fragment>
 </ArcadeGame>
 <style>

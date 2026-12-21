@@ -1,0 +1,26 @@
+<defs>
+<linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#795bbc"/><stop offset=".53" stop-color="#ff8793"/><stop offset="1" stop-color="#ffdc82"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#4ce4dc"/><stop offset="1" stop-color="#006baf"/></linearGradient>
+<g id="breaker" stroke="#15385f" stroke-width="4">
+<path d="M-125 66Q-86 41-64-14T-22-61Q-52-81-60-47Q-87-117 4-96C77-79 63 34 183 85L179 160H-125" fill="url(#blue)"/>
+<path d="M-59-43Q-83-94-27-99Q26-109 49-54Q28-36 18-57Q5-35-7-57Q-24-42-25-63Q-52-79-59-43Z" fill="#f9fff1"/>
+<path d="M-7-32Q-23-20-34 18M8-21Q31 20 63 29" stroke="#95fff2" stroke-width="8"/>
+<path d="M-80-77l-15-5m24-13-7-10m22-4-2-7" stroke="white" stroke-width="6"/></g>
+<g id="jumper" stroke="#16213d" stroke-width="10"><circle cy="-82" r="17" fill="#16213d"/><path d="M0-64v34"/><path id="arms" d="M-23-44 0-58 24-41"/><path id="legs" d="M-15 0 0-33 14 0"/><path d="M-18-88h36m-36 0-18-7" stroke="#ff533b" stroke-width="7"/></g>
+</defs>
+<rect width="800" height="345" fill="url(#sunset)"/>
+<circle cx="550" cy="258" r="135" fill="#ffde76" opacity=".35"/><circle cx="550" cy="258" r="108" fill="#fff7ba"/>
+<path d="M0 148h317l-66-11q-48-71-100-19-41-24-65 10L0 136M580 102h220V66q-83-32-119 18Z" fill="#ffd1ba" opacity=".8"/>
+<path d="M311 98q15-5 25 10 8-18 23-19m58 67q12-4 21 8 10-17 21-15M360 64q10-7 19 4 4-11 15-11" stroke="#523e67" stroke-width="5"/>
+<path d="M0 320V194l54 7 79 79 78-9 39 30 83 17 298-8 55-38 43 7 71-80v124Z" fill="#784f7c"/>
+<path d="M0 252l96 35 47-4 80 42h452l125-64v78H0Z" fill="#453561"/>
+<rect y="319" width="800" height="261" fill="url(#blue)"/>
+<path d="M438 326h213m-170 11h123m-181 12h140m35 0h52m-131 15h102m-173 15h86" stroke="#ffffd3" stroke-width="6"/>
+<path d="M0 378q72-28 144 0t144 0 144 0 144 0 144 0 144 0" stroke="#13b0c7" stroke-width="11"/>
+<path d="M74 496l47-88 52-28h86l62 63 15 62Z" stroke="#232748" fill="#48445d" stroke-width="7"/>
+<path d="M121 411l52-27h82l-47 25-22 60-89 6Z" fill="#817282"/><path d="M211 409l45-23 23 24Z" fill="#c09189"/>
+<use id="surfer" href="#jumper" x="210" y="379"/>
+<g id="surf"/>
+<path d="M-9 461q58-32 116 0t116 0 116 0 116 0 116 0 116 0 116 0v134H-9Z" fill="#0276b8" stroke="#baffef" stroke-width="14"/>
+<path d="M0 510q55-26 110 0t110 0 110 0 110 0 110 0 110 0 110 0 110 0v90H0Z" fill="#074d91"/>
+<path d="M60 540l55 3m305-49h47m-134 62h94m239-31h53" stroke="#49d2e6" stroke-width="7"/>

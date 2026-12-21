@@ -2,7 +2,7 @@ import { randomSequence } from '../../platform/daily.ts';
 
 export const defaults = { range: 210 };
 export const origin = { x: 101, y: 401 };
-export const radius = 16,
+export const radius = 21,
   rim = 46,
   board = 65,
   gravity = 755;
@@ -19,7 +19,7 @@ export function levels(seed: string, s = defaults): Level[] {
     // Make the change in elevation noticeable even on narrow screens.
     if (Math.abs(y - lastY) < 12) y += y > baseline - 34 ? -24 : 24;
     lastY = y;
-    return { x, y, range: s.range, clock: { end: 3200 } };
+    return { x, y, range: s.range, clock: { end: 10200 } };
   });
 }
 export const clampAngle = (angle: number) => Math.min(90, Math.max(0, angle));
@@ -53,7 +53,7 @@ export function throwBall(l: Level, angle: number, strength: number) {
   let madeAt: number | undefined;
   let bounced = false;
   // Integrate at a fixed rate so fast throws cannot tunnel through the hoop.
-  for (let i = 1; i <= 720; i++) {
+  for (let i = 1; ; i++) {
     const prevX = x,
       prevY = y;
     x += vx * dt;
@@ -77,6 +77,8 @@ export function throwBall(l: Level, angle: number, strength: number) {
           dy = y - l.y;
         const d = Math.hypot(dx, dy);
         const approach = (vx * dx + vy * dy) / d;
+        // A perfectly balanced contact can otherwise bounce in place forever.
+        // After repeated tiny rebounds let the ball roll off toward the nearer side.
         if (d < radius + 3 && approach < 0) {
           rimmed = true;
           audio.push(i);
@@ -84,6 +86,7 @@ export function throwBall(l: Level, angle: number, strength: number) {
           y += ((radius + 3 - d) * dy) / d;
           vx -= (1.63 * approach * dx) / d;
           vy -= (1.63 * approach * dy) / d;
+          if (Math.abs(vx) < 6 && Math.abs(vy) < 10) vx = dx < 0 ? -12 : 12;
         }
       }
       if (prevY < l.y && y >= l.y) {
@@ -116,13 +119,13 @@ export function throwBall(l: Level, angle: number, strength: number) {
       }
     }
     path.push({ x, y });
-    if (x < -30 || x > 830 || (madeAt !== undefined && i - madeAt > 150)) break;
+    if (madeAt !== undefined && i - madeAt > 150) break;
   }
   const outcome = scored
-    ? bank
-      ? 'BANK'
-      : rimmed
-        ? 'IN'
+    ? rimmed
+      ? 'IN'
+      : bank
+        ? 'BANK'
         : 'SWISH'
     : rimmed
       ? 'RIM'

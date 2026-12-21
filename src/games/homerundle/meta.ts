@@ -9,6 +9,7 @@ export const homerundle = {
   maxPoints: 5000,
   duration: '40 sec',
   thumbnail: '/games/homerundle/poster.webp',
+  briefing: 'Aim at the ball • Swing on gold',
   description: 'Ten wild pitches. Time your swing and see how many you can send over the fence!',
   instructions: [
     {

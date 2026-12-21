@@ -13,6 +13,7 @@ export function listen(
   const scene = field.querySelector('svg')!;
   let drag: { id: number; start: Sample } | null = null;
   const ready = () =>
+    !field.inert &&
     !document.querySelector('dialog[open]') &&
     field.closest('[data-phase]')?.getAttribute('data-phase') === 'ready' &&
     !field.closest('[hidden]') &&

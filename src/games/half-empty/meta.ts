@@ -1,13 +1,14 @@
 export const halfEmpty = {
   id: 'half-empty',
   name: 'Half Empty',
-  version: 3,
+  version: 4,
   route: '/games/half-empty/',
   available: true,
   rounds: 3,
   maxPoints: 1000,
   duration: '30 sec',
   thumbnail: '/games/half-empty/poster.webp',
+  briefing: 'Hold to pour • Stop at 50%',
   description: 'Fill the cup halfway. Sounds easy until you see the next cup!',
   instructions: [
     {
