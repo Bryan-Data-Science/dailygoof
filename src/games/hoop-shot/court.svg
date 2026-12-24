@@ -23,7 +23,7 @@
 </defs>
 <path fill="#573c96" d="M0 -152H800V1H0Z"/>
 <path d="M85-32h1M681-111h1M526-76h1M602-31h1M455-120h1M375-46h1M745-42h1" stroke="#ffedbf" stroke-width="4"/>
-<path fill="url(#evening)" d="M0 0H800V444H0Z"/>
+<path fill="url(#evening)" d="M0 -250H800V444H0Z"/>
 <circle cx="246" cy="210" r="109" fill="#ffaf65" opacity=".36"/>
 <circle cx="246" cy="210" r="80" fill="#ffe699"/>
 <path d="M0 124Q40 89 87 117Q130 106 150 132H0M135 89Q158 80 193 86L221 94H125M406 116Q441 93 472 106Q504 65 555 99Q598 84 635 123L440 125M730 60Q752 30 800 55V74H698" fill="#ffc3b0" opacity=".55"/>
@@ -38,7 +38,7 @@
 <path d="M0 345H800V438H0Z" fill="url(#mesh)"/>
 <path d="M0 345H800M16 342V438M170 342V438M320 342V438M475 342V438M631 342V438M781 342V438" stroke="#211f3d" stroke-width="6"/>
 <path d="M0 423H800V451H0" fill="#171d36"/>
-<path d="M0 441H800V520H0Z" fill="url(#court)"/>
+<path d="M0 441H800V770H0Z" fill="url(#court)"/>
 <path d="M0 448H800M200 451L151 520M0 508H800M800 468H557Q481 476 542 487H800" stroke="#ffe3b2" stroke-width="5"/>
 <path d="M420 448Q248 470 410 509" stroke="#ffcc9f" stroke-width="4"/>
 </g>

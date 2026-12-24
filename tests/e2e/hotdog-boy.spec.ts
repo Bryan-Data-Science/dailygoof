@@ -15,7 +15,7 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
 }, info) => {
   await open(page);
   await expect(page.getByRole('navigation', { name: 'Other games' }).getByRole('link')).toHaveCount(
-    10,
+    9,
   );
   await page.screenshot({ path: info.outputPath('ready.png') });
   await page.click('#audio');
@@ -54,7 +54,7 @@ test('a perfect catch, a partial catch, and a drop persist on the daily', async 
   await page.getByRole('link', { name: 'Homerun Derby' }).click();
   await expect(page.locator('#start')).toBeEnabled();
 });
-test('mobile practice uses custom timing without spending a daily attempt', async ({
+test('mobile practice uses default timing without spending a daily attempt', async ({
   browser,
 }, info) => {
   const page = await browser.newPage({
@@ -64,9 +64,7 @@ test('mobile practice uses custom timing without spending a daily attempt', asyn
   });
   await open(page);
   await page.tap('#mode');
-  await page.locator('#variance').press('Home');
-  await page.locator('#speed').press('End');
-  await expect(page.locator('#actual-speed')).toContainText('2600 px/s');
+  await expect(page.locator('input[type=range]')).toHaveCount(0);
   await play(page, '#action', true);
   await page.clock.fastForward(910);
   await page.tap('#field');

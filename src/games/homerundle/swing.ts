@@ -6,11 +6,15 @@ const reach = 330;
 export const contactMs = 120;
 export const swingMs = 830;
 type Pose = { ms: number; grip: Point; angle: number; depth: number };
-export function batTransform({ grip, angle, depth }: Pose) {
+export function batTransform({ grip, angle, depth, ms }: Pose) {
+  // The narrower portrait camera still needs the resting barrel in frame.
+  const offset = ms < 80 || ms >= 625 ? 'var(--stance-offset, 0px)' : '0px';
   return (
-    'translate(' +
+    'translate(calc(' +
     grip.x / 9.6 +
-    'cqw,' +
+    'cqw + ' +
+    offset +
+    '),' +
     grip.y / 9.6 +
     'cqw) rotate(' +
     angle +

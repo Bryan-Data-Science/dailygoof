@@ -1,0 +1,125 @@
+---
+import { modes } from '../platform/modes';
+import Icon from './Icon.astro';
+---
+
+<nav class="modes" aria-label="Daily game modes">
+  {modes.map(({ name, id }, i) => (
+    <a href={'/' + id + '/'} id={id}>
+      <svg
+        viewBox="0 0 72 72"
+        aria-hidden="true"
+        stroke="#251f20"
+        stroke-linejoin="round"
+        stroke-width="3"
+      >
+        {i === 0 ? (
+          <g transform="rotate(-12 36 36)">
+            <path
+              fill="#fff5c2"
+              d="M36 2l7 15 17-9-5 18 15 5-14 11 11 17-21-3-6 14-11-16-21 6 8-16L2 36l16-9-7-18 19 10Z"
+            />
+            <path fill="#ff803a" d="M38 11L19 41h14l-5 20 25-31H38l9-19Z" />
+          </g>
+        ) : (
+          <g transform="rotate(9 36 36)">
+            <path
+              fill="#ffb732"
+              d="M19 21V10l10-2 2 12V5h10l1 15 2-12 10 3-1 12 3-8 9 5-5 20-9 12-27 2-14-14-4-14 9-4 5 10Z"
+            />
+            <path fill="#ffdc52" d="M17 18l40 3-3 21-30 4Z" />
+            <path fill="#ff6e42" d="M24 50l29-3 6 15-38 5Z" />
+            <path fill="#81eafb" d="M38 21l10 10-9 11-11-9Z" />
+          </g>
+        )}
+      </svg>
+      <span>
+        <strong>{name}</strong>
+        <small data-progress>
+          {i === 0 ? '10 games · Final levels' : '30 plays · 750 to advance'}
+        </small>
+      </span>
+      <Icon name="arrow" size={25} />
+    </a>
+  ))}
+</nav>
+<script>
+  import { modes, schedule, standings } from '../platform/modes';
+  import { browserStore } from '../platform/storage';
+  import { utcDay } from '../platform/daily';
+  import { numberText } from '../platform/games';
+  function refreshModes() {
+    for (const { id } of modes) {
+      const el = document.querySelector('#' + id + ' [data-progress]')!;
+      const stages = schedule(id, utcDay());
+      const result = standings(id, stages, browserStore());
+      el.textContent = result.done
+        ? (id === 'gauntlet' ? result.cleared + ' cleared · ' : 'Finished · ') +
+          numberText(result.points) +
+          ' pts'
+        : result.started
+          ? 'Continue · ' + result.scores.length + ' / ' + stages.length
+          : id === 'gauntlet'
+            ? '30 plays · 750 to advance'
+            : '10 games · Final levels';
+    }
+  }
+  refreshModes();
+  for (const event of ['pageshow', 'storage', 'daily-reset'])
+    window.addEventListener(event, refreshModes);
+</script>
+<style>
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 22px 11px 14px;
+    text-align: left;
+    border: var(--border);
+    border-radius: 20px;
+    background: #ffe476;
+    box-shadow: var(--shadow);
+  }
+  a + a {
+    background: #c7b1ff;
+  }
+  a:hover {
+    translate: 0 -2px;
+    box-shadow: 4px 7px var(--ink);
+  }
+  a > svg:first-child {
+    width: clamp(46px, 5vw, 72px);
+    flex: none;
+  }
+  span {
+    flex: 1;
+  }
+  strong {
+    display: block;
+    font: clamp(1.45rem, 2.7vw, 2.15rem)/1.2 var(--display);
+  }
+  small {
+    font-size: 0.95rem;
+    font-weight: 750;
+  }
+  @media (max-width: 710px) {
+    .modes {
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+    a {
+      padding: 8px 14px;
+      border-radius: 14px;
+    }
+    small {
+      font-size: 0.85rem;
+    }
+  }
+</style>

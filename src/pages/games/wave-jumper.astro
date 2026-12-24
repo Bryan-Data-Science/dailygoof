@@ -4,19 +4,7 @@ import { waveJumper as game } from '../../games/wave-jumper/meta';
 import scene from '../../games/wave-jumper/scene.svg?raw';
 ---
 
-<ArcadeGame
-  game={game}
-  title="Wave Jumper daily challenge"
-  hint={game.description}
-  slider="pace"
-  label="Wave speed"
-  min={50}
-  max={150}
-  step={5}
-  value={100}
-  unit="%"
-  start="Start"
->
+<ArcadeGame game={game} title="Wave Jumper daily challenge" hint={game.description} start="Start">
   <svg
     viewBox="0 0 800 580"
     aria-hidden="true"

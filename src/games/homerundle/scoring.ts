@@ -3,7 +3,7 @@ import { ballAt, inWindow, type Pitch, type Point } from './simulation.ts';
 import { homerundle } from './meta.ts';
 
 export const fence = 350;
-export const labels = { home: 'Home run!', hit: 'Fair hit', foul: 'Foul', miss: 'Miss' };
+export const labels = { home: 'Home run!', hit: 'Fair hit', foul: 'Foul · Retry', miss: 'Miss' };
 export interface Result extends Round {
   outcome: keyof typeof labels;
   distance: number;
@@ -11,6 +11,9 @@ export interface Result extends Round {
   angle: number;
 }
 
+function award(distance: number) {
+  return distance >= fence ? homerundle.maxPoints : 250 + distance;
+}
 export function validResult(round: Round): round is Result {
   const r = round as Result;
   return (
@@ -18,13 +21,14 @@ export function validResult(round: Round): round is Result {
     Number.isInteger(r.distance) &&
     r.distance !== null &&
     r.distance >= 0 &&
-    r.distance <= homerundle.maxPoints / 10 &&
+    r.distance <= 500 &&
     Number.isFinite(r.angle) &&
     (r.offset === null || Number.isFinite(r.offset)) &&
     (r.outcome === 'miss' || r.outcome === 'foul'
       ? r.points === 0 && r.distance === 0
       : r.distance > 0 &&
-        r.points === r.distance * (r.distance >= fence ? 10 : 1) &&
+        (r.points === award(r.distance) ||
+          (/:v[12]:/.test(r.id) && r.points === r.distance * (r.distance >= fence ? 10 : 1))) &&
         (r.outcome === 'home') === r.distance >= fence)
   );
 }
@@ -45,7 +49,7 @@ export function score(id: string, pitch: Pitch, elapsed: number, aim: Point | nu
   const angle = timing * 49 + dx * 50;
   if (Math.abs(angle) > 45) return { ...miss, angle, outcome: 'foul' };
   const quality = (1 - timing * timing) * (1 - error * error);
-  const distance = Math.round(20 + (homerundle.maxPoints / 10 - 20) * quality);
+  const distance = Math.round(20 + (500 - 20) * quality);
   const home = distance >= fence;
   return {
     id,
@@ -53,7 +57,7 @@ export function score(id: string, pitch: Pitch, elapsed: number, aim: Point | nu
     angle,
     outcome: home ? 'home' : 'hit',
     distance,
-    points: distance * (home ? 10 : 1),
+    points: award(distance),
   };
 }
 export function summary(rounds: Result[]) {

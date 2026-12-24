@@ -1,0 +1,174 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Reset from '../components/Reset.astro';
+import Feedback from '../components/Feedback.astro';
+import { modes } from '../platform/modes';
+export function getStaticPaths() {
+  return modes.map((mode) => ({ params: { mode: mode.id }, props: { mode } }));
+}
+const { mode } = Astro.props;
+const survival = mode.id === 'gauntlet';
+---
+
+<Shell title={mode.name + ' — Dailygoof'} description={mode.description}>
+  <section id="run" data-mode={mode.id}>
+    <div class="row title">
+      <h1>{mode.name}</h1>
+      <a href="/">All games</a>
+    </div>
+    <div class="status">
+      <strong id="position"></strong>
+      <span id="current"></span>
+      <strong id="points"></strong>
+    </div>
+    <div id="arena"></div>
+    <section id="end" hidden class="panel">
+      <h2 tabindex="-1" id="headline"></h2>
+      <p id="final"></p>
+      <button class="cta" id="send">
+        Share results
+      </button>
+      <p id="note" role="status"></p>
+      <textarea id="copy" aria-label="Copy your score" readonly hidden></textarea>
+    </section>
+    <p id="mission">{mode.description}</p>
+    <Feedback game={mode.name} />
+    <section class="guide">
+      <h2>Today’s lineup</h2>
+      <p>
+        {survival
+          ? 'Play all ten games at level one, then level two, then level three. Earn at least 750 points on each play or your run ends. Your score is plays cleared, with points as the tiebreaker.'
+          : 'Play level three of each game once, in today’s order. Every point counts, including penalties. There’s no elimination.'}
+      </p>
+      <p>
+        {survival
+          ? 'Swish and Homerun Derby give you four attempts in level one, then three each in levels two and three. The whole set counts as one play.'
+          : 'Swish and Homerun Derby give you the last three attempts each.'}{' '}
+        Hypnotize gives you ten crossings worth 100 points each. Leaving during an active attempt
+        counts as a miss. Your standalone scores stay separate.
+      </p>
+      <ol id="lineup"></ol>
+    </section>
+    <Reset />
+  </section>
+</Shell>
+<script>
+  import { mountRun } from '../platform/run';
+  mountRun();
+</script>
+<style>
+  #run {
+    width: min(98%, max(600px, calc((100svh - 175px) * 1.49)));
+    margin: 12px auto 40px;
+  }
+  .title {
+    padding: 0 6px 10px;
+    gap: 8px;
+  }
+  h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+  }
+  a {
+    text-decoration: underline;
+    font-weight: 800;
+  }
+  .status {
+    font: clamp(0.99rem, 2.2vw, 1.3rem) var(--display);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    gap: 4px;
+    padding: 9px 14px;
+    border: var(--border);
+    background: #ffe476;
+    border-radius: 15px;
+    margin-bottom: 6px;
+  }
+  [data-mode='gauntlet'] .status {
+    background: #c7b1ff;
+  }
+  #points,
+  #position {
+    white-space: nowrap;
+  }
+  #arena :global(iframe) {
+    border: 0;
+    display: block;
+    width: 100%;
+    height: 70svh;
+  }
+  #end {
+    text-align: center;
+    padding: 30px 10px;
+    background: var(--card);
+  }
+  #final {
+    font: 1.6rem var(--display);
+    margin: 15px auto;
+  }
+  #copy {
+    width: 85%;
+    height: 8em;
+  }
+  #mission {
+    text-align: center;
+    margin: 12px 8px;
+    font-weight: 750;
+  }
+  .guide {
+    max-width: 860px;
+    margin: 26px auto;
+    padding: 0 10px;
+  }
+  h2 {
+    font-size: 1.9rem;
+  }
+  .guide p {
+    margin: 10px 0;
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr));
+    gap: 8px;
+    padding: 0;
+    margin-top: 18px;
+  }
+  ol :global(li) {
+    border: 2px solid #2e213226;
+    display: flex;
+    align-items: center;
+    font-weight: 800;
+    padding: 5px 9px;
+    gap: 10px;
+    border-radius: 14px;
+    background: var(--card);
+  }
+  ol :global([aria-current]) {
+    border-color: var(--ink);
+    background: #ffe476;
+  }
+  ol :global(img) {
+    width: 55px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  ol :global(b) {
+    margin-left: auto;
+    font-size: 0.94rem;
+    white-space: nowrap;
+  }
+  @media (max-width: 530px) {
+    .status {
+      padding: 7px 6px;
+    }
+    #run {
+      width: 100%;
+    }
+    .status,
+    .title {
+      margin-inline: 3px;
+    }
+  }
+</style>

@@ -42,7 +42,7 @@
  <clipPath id="jug-clip"><use href="#jug-body"/></clipPath>
  <clipPath id="cup-clip"><path id="cup-mask"/></clipPath>
 </defs>
-<rect width="800" height="520" fill="url(#sky)"/>
+<rect y="-250" width="800" height="780" fill="url(#sky)"/>
 <path fill="#fffef0" d="M0 38Q53 22 66 59Q112 50 140 80H0ZM324 121Q346 83 392 88Q438 28 491 71Q518 57 544 86Q593 78 614 121ZM800 130Q759 108 731 156Q687 143 669 185H800Z"/>
 <path d="M0 174Q98 120 209 201T447 199Q668 110 800 230V410H0Z" fill="#bde877"/>
 <path fill="#75ce88" d="M0 185Q49 168 62 222Q132 177 167 247L431 247Q475 200 513 232Q574 184 605 246Q669 177 726 212Q747 167 800 171V412H0Z"/>
@@ -56,7 +56,7 @@
 <use href="#spark" transform="translate(753 57) scale(.79)"/>
 <use href="#spark" transform="translate(720 184) scale(.6)"/>
 <use href="#spark" transform="translate(78 124) scale(.65)"/>
-<path d="M0 364H800V520H0Z" fill="url(#cloth)"/>
+<path d="M0 364H800V770H0Z" fill="url(#cloth)"/>
 <path d="M0 364H800" stroke="#293440" stroke-width="5"/>
 <use href="#sunny" transform="translate(700 96) rotate(-9) scale(.72)"/>
 <!-- Lemonade stand -->

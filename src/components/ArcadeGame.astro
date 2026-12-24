@@ -1,4 +1,5 @@
 ---
+import Feedback from './Feedback.astro';
 import Shell from '../layouts/Shell.astro';
 import Icon from './Icon.astro';
 import RoundResults from './RoundResults.astro';
@@ -10,16 +11,9 @@ interface Props {
   game: Game;
   title: string;
   hint: string;
-  slider: string;
-  label: string;
-  min: number;
-  max: number;
-  value: number;
-  step: number;
-  unit: string;
   start?: string;
 }
-const { game, title, hint, slider, label, min, max, value, step, unit, start } = Astro.props;
+const { game, title, hint, start } = Astro.props;
 ---
 
 <Shell
@@ -84,26 +78,6 @@ const { game, title, hint, slider, label, min, max, value, step, unit, start } =
       </div>
     </section>
     <RoundResults game={game} />
-    <form id="tuning" hidden>
-      <div class="row">
-        <h3>Practice settings</h3>
-        <button id="restore" type="button" class="text-button">
-          Reset defaults
-        </button>
-      </div>
-      <p id="actual-speed"></p>
-      <label for={slider} class="row">
-        {label}
-        <b>
-          <output id={'value-' + slider} for={slider}>
-            {value}
-          </output>
-          {unit}
-        </b>
-      </label>
-      <input type="range" id={slider} name={slider} min={min} max={max} step={step} value={value} />
-      <slot name="extra" />
-    </form>
     <div class="under-game">
       <p id="policy">Leaving or hiding an active round counts as a miss.</p>
       <button class="text-button" id="mode" disabled>
@@ -114,6 +88,7 @@ const { game, title, hint, slider, label, min, max, value, step, unit, start } =
       </button>
     </div>
 
+    <Feedback game={game.name} />
     <Reset />
     <section id="rules" aria-labelledby="rules-title">
       <h2 id="rules-title">How to play {game.name}</h2>
@@ -150,11 +125,6 @@ const { game, title, hint, slider, label, min, max, value, step, unit, start } =
     display: block;
     width: 100%;
     font-family: var(--display);
-  }
-  #tuning input[type='range'] {
-    width: 100%;
-    accent-color: #684697;
-    cursor: pointer;
   }
   #explain {
     font-weight: 750;

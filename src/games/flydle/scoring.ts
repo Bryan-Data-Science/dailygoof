@@ -32,11 +32,13 @@ export function distanceToFly(click: Point, fly: Point, size = sprite.width, lef
   }
   return Math.max(0, distance * scale);
 }
-export const falloff = 162;
-export function points(distance: number | null) {
-  return distance === null
-    ? 0
-    : Math.floor(flydle.maxPoints * Math.exp(-Math.max(0, distance) / falloff));
+// Interpolate from the edge of the visible fly to the outer ring. Past the
+// ring, decay continuously so near misses still beat wild guesses.
+export function points(distance: number | null, edgeDistance = 155) {
+  if (distance === null) return 0;
+  if (distance <= 0) return flydle.maxPoints;
+  if (distance > edgeDistance) return Math.floor(750 * Math.exp((edgeDistance - distance) / 100));
+  return Math.floor(flydle.maxPoints - ((flydle.maxPoints - 750) * distance) / edgeDistance);
 }
 export const symbols = { PERFECT: '🟪', CAUGHT: '🟨', CLOSE: '⬛', MISS: '🟥' };
 export interface Result extends Round {
@@ -65,7 +67,14 @@ export function evaluate(id: string, level: Level, elapsed: number, click: Point
         : radius <= level.closeRadius
           ? 'CLOSE'
           : 'MISS';
-  return { id, elapsed, click, outcome, points: points(distance), distance };
+  return {
+    id,
+    elapsed,
+    click,
+    outcome,
+    points: points(distance, distance + (level.closeRadius - radius)),
+    distance,
+  };
 }
 export function validResult(value: Round): value is Result {
   const { outcome, elapsed, click, distance } = value as Result;

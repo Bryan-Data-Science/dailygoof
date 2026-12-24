@@ -3,7 +3,7 @@ export const highMoon = {
   name: 'High Moon',
   version: 5,
   route: '/games/high-moon/',
-  available: true,
+  available: false,
   rounds: 3,
   maxPoints: 1500,
   duration: '30 sec',

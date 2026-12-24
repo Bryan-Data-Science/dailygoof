@@ -64,7 +64,7 @@ test('mouse capture, keyboard pour, overflow and saved daily results', async ({ 
   await expect(page.locator('#score')).toHaveText(score);
   await expect(page.locator('#played')).toHaveText('1');
 });
-test('phone practice supports a held touch, slider and interrupted daily recovery', async ({
+test('phone practice supports a held touch, and interrupted daily recovery', async ({
   browser,
 }, info) => {
   const page = await browser.newPage({
@@ -74,8 +74,7 @@ test('phone practice supports a held touch, slider and interrupted daily recover
   });
   await open(page);
   await page.tap('#mode');
-  await page.locator('#flow').press('Home');
-  await expect(page.locator('#value-flow')).toHaveText('50');
+  await expect(page.locator('input[type=range]')).toHaveCount(0);
   await play(page, '#action', true);
   const session = await page.context().newCDPSession(page);
   const field = (await page.locator('#field').boundingBox())!;

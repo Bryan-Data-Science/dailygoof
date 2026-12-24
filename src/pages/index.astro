@@ -1,4 +1,5 @@
 ---
+import ModeLinks from '../components/ModeLinks.astro';
 import Shell from '../layouts/Shell.astro';
 import { availableGames } from '../platform/games';
 import Icon from '../components/Icon.astro';
@@ -13,6 +14,7 @@ import Reset from '../components/Reset.astro';
   <section class="home">
     <h1>Today’s {availableGames.length === 1 ? 'game' : 'games'}</h1>
     <p class="intro">Quick little games. A fresh challenge every day.</p>
+    <ModeLinks />
     <div class="games">
       {availableGames.map((game) => (
         <article id={game.id} class="feature panel">

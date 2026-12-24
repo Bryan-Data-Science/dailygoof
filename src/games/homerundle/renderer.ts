@@ -1,7 +1,6 @@
 import { batTransform, rest, contactMs, swingMs, swingPath } from './swing.ts';
 import {
   ballAt,
-  inWindow,
   release,
   box,
   windup,
@@ -100,11 +99,11 @@ export function fieldView() {
   function frame(p: Pitch, t: number) {
     pose(t, p.origin);
     if (t < 0) return;
-    const phase = inWindow(p, t) ? 'contact' : 'flight';
+    const phase = Math.abs(t - p.flight) <= 40 ? 'contact' : 'flight';
     if (board.dataset.phase !== phase) {
       board.dataset.phase = phase;
       cue(
-        phase === 'contact' ? 'In range!' : 'Track the ball',
+        phase === 'contact' ? 'Swing!' : 'Track the ball',
         'Swing as the ball crosses the plate.',
       );
     }

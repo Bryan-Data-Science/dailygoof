@@ -10,7 +10,7 @@
  <path d="M0 0l-23-16M0 0l21-25" stroke-width="7"/><path id="tick" d="M0 8v-45" stroke="#ec573b" stroke-width="3"/><circle r="6" fill="#ffbb2e"/>
  <path d="M-59-29Q-47-55-24-61" stroke="#fffbe0" stroke-width="5"/></g>
 </defs>
-<rect width="800" height="580" fill="url(#violet)"/>
+<rect y="-220" width="800" height="1020" fill="url(#violet)"/>
 <g id="spiral" opacity=".13" transform="translate(400 280)"/>
 <g opacity=".85"><use href="#spark" x="106" y="76"/><use href="#spark" x="292" y="118"/><use href="#spark" x="105" y="350"/><use href="#spark" x="640" y="145"/><use href="#spark" x="570" y="475"/><use href="#spark" x="748" y="410"/><use href="#spark" x="203" y="459"/></g>
 <path d="M118 243A336 336 0 0 0 682 243" stroke="#fff5cf" opacity=".34" stroke-width="4" stroke-dasharray="3 16"/>

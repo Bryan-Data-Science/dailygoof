@@ -8,7 +8,7 @@
 <path d="M-80-77l-15-5m24-13-7-10m22-4-2-7" stroke="white" stroke-width="6"/></g>
 <g id="jumper" stroke="#16213d" stroke-width="10"><circle cy="-82" r="17" fill="#16213d"/><path d="M0-64v34"/><path id="arms" d="M-23-44 0-58 24-41"/><path id="legs" d="M-15 0 0-33 14 0"/><path d="M-18-88h36m-36 0-18-7" stroke="#ff533b" stroke-width="7"/></g>
 </defs>
-<rect width="800" height="345" fill="url(#sunset)"/>
+<rect y="-220" width="800" height="565" fill="url(#sunset)"/>
 <circle cx="550" cy="258" r="135" fill="#ffde76" opacity=".35"/><circle cx="550" cy="258" r="108" fill="#fff7ba"/>
 <path d="M0 148h317l-66-11q-48-71-100-19-41-24-65 10L0 136M580 102h220V66q-83-32-119 18Z" fill="#ffd1ba" opacity=".8"/>
 <path d="M311 98q15-5 25 10 8-18 23-19m58 67q12-4 21 8 10-17 21-15M360 64q10-7 19 4 4-11 15-11" stroke="#523e67" stroke-width="5"/>
@@ -22,5 +22,5 @@
 <use id="surfer" href="#jumper" x="210" y="379"/>
 <g id="surf"/>
 <path d="M-9 461q58-32 116 0t116 0 116 0 116 0 116 0 116 0 116 0v134H-9Z" fill="#0276b8" stroke="#baffef" stroke-width="14"/>
-<path d="M0 510q55-26 110 0t110 0 110 0 110 0 110 0 110 0 110 0 110 0v90H0Z" fill="#074d91"/>
+<rect y="570" width="800" height="230" fill="#074d91"/><path d="M0 510q55-26 110 0t110 0 110 0 110 0 110 0 110 0 110 0 110 0v90H0Z" fill="#074d91"/>
 <path d="M60 540l55 3m305-49h47m-134 62h94m239-31h53" stroke="#49d2e6" stroke-width="7"/>

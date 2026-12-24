@@ -1,27 +1,23 @@
+import { currentStage } from '../../platform/stage.ts';
 import { launchScreen } from '../../platform/launch.ts';
 import { utcDay, dayNumber } from '../../platform/daily.ts';
 import { browserStore, fresh, start, finish, total } from '../../platform/storage.ts';
 import { numberText } from '../../platform/games.ts';
 import { share, shareText } from '../../platform/share.ts';
 import { soundEffects } from '../../platform/sound.ts';
-import { homerundle as game } from './meta.ts';
+import { homerundle as derby } from './meta.ts';
 import { battingInput } from './input.ts';
 import { fieldView, get } from './renderer.ts';
 import { score, labels, summary, validResult, type Result } from './scoring.ts';
-import {
-  center,
-  dailySettings,
-  defaults,
-  pitches,
-  sliders,
-  windup,
-  type Pitch,
-} from './simulation.ts';
+import { center, dailySettings, defaults, pitches, windup, type Pitch } from './simulation.ts';
 
 export function mount() {
   const lifecycle = new AbortController(),
     { signal } = lifecycle;
-  const db = browserStore(),
+  const run = currentStage(derby.id);
+  const game = run?.game ?? derby;
+  const day = () => run?.day ?? utcDay();
+  const db = run?.db ?? browserStore(),
     view = fieldView(),
     audio = soundEffects();
   const play = get<HTMLButtonElement>('#start'),
@@ -32,7 +28,7 @@ export function mount() {
     practice = false,
     loaded = false,
     running = false;
-  let p = fresh<Result>(game, utcDay()),
+  let p = fresh<Result>(game, day()),
     seed = p.challenge;
   let pitch: Pitch | undefined,
     release = 0,
@@ -40,7 +36,8 @@ export function mount() {
     raf = 0,
     timer = 0;
   const config = () => (practice ? settings : dailySettings(seed));
-  const lineup = () => pitches(seed, config());
+  const lineup = () =>
+    pitches(run?.seed ?? seed, config()).slice(run?.offset ?? 0, (run?.offset ?? 0) + game.rounds);
   const resumeMusic = audio.bindMusic(
     signal,
     () => sound && loaded,
@@ -130,7 +127,7 @@ export function mount() {
         ? 'Come back tomorrow for ten more pitches.'
         : 'Leaving mid-pitch counts as a miss.';
     get('#today').hidden = practice || p.day === utcDay();
-    get('#tuning').hidden = !practice;
+
     mode.hidden = false;
     mode.textContent = practice ? 'Back to daily' : 'Try practice';
     mode.disabled = !loaded;
@@ -141,6 +138,10 @@ export function mount() {
         ? 'Resume'
         : 'Play ball';
     if (done) {
+      if (run) {
+        run.advance();
+        return;
+      }
       launch.close();
       recap();
     } else {
@@ -149,10 +150,11 @@ export function mount() {
       launch.show(practice, p.rounds.length > 0);
     }
   }
+  let practiceCount = 0;
   function reset(isPractice: boolean) {
     practice = isPractice;
-    p = fresh<Result>(game, utcDay());
-    seed = practice ? 'practice:' + Math.random() : p.challenge;
+    p = fresh<Result>(game, day());
+    seed = practice ? p.challenge + ':practice:' + ++practiceCount : p.challenge;
     ready();
   }
   function deliver() {
@@ -163,6 +165,11 @@ export function mount() {
       if (p.active || index !== p.rounds.length) return ready();
     }
     if (p.rounds.length === game.rounds) {
+      if (run) {
+        stop();
+        run.advance();
+        return;
+      }
       ready();
       get('#summary').focus();
       return;
@@ -191,10 +198,17 @@ export function mount() {
     const current = pitch;
     pitch = undefined;
     const result = score(p.active, current, t, swung ? aim : null);
-    p = finish(p, result);
+    // A foul ends the animation but keeps the same numbered pitch available.
+    p =
+      result.outcome === 'foul'
+        ? { ...p, active: null, activeUntil: undefined }
+        : finish(p, result);
     persist();
+    run?.update();
     if (leave) return;
     scoreboard();
+    if (result.outcome === 'foul')
+      get('#count').textContent = p.rounds.length + 1 + ' / ' + game.rounds;
     if (sound)
       audio.play(
         ...{ home: [440, 660, 880, 1320], hit: [440, 660], foul: [260, 196], miss: [145] }[
@@ -253,22 +267,6 @@ export function mount() {
     },
     { signal },
   );
-  function tune() {
-    for (const { key } of sliders) {
-      settings[key] = get<HTMLInputElement>('#' + key).valueAsNumber;
-      get('#value-' + key).textContent = String(settings[key]);
-    }
-    if (practice && !running) view.configure(settings);
-  }
-  get('#tuning').addEventListener('input', tune, { signal });
-  get('#restore').addEventListener(
-    'click',
-    () => {
-      get<HTMLFormElement>('#tuning').reset();
-      tune();
-    },
-    { signal },
-  );
   get('#share').addEventListener(
     'click',
     async () => {
@@ -316,7 +314,7 @@ export function mount() {
   window.addEventListener(
     'daily-reset',
     () => {
-      if (practice) return;
+      if (practice || run) return;
       if (!running && !p.rounds.length && !p.active) reset(false);
       else if (!running) get('#today').hidden = false;
     },

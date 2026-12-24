@@ -1,7 +1,7 @@
 ---
 import ArcadeGame from '../../components/ArcadeGame.astro';
 import { fishin as game } from '../../games/fishin/meta';
-import { deepRows } from '../../games/fishin/simulation';
+import { fullRows } from '../../games/fishin/simulation';
 import Sea from '../../games/fishin/sea.svg?raw';
 ---
 
@@ -9,33 +9,26 @@ import Sea from '../../games/fishin/sea.svg?raw';
   game={game}
   title="Cast and catch"
   hint="Steer with your mouse, a finger or the arrow keys."
-  slider="sink"
-  label="Sink speed"
-  min={65}
-  max={135}
-  step={5}
-  value={100}
-  unit="%"
   start="Cast line"
 >
-  <svg viewBox="0 0 800 733" aria-hidden="true" fill="none" stroke-linecap="round">
+  <svg viewBox="0 0 800 875" aria-hidden="true" fill="none" stroke-linecap="round">
     <Fragment set:html={Sea} />
-    {deepRows.map((y, i) => (
+    {fullRows.map((y, i) => (
       <g>
         <path d={`M0 ${y + 35}h800`} stroke="#cfecff" stroke-dasharray="4 15" opacity=".32" />
         <rect y={y - 15} width="55" height="30" rx="7" fill="#12254d" opacity=".8" />
-        <text x="25" y={y + 7} font-size="19" fill="white" text-anchor="middle">
-          {100 + i * 50}
+        <text data-band x="27" y={y + 7} font-size="19" fill="white" text-anchor="middle">
+          {100 + i * 100}
         </text>
       </g>
     ))}
     <defs>
       <clipPath id="water">
-        <rect x="55" y="103" width="745" height="610" />
+        <rect x="55" y="103" width="745" height="752" />
       </clipPath>
     </defs>
     <g clip-path="url(#water)">
-      {Array.from({ length: deepRows.length * 3 }, () => (
+      {Array.from({ length: fullRows.length * 3 }, () => (
         <g class="swimmer">
           <use />
         </g>
@@ -60,8 +53,8 @@ import Sea from '../../games/fishin/sea.svg?raw';
     />
   </svg>
   <Fragment slot="scoring">
-    The eight depth bands pay 100 to 450 points, increasing by 50 per band. A crowned gold fish
-    triples the points in its band. Three deep golden catches earn 4,050 points.
+    Each of the ten bands adds 100 points, from 100 at the surface to 1,000 at the bottom. A crowned
+    gold fish doubles its band’s score, up to 2,000 per cast.
   </Fragment>
 </ArcadeGame>
 <script>

@@ -203,7 +203,9 @@ export function renderer(drops: Drop[]) {
     level.houses.forEach((h, i) => buildHouse(svg('#house-' + i), h));
     move(svg('#previous'), level.houses[0]!.x - 463, 338);
     paint(level, 0, null);
-    phase.textContent = ['Steady', 'Faster', 'Up & down'][p.rounds.length]!;
+    phase.textContent = ['Steady', 'Faster', 'Up & down'][
+      level.wave ? 2 : level.speed > 240 ? 1 : 0
+    ]!;
     get('.scene').append(action);
     get('#action span').textContent = 'Start flight';
     action.hidden = false;
@@ -211,7 +213,7 @@ export function renderer(drops: Drop[]) {
       'Tap to drop a gift before you reach each chimney.',
       'Santa flies faster now. Drop a little earlier.',
       'The sleigh rises and falls. A high drop takes longer.',
-    ][p.rounds.length]!;
+    ][level.wave ? 2 : level.speed > 240 ? 1 : 0]!;
   }
   function draw(level: Level, t: number, sounds: Audio | null) {
     if (board.dataset.phase !== 'running') {

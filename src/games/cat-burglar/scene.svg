@@ -14,11 +14,18 @@
  <g id="sack" fill="#ffa847" stroke="#372338" stroke-width="5"><path d="M-38-14Q-58-40-18-83l-10-23 28 5 28-5-10 23Q58-40 38-14Z"/><path d="M-20-83h40M-8-74l-7 15M8-74l7 15" stroke-width="7"/><rect x="-49" y="-19" width="98" height="18" rx="8" fill="#ffde85"/>
  <g fill="#704044" stroke="none"><ellipse cy="-34" rx="11" ry="8"/><circle cy="-47" r="5"/><circle cy="-42" cx="-12" r="4"/><circle cy="-42" cx="12" r="4"/></g></g>
 </defs>
-<rect width="800" height="580" fill="url(#evening)"/><circle cx="510" cy="171" r="70" fill="#fff6bd"/>
+<rect y="-230" width="800" height="800" fill="url(#evening)"/><rect y="490" width="800" height="310" fill="#43425c"/><circle cx="510" cy="171" r="70" fill="#fff6bd"/>
 <path d="M0 431V210h130v-25h69v84h98v-48h45v140h94v-65h48v-60h105v-85h68v280" fill="#ba9eb7"/><path d="M190 440V316h121v50h66v-92h40v134h45v-56h64v-69h114v157" fill="#9a809e"/>
 <use href="#flat" x="-32" y="96"/><use href="#flat" x="582" y="61"/>
 <g stroke="#422d43" stroke-width="5" fill="#ffbf2b"><path d="M126 87V16h39v71M93 16h340v31H93z"/><path d="M94 17l24 29 25-29 25 29 25-29 25 29 25-29 25 29 25-29 25 29 25-29 25 29 25-29 25 29M126 49l39 36m0-36-39 36" stroke-width="4"/><circle cx="400" cy="38" r="13"/><path id="cable" d="M400 38V90"/></g>
 <path d="M0 428h800v152H0z" fill="#43425c"/><path d="M0 428h800v68H0z" fill="#d9b39f" stroke="#3d3044" stroke-width="5"/><path d="M0 481h800M87 428l-29 53m203-53-13 53m292-53 13 53m152-53 32 53" stroke="#aa7d80" stroke-width="4"/><path d="M0 552h800" stroke="#fdd775" stroke-width="6" stroke-dasharray="70 46"/>
 <ellipse cx="400" cy="463" rx="48" ry="13" fill="#ffe351" stroke="#fff9a9" stroke-width="4"/>
 <g id="street"/>
-<g id="bag"><use href="#sack"/></g>
+<g id="bag"><use id="empty-bag" href="#sack"/>
+<g id="loaded-bag" display="none" stroke="#372338" stroke-width="5">
+<path id="fabric" fill="#ffa847"/>
+<path d="M-18-82l-12-23 30 6 30-6-12 23Z" fill="#ffcc6c"/>
+<path d="M-20-82h40M-8-73l-6 12M8-73l5 10" stroke-width="6"/>
+<path d="M-34-12q34 11 68 0" stroke="#ad5833" stroke-width="3" stroke-dasharray="4 7"/>
+<g fill="#704044" stroke="none"><ellipse cy="-31" rx="11" ry="8"/><circle cy="-45" r="5"/><circle cy="-40" cx="-12" r="4"/><circle cy="-40" cx="12" r="4"/></g>
+</g></g>

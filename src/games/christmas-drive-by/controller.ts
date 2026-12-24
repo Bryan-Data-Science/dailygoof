@@ -20,7 +20,6 @@ export function mount() {
       listen(field, level, started, drops, signal),
     distanceText: recap,
     shareLine: (r) => '🎁 ' + recap(r) + ' · ' + r.points + ' pts',
-    practiceLabel: (_, i) => ['Steady flight', 'Fast flight', 'Climbs and dives'][i]!,
     music: (audio) => audio.track('/games/christmas-drive-by/theme.mp3'),
   });
 }

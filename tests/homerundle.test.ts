@@ -25,12 +25,12 @@ test('daily pitch lineup has six styles and reproducible timing', () => {
 test('distance, fence bonus, fouls, misses and timing', () => {
   for (const p of lineup) {
     const home = score('1', p, p.flight, p.target);
-    assert.equal(home.points, 5000);
+    assert.equal(home.points, 1000);
     assert.ok(validResult(home));
     assert.ok(!validResult({ ...home, points: 500 }));
     const hit = score('1', p, p.flight, { ...p.target, y: p.target.y + 48 });
     assert.equal(hit.outcome, 'hit');
-    assert.equal(hit.points, hit.distance);
+    assert.equal(hit.points, 250 + hit.distance);
     const foul = score('1', p, p.flight, { ...p.target, x: p.target.x + 64 });
     assert.equal(foul.outcome, 'foul');
     assert.equal(foul.points, 0);
@@ -46,7 +46,7 @@ test('distance, fence bonus, fouls, misses and timing', () => {
   }
 });
 
-test('v2 defaults and the gold timing window agree at both edges', () => {
+test('v2 defaults and the contact window agree at both edges', () => {
   const current = pitches('homerundle:2026-06-30:v2');
   assert.deepEqual(
     current.map((p) => p.flight),

@@ -3,6 +3,7 @@ export const defaults = { sink: 100 };
 export const splash = 550;
 export const rows = [154, 225, 296, 367, 438];
 export const deepRows = [...rows, 509, 580, 651];
+export const fullRows = [...deepRows, 722, 793];
 export type Fish = {
   row: number;
   origin: number;
@@ -13,13 +14,20 @@ export type Fish = {
   species: number;
   motion?: 'zigzag' | 'jelly';
 };
-export type Level = { fish: Fish[]; steer: number; rate: number; clock: { end: number } };
+export type Level = {
+  legacy: boolean;
+  fish: Fish[];
+  steer: number;
+  rate: number;
+  clock: { end: number };
+};
 export const water = 102;
 export function levels(seed: string, settings = defaults): Level[] {
   const random = randomSequence(seed);
   const spacious = !/:v[123](?:$|:)/.test(seed);
   const old = /:v1(?:$|:)/.test(seed);
-  const depths = old || /:v2(?:$|:)/.test(seed) ? rows : deepRows;
+  const depths =
+    old || /:v2(?:$|:)/.test(seed) ? rows : /:v[34](?:$|:)/.test(seed) ? deepRows : fullRows;
   const last = depths.length - 1;
   return (old ? [42, 48, 55] : [58, 67, 77]).map((pace, round) => {
     const rate = (pace * settings.sink) / 100;
@@ -70,6 +78,7 @@ export function levels(seed: string, settings = defaults): Level[] {
     }
     return {
       fish,
+      legacy: depths !== fullRows,
       rate,
       steer: old ? 150 : 210,
       clock: { end: Math.ceil(splash + ((depths[last]! + 56 - water) * 1000) / rate) },
@@ -88,7 +97,7 @@ export function swim(f: Fish, t: number) {
   const drift = f.motion === 'jelly' ? 22 * Math.sin(phase) : 0;
   return {
     x: ((((drift + f.origin + f.vx * s + 80) % 960) + 960) % 960) - 80,
-    y: deepRows[f.row]! + bob,
+    y: fullRows[f.row]! + bob,
   };
 }
 export type Catch = { fish: Fish; time: number };
@@ -106,7 +115,7 @@ export function advance(l: Level, line: Line, t: number) {
     line.x += Math.max(-step, Math.min(step, line.aim - line.x));
     line.y = water + (l.rate * (line.t - splash)) / 1000;
     for (const fish of l.fish) {
-      if (Math.abs(deepRows[fish.row]! - line.y) > 55) continue;
+      if (Math.abs(fullRows[fish.row]! - line.y) > 55) continue;
       const { x, y } = swim(fish, line.t);
       if (
         ((line.x - x) / (fish.motion === 'jelly' ? 34 : 39 * fish.size + 6)) ** 2 +

@@ -50,9 +50,7 @@ test('thirty timed deliveries by mouse and Space persist across reload', async (
   await page.goto('/');
   await page.screenshot({ path: info.outputPath('home.png'), fullPage: true });
 });
-test('phone touch, missed delivery feedback and isolated practice settings', async ({
-  browser,
-}, info) => {
+test('phone touch, missed delivery feedback and isolated practice', async ({ browser }, info) => {
   const page = await browser.newPage({
     isMobile: true,
     hasTouch: true,
@@ -60,8 +58,7 @@ test('phone touch, missed delivery feedback and isolated practice settings', asy
   });
   await open(page);
   await page.tap('#mode');
-  await page.locator('#speed').press('Home');
-  await expect(page.locator('#value-speed')).toHaveText('65');
+  await expect(page.locator('input[type=range]')).toHaveCount(0);
   await page.tap('#mode');
   await play(page, '#action', true);
   await page.clock.fastForward(200);

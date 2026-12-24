@@ -1,4 +1,5 @@
 ---
+import { modes } from '../platform/modes';
 import Icon from './Icon.astro';
 import { availableGames } from '../platform/games';
 ---
@@ -37,11 +38,19 @@ import { availableGames } from '../platform/games';
       <ol></ol>
     </section>
   ))}
+  {modes.map(({ id, name }) => (
+    <section id={'stats-' + id}>
+      <h3>{name}</h3>
+      <p class="run-best"></p>
+      <ol></ol>
+    </section>
+  ))}
   <p class="muted">
     Completed daily games on this browser. Your streak counts consecutive days in UTC.
   </p>
 </dialog>
 <script>
+  import { modes, modeHistory } from '../platform/modes';
   import { browserStore } from '../platform/storage';
   import { availableGames, numberText } from '../platform/games';
   import { utcDay, dayNumber } from '../platform/daily';
@@ -68,6 +77,22 @@ import { availableGames } from '../platform/games';
         li.append(strong);
         list.append(li);
       }
+    }
+    for (const { id } of modes) {
+      const { rows, best, streak } = modeHistory(id, utcDay(), db);
+      const section = dialog.querySelector('#stats-' + id)!;
+      const label = (row: (typeof rows)[number]) =>
+        (id === 'gauntlet' ? row.cleared + ' cleared · ' : '') + numberText(row.points) + ' pts';
+      section.querySelector('.run-best')!.textContent = best
+        ? 'Best · ' + label(best) + ' · ' + streak + ' day streak'
+        : 'Finish a run to see your scores here.';
+      section.querySelector('ol')!.replaceChildren(
+        ...rows.slice(0, 7).map((row) => {
+          const item = document.createElement('li');
+          item.textContent = row.day + ' · ' + label(row);
+          return item;
+        }),
+      );
     }
     dialog.showModal();
   });

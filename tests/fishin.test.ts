@@ -6,6 +6,7 @@ import {
   newLine,
   rows,
   deepRows,
+  fullRows,
   swim,
   splash,
   water,
@@ -58,6 +59,7 @@ for (const [version, depths] of [
   [2, rows],
   [3, deepRows],
   [4, deepRows],
+  [5, fullRows],
 ] as const)
   test('v' + version + ' has moving hazards and a route through to gold', () => {
     const last = depths.length - 1;
@@ -67,7 +69,7 @@ for (const [version, depths] of [
         assert.equal(l.rate, [58, 67, 77][round]);
         assert.equal(
           l.fish.filter((f) => f.motion !== 'jelly').length,
-          depths.length * 2 + 1 - (version === 4 ? 4 : 0),
+          depths.length * 2 + 1 - (version === 5 ? 5 : version >= 4 ? 4 : 0),
         );
         const hazards = l.fish.filter((f) => f.motion === 'jelly');
         assert.equal(hazards.length, last);
@@ -77,7 +79,7 @@ for (const [version, depths] of [
         assert.equal(sting.outcome, 'STUNG');
         assert.equal(sting.points, 0);
         assert.ok(validResult(sting));
-        if (version === 4) {
+        if (version >= 4) {
           const idle = newLine();
           advance(l, idle, splash + 1100);
           assert.equal(idle.catch, null);
@@ -96,7 +98,7 @@ for (const [version, depths] of [
         assert.equal(collision.catch?.fish.motion, 'jelly');
         const times = depths.map((y) => splash + ((y - water) * 1000) / l.rate);
         const center = (i: number) => {
-          if (version === 4 && i === 0) return 400;
+          if (version >= 4 && i === 0) return 400;
           const band = l.fish.filter((f) => f.row === i);
           const f = band[band.length === 2 ? 0 : 1]!;
           return f.origin + (f.vx * (times[i]! - splash)) / 1000;
@@ -107,7 +109,7 @@ for (const [version, depths] of [
         for (const [i, t] of times.entries()) {
           const x =
             center(i) +
-            (i === last || (version === 4 && i === 0)
+            (i === last || (version >= 4 && i === 0)
               ? 0
               : i === 0
                 ? center(last) < 400
@@ -122,7 +124,10 @@ for (const [version, depths] of [
           x0 = x;
         }
         advance(l, line, l.clock.end);
-        assert.equal(evaluate('r', l, l.clock.end, line.catch).points, version === 2 ? 900 : 1350);
+        assert.equal(
+          evaluate('r', l, l.clock.end, line.catch).points,
+          version === 2 ? 900 : version === 5 ? 2000 : 1350,
+        );
       }
     }
   });

@@ -1,4 +1,5 @@
 ---
+import Feedback from '../../components/Feedback.astro';
 import Shell from '../../layouts/Shell.astro';
 import Icon from '../../components/Icon.astro';
 import RoundResults from '../../components/RoundResults.astro';
@@ -130,38 +131,6 @@ import '../../games/flydle/game.css';
       </div>
     </section>
     <RoundResults game={game} />
-    <form id="tuning" hidden>
-      <div class="row">
-        <h3>Practice settings</h3>
-        <button id="restore" type="button" class="text-button">
-          Reset defaults
-        </button>
-      </div>
-      <p id="actual-speed"></p>
-      <div class="sliders">
-        {(
-          [
-            ['size', 'Fly width', 24, 84, 1, 75, 'px'],
-            ['speed', 'Round 1 speed', 70, 450, 5, 260, 'px/s'],
-            ['watch', 'Watch time', 1, 8, 0.5, 3, 's'],
-            ['wait', 'Wait time', 0, 6, 0.5, 3, 's'],
-          ] as const
-        ).map(([key, label, min, max, step, value, unit]) => (
-          <label>
-            <span class="row">
-              {label}
-              <b>
-                <output id={'value-' + key} for={key}>
-                  {value}
-                </output>{' '}
-                {unit}
-              </b>
-            </span>
-            <input type="range" id={key} name={key} min={min} max={max} step={step} value={value} />
-          </label>
-        ))}
-      </div>
-    </form>
     <div class="under-game">
       <p id="policy">Leaving or hiding an active round counts as a miss.</p>
       <button class="text-button" id="mode" disabled>
@@ -171,7 +140,7 @@ import '../../games/flydle/game.css';
         Play today’s game
       </button>
     </div>
-    <p class="tune-note">Choose Try practice to adjust fly size, speed and timing.</p>
+    <Feedback game={game.name} />
     <Reset />
     <section id="rules" aria-labelledby="rules-title">
       <h2 id="rules-title">How to play Flydle</h2>
@@ -190,9 +159,9 @@ import '../../games/flydle/game.css';
       <h3>How close can you get?</h3>
       <p>
         Land on the fly for a <b>perfect</b> {numberText(game.maxPoints)} points. Inside the yellow
-        ring, it’s <b>caught</b>. Inside the larger ring, you’re <b>close</b>. Farther out is a{' '}
-        <b>miss</b>. Your red dot marks the tap. The nearer it is to the fly’s body or wings, the
-        higher your score, even on a miss.
+        ring, it’s <b>caught</b>. Inside the larger ring, you’re <b>close</b> for at least 750
+        points. Farther out is a <b>miss</b>. Your red dot marks the tap. The nearer it is to the
+        fly’s body or wings, the higher your score, even on a miss.
       </p>
       <p>
         Distances use the same 800 × 480 kitchen on every screen. You have one try in each of three

@@ -121,6 +121,9 @@ test('zones use center radii, points use nearest hitbox distance and timeout has
     ['PERFECT', 'CAUGHT', 'CLOSE', 'CLOSE', 'MISS'],
   );
   assert.equal(attempt(0).points, 1000);
+  assert.equal(attempt(155).points, 750);
+  assert.ok(attempt(155.01).points < 750);
+  assert.ok(attempt(110).points > 750);
   assert.ok(attempt(60).points > points(60));
   assert.ok(validResult(attempt(0)));
   const timeout = evaluate('r', first, 11000, null);

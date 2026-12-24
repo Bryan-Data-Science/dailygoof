@@ -27,7 +27,6 @@ export function mount() {
       ' · ' +
       r.points +
       ' pts',
-    practiceLabel: (_, i) => 'Round ' + (i + 1) + ' · Lower the pace for longer appearances.',
     music: (audio) => audio.track('/games/high-moon/theme.mp3'),
   });
 }

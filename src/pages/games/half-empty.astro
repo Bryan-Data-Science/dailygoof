@@ -1,4 +1,5 @@
 ---
+import Feedback from '../../components/Feedback.astro';
 import Shell from '../../layouts/Shell.astro';
 import Icon from '../../components/Icon.astro';
 import RoundResults from '../../components/RoundResults.astro';
@@ -73,25 +74,6 @@ import '../../games/half-empty/game.css';
       </div>
     </section>
     <RoundResults game={game} />
-    <form id="tuning" hidden>
-      <div class="row">
-        <h3>Practice settings</h3>
-        <button id="restore" type="button" class="text-button">
-          Reset defaults
-        </button>
-      </div>
-      <p id="actual-speed"></p>
-      <label for="flow" class="row">
-        Flow rate{' '}
-        <b>
-          <output id="value-flow" for="flow">
-            100
-          </output>
-          %
-        </b>
-      </label>
-      <input type="range" id="flow" name="flow" min="50" max="175" step="5" value="100" />
-    </form>
     <div class="under-game">
       <p id="policy">Leaving or hiding an active round counts as a miss.</p>
       <button class="text-button" id="mode" disabled>
@@ -102,6 +84,7 @@ import '../../games/half-empty/game.css';
       </button>
     </div>
 
+    <Feedback game={game.name} />
     <Reset />
     <section id="rules" aria-labelledby="rules-title">
       <h2 id="rules-title">How to play Half Empty</h2>
@@ -121,8 +104,8 @@ import '../../games/half-empty/game.css';
       </p>
       <p>
         Round one picks one of six classic glasses. Round two has four ridged fountain cups. The
-        last round picks one of twelve unusual shapes. Try practice to get a fresh set and adjust
-        the flow without affecting your daily score.
+        last round picks one of twelve unusual shapes. Try practice to play again without affecting
+        your daily score.
       </p>
       <p>
         <a class="text-button" href="#half-empty">

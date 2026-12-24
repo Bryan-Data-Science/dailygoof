@@ -12,7 +12,10 @@ export type Level = { x: number; y: number; range: number; clock: { end: number 
 export function levels(seed: string, s = defaults): Level[] {
   const random = randomSequence(seed);
   let lastY = 0;
-  return [0, 1, 2, 3, 4].map((i) => {
+  // Spread the same playable distance range across ten shots in the daily modes.
+  const count = seed.endsWith(':series') ? 10 : 5;
+  return Array.from({ length: count }, (_, index) => {
+    const i = (index * 4) / (count - 1);
     const x = 505 + 36 * i + Math.round(32 * random());
     const baseline = 305 - i * 21;
     let y = baseline - Math.round(67 * random());

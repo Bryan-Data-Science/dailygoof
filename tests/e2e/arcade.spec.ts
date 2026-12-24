@@ -18,13 +18,13 @@ test('Fishin reels in the first fish on each cast and remembers the total', asyn
     await page.clock.fastForward(900);
     await expect(page.locator('#board')).toHaveAttribute('data-phase', 'playing');
     if (!i) await page.screenshot({ path: info.outputPath('cast.png') });
-    await page.clock.fastForward(11000);
-    await expect(page.locator('#phase')).toHaveText(['+300 pts', '+1,350 pts', '+250 pts'][i]!);
+    await page.clock.fastForward(15000);
+    await expect(page.locator('#phase')).toHaveText(['+500 pts', '+0 pts', '+0 pts'][i]!);
     await play(page);
   }
-  await expect(page.locator('#score')).toContainText('1,900');
+  await expect(page.locator('#score')).toContainText('500');
   await page.reload();
-  await expect(page.locator('#score')).toContainText('1,900');
+  await expect(page.locator('#score')).toContainText('500');
 });
 
 test('Swish aims, cancels, flies and persists five baskets', async ({ page }, info) => {
@@ -37,7 +37,7 @@ test('Swish aims, cancels, flies and persists five baskets', async ({ page }, in
     const move = async (dx: number, dy: number) =>
       page.mouse.move(
         b.x + ((250 + i * 55 + dx) * b.width) / 800,
-        b.y + ((280 + dy) * b.height) / 520,
+        b.y + b.height / 2 + ((20 + dy) * b.width) / 800,
       );
     await move(0, 0);
     await page.mouse.down();

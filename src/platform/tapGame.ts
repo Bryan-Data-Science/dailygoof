@@ -115,7 +115,6 @@ export function mountTapGame<L extends Level, S extends Record<string, number>>(
     },
     distanceText: (r) => r.detail,
     shareLine: (r) => r.outcome + ' · ' + numberText(r.points) + ' pts',
-    practiceLabel: (_, i) => 'Practice · Level ' + (i + 1),
     music: (audio) => audio.track('/games/' + game.id + '/theme.mp3'),
   });
 }

@@ -10,9 +10,9 @@ async function open(page: Page, id: string) {
   await page.clock.pauseAt(t);
   await page.goto('/games/' + id + '/');
   await expect(page.locator('.launch-menu')).toBeVisible();
-  return id + ':2026-06-30:v2';
+  return id + ':2026-06-30:v' + (id === 'hypnotize' ? 3 : 2);
 }
-test('start choices, practice sliders and a negative Cat Burglar score survive the right transitions', async ({
+test('start choices, practice defaults and a negative Cat Burglar score survive the right transitions', async ({
   page,
 }) => {
   const seed = await open(page, 'cat-burglar');
@@ -20,12 +20,7 @@ test('start choices, practice sliders and a negative Cat Burglar score survive t
   await expect(page.locator('dialog[open]')).toContainText('Lead your target');
   await page.keyboard.press('Escape');
   await page.locator('.launch-tools button').nth(1).click();
-  await expect(page.locator('#walk')).toHaveValue('160');
-  await expect(page.locator('#crane')).toHaveValue('125');
-  await page.locator('#walk').press('End');
-  await page.locator('#crane').press('Home');
-  await expect(page.locator('#value-walk')).toHaveText('160');
-  await expect(page.locator('#value-crane')).toHaveText('50');
+  await expect(page.locator('input[type=range]')).toHaveCount(0);
   await page.locator('.launch-tools button').nth(1).click();
   await page.click('#action');
   await expect(page.locator('.briefing')).toContainText('Bag a cat');
@@ -82,13 +77,13 @@ test('Hypnotize counts taps in both directions and stops on a missed crossing', 
   await page.clock.fastForward(40);
   await expect(page.locator('#phase')).toHaveText('2 / 100');
   await page.clock.fastForward(l.interval + 200);
-  await expect(page.locator('#phase')).toHaveText('+2 pts');
+  await expect(page.locator('#phase')).toHaveText('+20 pts');
   await play(page);
-  await expect(page.locator('#score')).toHaveText('2');
+  await expect(page.locator('#score')).toHaveText('20');
   await page.close();
 });
 
-test('all eleven menus stack four centered buttons inside the smallest phone field', async ({
+test('all ten menus stack four centered buttons inside the smallest phone field', async ({
   browser,
 }) => {
   const page = await browser.newPage({
@@ -102,7 +97,6 @@ test('all eleven menus stack four centered buttons inside the smallest phone fie
     'hypnotize',
     'half-empty',
     'swish',
-    'high-moon',
     'homerundle',
     'hotdog-boy',
     'flydle',
@@ -124,4 +118,23 @@ test('all eleven menus stack four centered buttons inside the smallest phone fie
     expect(bottom, game).toBeLessThanOrEqual(box.y + box.height);
   }
   await page.close();
+});
+test('cat and pedestrian catches close fully and the loaded bag moves', async ({ page }) => {
+  const seed = await open(page, 'cat-burglar');
+  for (const [index, level] of cats.levels(seed).slice(0, 2).entries()) {
+    await play(page);
+    const walker = level.walkers.findIndex((w) => w.person === !!index && w.crossing > level.fall);
+    expect(walker).toBeGreaterThanOrEqual(0);
+    await page.clock.fastForward(Math.round(level.walkers[walker]!.crossing - level.fall));
+    await page.click('.drop-key');
+    await page.clock.fastForward(level.fall + 90);
+    await expect(page.locator('#street > g').nth(walker)).toBeHidden();
+    await expect(page.locator('#loaded-bag')).toBeVisible();
+    const fabric = page.locator('#fabric');
+    const shape = await fabric.getAttribute('d');
+    await page.clock.fastForward(110);
+    expect(await fabric.getAttribute('d')).not.toBe(shape);
+    await page.clock.fastForward(700);
+    await expect(page.locator('.tap-call')).toHaveText(index ? 'OOPS!' : 'CAUGHT');
+  }
 });

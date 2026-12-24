@@ -4,41 +4,24 @@ import { levels, position } from '../../src/games/flydle/simulation.ts';
 
 const route = '/games/flydle/';
 const day = '2026-06-30';
-test('practice sliders update size, timing and speed, and cutouts reject taps', async ({
-  page,
-}) => {
+test('practice uses the daily settings and cutouts reject taps', async ({ page }) => {
   await visit(page);
   await step(page, 'Try practice');
-  for (const [key, value] of [
-    ['watch', '1'],
-    ['wait', '0.5'],
-    ['size', '72'],
-    ['speed', '180'],
-  ] as const) {
-    await page.locator('#' + key).evaluate((input: HTMLInputElement, v) => {
-      input.value = v;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    }, value);
-  }
-  await expect(page.locator('#actual-speed')).toContainText('180 px/s');
+  await expect(page.locator('input[type=range]')).toHaveCount(0);
   await play(page);
   const field = (await page.locator('#field').boundingBox())!;
-  expect((await page.locator('#target').boundingBox())!.width / field.width).toBeCloseTo(0.09, 3);
-  await page.clock.fastForward(1100);
-  await expect(page.locator('#board')).toHaveAttribute('data-phase', 'dark');
-  await page.clock.fastForward(550);
+  expect((await page.locator('#target').boundingBox())!.width / field.width).toBeCloseTo(
+    75 / 800,
+    3,
+  );
+  await page.clock.fastForward(6100);
   const cut = (await page.locator('.cut').first().boundingBox())!;
   await page.mouse.click(
-    cut.x + (cut.x > field.x + 1 ? cut.width - 10 : 10),
-    cut.y + (cut.y > field.y + 1 ? cut.height - 10 : 10),
+    cut.x + (cut.x > field.x + 1 ? cut.width - 8 : 8),
+    cut.y + (cut.y > field.y + 1 ? cut.height - 8 : 8),
   );
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'catch');
-  await page.mouse.click(field.x + field.width * 0.53, field.y + field.height * 0.53);
-  if (await page.locator('#feedback').isHidden())
-    await page.mouse.click(field.x + field.width * 0.47, field.y + field.height * 0.47);
-  await expect(page.locator('#action')).toHaveText('Next round');
-  await step(page, 'Reset defaults');
-  await expect(page.locator('#actual-speed')).toContainText('310 px/s');
+  await page.mouse.click(field.x + field.width / 2, field.y + field.height / 2);
   await step(page, 'Next round');
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'track');
 });
@@ -64,7 +47,11 @@ async function catchFly(page: Page, i: number, offset = 0, touch = false) {
   const fly = position(challenge[i]!, 6600);
   const x = box.x + ((fly.x - offset) * box.width) / 800;
   const y = box.y + (fly.y * box.height) / 480;
-  if (touch) await page.touchscreen.tap(x, y);
+  if (touch)
+    await page.touchscreen.tap(
+      box.x + box.width * (1 - fly.y / 480),
+      box.y + (box.height * (fly.x - offset)) / 800,
+    );
   else await page.mouse.click(x, y);
   await expect(page.locator('#board')).toHaveAttribute('data-phase', 'reveal');
 }

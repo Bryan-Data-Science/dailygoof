@@ -11,6 +11,7 @@ export function mount() {
     (_, i) => `<use href="#ray" transform="rotate(${18 * i})"/>`,
   ).join('');
   function paint(l: Level, t: number, taps: number[]) {
+    if (!t) get('#phase').textContent = '0 / ' + l.count;
     watch.setAttribute('transform', `rotate(${angle(l, t)} 400 60)`);
     hand.setAttribute('transform', `rotate(${t * 0.06})`);
     ring.setAttribute(
@@ -26,9 +27,9 @@ export function mount() {
     paint,
     (r) =>
       r.outcome === 'STOP'
-        ? r.points < 100
+        ? r.points < 1000
         : r.outcome === 'PERFECT'
-          ? r.points === 100
+          ? r.points === 1000 || r.points === 100
           : r.outcome === 'MISS' && !r.points,
     { initialPhase: '0 / 100' },
   );

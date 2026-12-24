@@ -1,12 +1,12 @@
 export const homerundle = {
   id: 'homerundle',
   name: 'Homerun Derby',
-  version: 2,
+  version: 3,
   route: '/games/homerundle/',
   available: true,
   rounds: 10,
   roundLabel: 'pitches',
-  maxPoints: 5000,
+  maxPoints: 1000,
   duration: '40 sec',
   thumbnail: '/games/homerundle/poster.webp',
   briefing: 'Aim at the ball • Swing on gold',
@@ -18,11 +18,11 @@ export const homerundle = {
     },
     {
       title: 'Time your swing',
-      text: 'Click, tap or press Space once per pitch. The box turns gold when you can hit. For the most power, time your swing as the ball crosses the plate.',
+      text: 'Click, tap or press Space once per pitch. Gold flashes within 40 ms of the plate. For the most power, time your swing as the ball crosses the plate.',
     },
     {
       title: 'Go deep',
-      text: 'Center the ball in the circle for more distance. Fair hits earn 1 point per foot. Clear the 350 ft fence for 10× points. Fouls and misses score zero.',
+      text: 'Center the ball in the circle for more distance. A hit earns 250 plus its distance in feet. Clear 350 ft for 1,000 points. Fouls replay the pitch. Misses earn zero.',
     },
   ],
 } as const;

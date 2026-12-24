@@ -4,19 +4,7 @@ import { catBurglar as game } from '../../games/cat-burglar/meta';
 import scene from '../../games/cat-burglar/scene.svg?raw';
 ---
 
-<ArcadeGame
-  game={game}
-  title="Cat Burglar daily challenge"
-  hint={game.description}
-  slider="crane"
-  label="Crane speed"
-  min={50}
-  max={150}
-  step={5}
-  value={125}
-  unit="%"
-  start="Start"
->
+<ArcadeGame game={game} title="Cat Burglar daily challenge" hint={game.description} start="Start">
   <svg
     viewBox="0 0 800 580"
     aria-hidden="true"
@@ -26,18 +14,6 @@ import scene from '../../games/cat-burglar/scene.svg?raw';
   >
     <Fragment set:html={scene} />
   </svg>
-  <Fragment slot="extra">
-    <label for="walk" class="row">
-      Walk speed{' '}
-      <b>
-        <output id="value-walk" for="walk">
-          160
-        </output>
-        %
-      </b>
-    </label>
-    <input type="range" id="walk" name="walk" min="50" max="160" step="5" value="160" />
-  </Fragment>
   <Fragment slot="scoring">
     A cat earns 1,000 points. A miss earns zero. A person costs 1,000, even if that takes your total
     below zero.

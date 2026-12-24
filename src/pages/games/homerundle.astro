@@ -1,17 +1,17 @@
 ---
+import Feedback from '../../components/Feedback.astro';
 import Shell from '../../layouts/Shell.astro';
 import Ad from '../../components/Ad.astro';
 import Reset from '../../components/Reset.astro';
 import Icon from '../../components/Icon.astro';
 import { homerundle as game } from '../../games/homerundle/meta';
-import { sliders } from '../../games/homerundle/simulation';
 import pitcher from '../../games/homerundle/pitcher.svg?raw';
 import '../../games/homerundle/game.css';
 ---
 
 <Shell
   title="Homerun Derby — Ten daily pitches | Dailygoof"
-  description="Bat against ten wild pitches in a daily baseball game. Aim for the sweet spot, time your swing and hit home runs for ten times the points."
+  description="Bat against ten wild pitches in a daily baseball game. Aim for the sweet spot, time your swing and hit home runs for 1,000 points."
   image={game.thumbnail}
 >
   <article class="derby" id="homerundle">
@@ -130,31 +130,7 @@ import '../../games/homerundle/game.css';
         Play today’s game
       </button>
     </div>
-    <form id="tuning" hidden>
-      <div class="row">
-        <h2>Practice settings</h2>
-        <button type="button" id="restore" class="text-button">
-          Reset defaults
-        </button>
-      </div>
-      <p>Adjust the next pitch. Timing tolerance applies on either side of the plate.</p>
-      <div class="sliders">
-        {sliders.map(({ key, title, min, max, step, value, unit }) => (
-          <label>
-            <span class="row">
-              {title}
-              <b>
-                <output for={key} id={'value-' + key}>
-                  {value}
-                </output>
-                {unit}
-              </b>
-            </span>
-            <input id={key} type="range" min={min} max={max} step={step} value={value} />
-          </label>
-        ))}
-      </div>
-    </form>
+    <Feedback game={game.name} />
     <Reset />
     <section id="rules">
       <h2>How to play Homerun Derby</h2>
@@ -168,9 +144,10 @@ import '../../games/homerundle/game.css';
       </ol>
       <h3>How to hit a home run</h3>
       <p>
-        Gold means you can make contact. For maximum distance, put the dot in the middle of the ball
-        and swing as it crosses the plate. A perfect swing goes 500 ft. A fair ball needs at least{' '}
-        <b>350 ft</b> for a home run.
+        The box flashes gold within 40 ms of the ideal swing. You can still make contact up to 250
+        ms early or late. For maximum distance, put the dot in the middle of the ball and swing as
+        it crosses the plate. A perfect swing goes 500 ft. A fair ball needs at least <b>350 ft</b>{' '}
+        for a home run.
       </p>
       <p>
         Aim and timing both matter. With the daily settings, a perfectly centered swing 100 ms
@@ -182,8 +159,8 @@ import '../../games/homerundle/game.css';
         wobble.
       </p>
       <p>
-        Everyone sees the same daily lineup. Choose <b>Try practice</b> for unlimited games with
-        adjustable speed, movement, timing, box size and sweet spot.
+        Everyone sees the same daily lineup. Choose <b>Try practice</b> for unlimited games at the
+        same settings.
       </p>
       <a class="text-button" href="#homerundle">
         Back to the diamond ↑

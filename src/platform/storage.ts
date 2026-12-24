@@ -102,7 +102,8 @@ function decode(raw: string, game: Game, day: string): Progress | null {
         typeof r.outcome === 'string' &&
         Number.isInteger(r.points) &&
         r.points >= (game.minPoints ?? 0) &&
-        r.points <= game.maxPoints &&
+        r.points <=
+          (game.id === 'homerundle' && /:v[12]$/.test(p.challenge) ? 5000 : game.maxPoints) &&
         (r.distance === null || (Number.isFinite(r.distance) && r.distance >= 0)),
     )
       ? p

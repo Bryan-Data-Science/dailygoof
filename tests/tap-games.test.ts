@@ -66,7 +66,15 @@ test('the watch crosses at the scoring time and stops on a miss or 100', () => {
   assert.ok(gaps.at(-1)! < gaps[0]! * 0.4);
   assert.ok(taps.length === 100);
   for (const t of taps) assert.ok(Math.abs(watch.angle(l, t)) < 0.0001);
-  assert.equal(watch.sample(l, l.clock.end, taps).result?.points, 100);
-  assert.equal(watch.sample(l, l.clock.end, taps.slice(0, 17)).result?.points, 17);
-  assert.equal(watch.sample(l, l.first + 140, [l.first, l.first + 140]).result?.points, 1);
+  assert.equal(watch.sample(l, l.clock.end, taps).result?.points, 1000);
+  assert.equal(watch.sample(l, l.clock.end, taps.slice(0, 17)).result?.points, 170);
+  assert.equal(watch.sample(l, l.first + 140, [l.first, l.first + 140]).result?.points, 10);
+});
+test('Hypnotize accepts the exact 55 ms edge and rejects a tap 1 ms beyond it', () => {
+  const l = watch.levels('hypnotize:2026-07-05:v3')[0]!;
+  assert.ok(l.interval >= 1000 && l.interval <= 1150);
+  for (const side of [-1, 1]) {
+    assert.equal(watch.sample(l, l.first + 100, [l.first + 55 * side]).phase, '1 / 100');
+    assert.equal(watch.sample(l, l.first + 100, [l.first + 56 * side]).result?.points, 0);
+  }
 });

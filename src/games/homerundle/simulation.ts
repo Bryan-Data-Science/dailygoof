@@ -6,24 +6,8 @@ export const field = { width: 960, height: 600 };
 export const center = { x: 480, y: 375 };
 export const release = { x: 448, y: 185 };
 export const windup = 850;
-export const sliders = [
-  { key: 'speed', title: 'Pitch speed', unit: '%', min: 50, max: 180, step: 5, value: 120 },
-  { key: 'gap', title: 'Time between pitches', unit: ' s', min: 1, max: 6, step: 0.25, value: 2 },
-  { key: 'box', title: 'Box size', unit: '%', min: 65, max: 125, step: 5, value: 75 },
-  { key: 'movement', title: 'Pitch movement', unit: '%', min: 0, max: 175, step: 5, value: 100 },
-  { key: 'radius', title: 'Sweet spot radius', unit: ' px', min: 20, max: 85, step: 5, value: 35 },
-  {
-    key: 'window',
-    title: 'Timing tolerance',
-    unit: ' ms',
-    min: 70,
-    max: 250,
-    step: 10,
-    value: 250,
-  },
-] as const;
-export type Settings = Record<(typeof sliders)[number]['key'], number>;
-export const defaults = Object.fromEntries(sliders.map((s) => [s.key, s.value])) as Settings;
+export const defaults = { speed: 120, gap: 2, box: 75, movement: 100, radius: 35, window: 250 };
+export type Settings = typeof defaults;
 
 export function box(size: number) {
   return { width: 2.6 * size, height: 2 * size };

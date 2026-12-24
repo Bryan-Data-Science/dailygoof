@@ -51,13 +51,15 @@ export function launchScreen(
     overlay.hidden = true;
     delete board.dataset.intro;
   }
+  let resuming = false;
   function show(isPractice: boolean, resume = false) {
     close();
+    resuming = resume;
     field.inert = true;
     board.dataset.intro = 'menu';
     overlay.hidden = menu.hidden = false;
     brief.hidden = true;
-    get('.launch-tools').hidden = resume;
+    get('.launch-tools').hidden = resume || document.documentElement.classList.contains('in-run');
     get('.launch-actions').append(button);
     button.hidden = false;
     button.querySelector('span')!.textContent = resume
@@ -70,7 +72,7 @@ export function launchScreen(
   function run(start: () => void) {
     if (timer !== undefined || button.disabled || document.hidden) return;
     board.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    if (get('.launch-tools').hidden) {
+    if (resuming) {
       close();
       button.hidden = true;
       start();

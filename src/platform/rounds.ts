@@ -1,3 +1,4 @@
+import { currentStage } from './stage.ts';
 import { launchScreen } from './launch.ts';
 import { utcDay, dayNumber } from './daily.ts';
 import { browserStore, finish, fresh, start } from './storage.ts';
@@ -21,7 +22,6 @@ interface TimedGame<L, R extends Round, S extends Record<string, number>, Input>
     ready: (p: Progress<R>, l: L, practice: boolean) => void;
     reveal: (p: Progress<R>, l: L) => void;
   };
-  practiceLabel: (settings: S, i: number) => string;
   draw: (l: L, elapsed: number, sounds: Audio | null) => void;
   listenForCatch: (
     el: HTMLElement,
@@ -44,10 +44,15 @@ export function mountRounds<
   S extends Record<string, number>,
   Input,
 >(config: TimedGame<L, Result, S, Input>) {
-  const { game, defaults, levels, validResult, evaluate, view, listenForCatch } = config;
+  const { validResult, evaluate, view, listenForCatch } = config;
+  const run = currentStage(config.game.id);
+  const game = run?.game ?? config.game;
+  const sessionDay = () => run?.day ?? utcDay();
+  const levels = (seed: string) =>
+    run ? config.levels(run.seed).slice(run.offset, run.offset + game.rounds) : config.levels(seed);
   const controller = new AbortController();
   const { signal } = controller;
-  const db = browserStore(),
+  const db = run?.db ?? browserStore(),
     sounds = soundEffects();
   const mode = get<HTMLButtonElement>('#mode'),
     notice = get('#notice'),
@@ -56,7 +61,8 @@ export function mountRounds<
   const launch = launchScreen(game, action, mode, audio, signal);
   const manual = config.waitForInput;
   function showLaunch() {
-    if (!p.rounds.length) launch.show(practice);
+    if (run) launch.show(false, !!p.rounds.length);
+    else if (!p.rounds.length) launch.show(practice);
     else if (manual) launch.close();
     else launch.show(practice, true);
   }
@@ -64,41 +70,13 @@ export function mountRounds<
     policyText = policy.textContent;
   let sound = db.settings().sound;
   let practice = false;
-  let p = fresh<Result>(game, utcDay());
+  let p = fresh<Result>(game, sessionDay());
   let challenge = levels(p.challenge);
   let started: number | null = null;
   let frame = 0;
   let loaded = false;
   const deadline = () => challenge[p.rounds.length]!.clock.end;
   let practiceCount = 0;
-  const tuning = get<HTMLFormElement>('#tuning');
-  const settings = { ...defaults };
-  let practiceSeed = '';
-  function tune() {
-    if (!practice || (stage !== 'ready' && stage !== 'reveal')) return;
-    for (const key of Object.keys(settings)) {
-      const input = tuning.elements.namedItem(key) as HTMLInputElement;
-      Object.assign(settings, { [key]: input.valueAsNumber });
-      get('#value-' + key).textContent = input.value;
-    }
-    challenge = levels(practiceSeed, settings);
-    get('#actual-speed').textContent = config.practiceLabel(settings, p.rounds.length);
-    if (stage === 'ready') view.ready(p, challenge[p.rounds.length]!, true);
-  }
-  function retune() {
-    const menu = view.board.dataset.intro;
-    tune();
-    if (menu) showLaunch();
-  }
-  tuning.addEventListener('input', retune, { signal });
-  get('#restore').addEventListener(
-    'click',
-    () => {
-      tuning.reset();
-      retune();
-    },
-    { signal },
-  );
   let waiting: number | undefined;
   function clearWait() {
     window.clearTimeout(waiting);
@@ -112,7 +90,7 @@ export function mountRounds<
     () => {
       const index =
         stage === 'reveal' || stage === 'results' ? p.rounds.length - 1 : p.rounds.length;
-      config.music(sounds, index);
+      config.music(sounds, index + (run?.offset ?? 0));
     },
   );
   function updateSound() {
@@ -127,8 +105,6 @@ export function mountRounds<
     get('#challenge').textContent = practice ? 'Practice' : '#' + dayNumber(p.day);
     mode.textContent = practice ? 'Back to daily' : 'Try practice';
     mode.disabled = !loaded;
-    tuning.hidden =
-      !practice || (stage !== 'ready' && !(stage === 'reveal' && p.rounds.length < game.rounds));
     mode.hidden = stage === 'running' || (!practice && stage === 'reveal');
     policy.textContent = practice ? 'Unlimited practice · No daily scores or streaks' : policyText;
     policy.hidden = stage === 'results' && !practice;
@@ -140,8 +116,12 @@ export function mountRounds<
   }
   function ready(continueNow = false) {
     stage = 'ready';
-    if (practice) tune();
-    else view.ready(p, challenge[p.rounds.length]!, false);
+    view.ready(p, challenge[p.rounds.length]!, practice);
+    if (run)
+      get('#round').textContent =
+        game.rounds > 1
+          ? 'Shot ' + (p.rounds.length + 1) + ' / ' + game.rounds
+          : 'Level ' + run.tier;
     if (continueNow) launch.close();
     else showLaunch();
     resumeMusic();
@@ -151,6 +131,10 @@ export function mountRounds<
   function summarize() {
     launch.close();
     stage = 'results';
+    if (run) {
+      run.advance();
+      return;
+    }
     resumeMusic();
     roundResults(game, config.distanceText, p, practice, db.stats(game, p.day));
     refreshControls();
@@ -159,7 +143,7 @@ export function mountRounds<
     clearWait();
     practice = false;
     announce();
-    const record = db.load(game, utcDay());
+    const record = db.load(game, sessionDay());
     if (!record.rounds.every(validResult)) {
       announce('Some saved round details are unreadable. Practice is still available.');
       mode.hidden = false;
@@ -198,8 +182,8 @@ export function mountRounds<
     clearWait();
     announce();
     practice = true;
-    p = fresh<Result>(game, utcDay());
-    practiceSeed = p.challenge + ':practice:' + Date.now() + ':' + ++practiceCount;
+    p = fresh<Result>(game, sessionDay());
+    challenge = levels(p.challenge + ':practice:' + ++practiceCount);
     ready();
   }
   function settle(click: Input | null, elapsed: number) {
@@ -216,10 +200,9 @@ export function mountRounds<
     get('.scene').append(action);
     action.hidden = false;
     pressedAction = false;
-    if (practice && p.rounds.length < game.rounds)
-      get('#actual-speed').textContent = config.practiceLabel(settings, p.rounds.length);
+    const next = run?.update();
     action.querySelector('span')!.textContent =
-      p.rounds.length === game.rounds ? 'See results' : 'Next round';
+      p.rounds.length === game.rounds ? (next ?? 'See results') : run ? 'Next shot' : 'Next round';
     action.focus({ preventScroll: true });
     refreshControls();
     if (sound) {
@@ -264,7 +247,7 @@ export function mountRounds<
     )
       return;
     if (!practice) {
-      if (!p.rounds.length && p.day !== utcDay()) {
+      if (!p.rounds.length && p.day !== sessionDay()) {
         openDaily();
         return;
       }
@@ -313,6 +296,10 @@ export function mountRounds<
         });
       } else if (stage === 'reveal') {
         if (p.rounds.length === game.rounds) {
+          if (run) {
+            run.advance();
+            return;
+          }
           summarize();
           get('#results').scrollIntoView({ block: 'center', behavior: 'instant' });
           get('#summary').focus({ preventScroll: true });
@@ -368,7 +355,7 @@ export function mountRounds<
   window.addEventListener(
     'daily-reset',
     () => {
-      if (practice || p.day === utcDay()) return;
+      if (run || practice || p.day === utcDay()) return;
       if (stage === 'ready' && !p.rounds.length) openDaily();
       else refreshControls();
     },

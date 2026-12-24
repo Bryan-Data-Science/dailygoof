@@ -1,0 +1,153 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  game: string;
+}
+const { game } = Astro.props;
+---
+
+<div class="feedback-area">
+  <button type="button" id="feedback-open" aria-haspopup="dialog">
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 4h16q2 0 2 2v10q0 2-2 2h-8l-6 4v-4H4q-2 0-2-2V6q0-2 2-2Z" />
+      <path d="M6 9h12M6 13h8" />
+    </svg>
+    Give feedback
+  </button>
+</div>
+<dialog id="feedback-box" aria-labelledby="feedback-title">
+  <div class="row">
+    <h2 id="feedback-title">Give feedback</h2>
+    <form method="dialog">
+      <button class="icon" aria-label="Close feedback">
+        <Icon name="close" />
+      </button>
+    </form>
+  </div>
+  <form
+    id="report"
+    action="https://github.com/Bryan-Data-Science/dailygoof/issues/new"
+    target="_blank"
+    data-title={game}
+  >
+    <label>
+      What’s on your mind?
+      <select name="type">
+        <option>Report a bug</option>
+        <option>Suggest a change to this game</option>
+        <option>Suggest a new game</option>
+        <option>General feedback</option>
+      </select>
+    </label>
+    <label>
+      Message about {game}
+      <textarea
+        name="message"
+        rows="5"
+        required
+        maxlength="1200"
+        placeholder="Tell us what happened or share your idea."
+      ></textarea>
+    </label>
+    <p>
+      Review your draft on GitHub before posting. You’ll need a GitHub account. Posts are public, so
+      leave out personal information.
+    </p>
+    <button class="cta" type="submit">
+      Review on GitHub <Icon name="arrow" />
+    </button>
+  </form>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#feedback-box');
+  if (dialog) {
+    const form = dialog.querySelector<HTMLFormElement>('#report')!;
+    document.querySelector('#feedback-open')!.addEventListener('click', () => dialog.showModal());
+    const message = form.querySelector('textarea')!;
+    message.oninput = () => message.setCustomValidity('');
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (!message.value.trim()) {
+        message.setCustomValidity('Please enter your feedback.');
+        message.reportValidity();
+        return;
+      }
+      const url = new URL(form.action);
+      url.searchParams.set(
+        'title',
+        form.dataset.title + ' — ' + form.querySelector('select')!.value,
+      );
+      url.searchParams.set('body', message.value.trim());
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    };
+  }
+</script>
+<style>
+  .feedback-area {
+    display: flex;
+    justify-content: center;
+    margin: 14px auto;
+  }
+  #feedback-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    background: var(--card);
+    border: 2px solid;
+    border-radius: 25px;
+    padding: 8px 17px;
+    box-shadow: 0 2px var(--ink);
+  }
+  #feedback-open:hover {
+    background: var(--yellow);
+  }
+  dialog {
+    width: min(470px, 94%);
+    border: var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--ink);
+    padding: 22px;
+  }
+  dialog::backdrop {
+    background: #24193799;
+  }
+  #report {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+    font-weight: 800;
+  }
+  select,
+  textarea {
+    font:
+      500 1rem/1.4 'DM Sans Variable',
+      sans-serif;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    resize: vertical;
+    background: white;
+    color: var(--ink);
+  }
+  p {
+    font-size: 0.92rem;
+  }
+</style>

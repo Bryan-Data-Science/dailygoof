@@ -21,7 +21,6 @@ export function mount() {
       listen(field, level, start, signal, begin, aim, view.preview),
     distanceText: recap,
     shareLine: (r) => (r.points ? '🏀' : '○') + ' ' + r.outcome + ' · ' + recap(r),
-    practiceLabel: (_, i) => 'Shot ' + (i + 1) + ' · A longer drag gives finer control.',
     music: (audio) => audio.track('/games/hoop-shot/theme.mp3'),
   });
 }

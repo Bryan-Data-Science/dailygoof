@@ -8,6 +8,8 @@ export function renderer(line: Line) {
   const ui = arcadeView(fishin, 'Cast', 'Cast line');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const elements = Array.from(ui.fieldEl.querySelectorAll<SVGGElement>('.swimmer'));
+  const sea = ui.fieldEl.querySelector('svg')!;
+  const tall = matchMedia('(max-width:650px) and (orientation:portrait)');
   const hook = document.querySelector('#hook')!,
     string = document.querySelector('#line')!,
     call = document.querySelector('#catch-label')!;
@@ -22,6 +24,10 @@ export function renderer(line: Line) {
       `M309 12Q${(x + 309) / 2 - 14 * (1 - u)} ${(y + 12) / 2 + 8} ${x} ${y - 12}`,
     );
     hook.setAttribute('transform', `translate(${x} ${y})`);
+    // On a wide field follow the hook down to the final two bands.
+    const top = tall.matches ? 0 : Math.max(0, Math.min(338, y - 287));
+    sea.setAttribute('viewBox', tall.matches ? '0 0 800 875' : `0 ${top} 800 537`);
+    call.setAttribute('y', String(top + 135));
     const caught = line.catch;
     l.fish.forEach((f, i) => {
       const fish = elements[i]!;
@@ -47,7 +53,17 @@ export function renderer(line: Line) {
       );
     });
     paint(l, splash);
-    ui.phase.textContent = 'Gold ×3';
+    ui.phase.textContent = l.legacy ? 'Gold ×3' : 'Gold ×2';
+    ui.fieldEl
+      .querySelectorAll('[data-band]')
+      .forEach(
+        (label, i) =>
+          (label.textContent = l.legacy
+            ? i < 8
+              ? String(100 + 50 * i)
+              : ''
+            : String(100 + 100 * i)),
+      );
     ui.hint.textContent = 'Steer with a finger, mouse or ← →. Avoid the pink jellyfish.';
   }
   function draw(l: Level, t: number, audio: ReturnType<typeof soundEffects> | null) {
@@ -73,7 +89,7 @@ export function renderer(line: Line) {
         : Math.max(0, Math.round((line.y - 83) / 7.1)) + ' m';
     if (ui.phase.textContent !== label) ui.phase.textContent = label;
   }
-  function reveal(p: Progress<Result>) {
+  function reveal(p: Progress<Result>, l: Level) {
     const r = p.rounds.at(-1)!;
     ui.reveal(
       p,
@@ -81,8 +97,8 @@ export function renderer(line: Line) {
         ? (r.gold ? 'Golden catch! ' : 'Caught at ') +
             r.depth +
             ' m · ' +
-            (50 + 5 * r.depth) +
-            (r.gold ? ' × 3' : '') +
+            (l.legacy ? 50 + 5 * r.depth : r.depth * 10) +
+            (r.gold ? (l.legacy ? ' × 3' : ' × 2') : '') +
             ' pts'
         : r.outcome === 'STUNG'
           ? 'Jellyfish sting · 0 pts'
@@ -90,7 +106,9 @@ export function renderer(line: Line) {
     );
     call.textContent = r.depth
       ? r.gold
-        ? 'GOLD ×3'
+        ? l.legacy
+          ? 'GOLD ×3'
+          : 'GOLD ×2'
         : 'CAUGHT'
       : r.outcome === 'STUNG'
         ? 'STUNG!'

@@ -17,8 +17,6 @@ export function mount() {
     draw: view.draw,
     distanceText: timingText,
     shareLine: (r) => symbols[r.outcome] + ' ' + r.outcome + ' · ' + r.points + ' pts',
-    practiceLabel: (s, i) =>
-      'Round ' + (i + 1) + ' · ' + (s.speed + s.step * i) + ' px/s at re-entry',
     music: (sounds) => sounds.track('/games/hotdog-boy/theme.mp3'),
   });
 }

@@ -4,12 +4,12 @@ import Icon from '../../components/Icon.astro';
 import RoundResults from '../../components/RoundResults.astro';
 import Reset from '../../components/Reset.astro';
 import Ad from '../../components/Ad.astro';
-import { highMoon as game } from '../../games/high-moon/meta';
-import Forest from '../../games/high-moon/forest.svg?raw';
-import Targets from '../../games/high-moon/targets.svg?raw';
-import Stage from '../../games/high-moon/stage.svg?raw';
+import { highMoon as game } from './meta';
+import Forest from './forest.svg?raw';
+import Targets from './targets.svg?raw';
+import Stage from './stage.svg?raw';
 
-import '../../games/high-moon/game.css';
+import './game.css';
 ---
 
 <Shell
@@ -101,25 +101,6 @@ import '../../games/high-moon/game.css';
       </div>
     </section>
     <RoundResults game={game} />
-    <form id="tuning" hidden>
-      <div class="row">
-        <h3>Practice settings</h3>
-        <button id="restore" type="button" class="text-button">
-          Reset defaults
-        </button>
-      </div>
-      <p id="actual-speed"></p>
-      <label for="pace" class="row">
-        Gallery pace{' '}
-        <b>
-          <output id="value-pace" for="pace">
-            100
-          </output>
-          %
-        </b>
-      </label>
-      <input type="range" id="pace" name="pace" min="60" max="135" step="5" value="100" />
-    </form>
     <div class="under-game">
       <p id="policy">Leaving or hiding an active round counts as a miss.</p>
       <button class="text-button" id="mode" disabled>
@@ -162,6 +143,6 @@ import '../../games/high-moon/game.css';
   <Ad placement="sidebar" />
 </Shell>
 <script>
-  import { mount } from '../../games/high-moon/controller';
+  import { mount } from './controller';
   mount();
 </script>

@@ -20,7 +20,6 @@ export function mount() {
     timeoutInput: true,
     distanceText: fillText,
     shareLine: (r) => symbols[r.outcome] + ' ' + r.outcome + ' · ' + r.points + ' pts',
-    practiceLabel: (_, i) => 'Round ' + (i + 1) + ' · Lower the flow to give yourself more time.',
     music: (audio) => audio.track('/games/half-empty/theme.mp3'),
   });
 }

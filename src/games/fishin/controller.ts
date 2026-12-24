@@ -20,7 +20,6 @@ export function mount() {
       listen(field, level, start, line, signal),
     distanceText: recap,
     shareLine: (r) => (r.gold ? '⭐' : '🐟') + ' ' + recap(r) + ' · ' + r.points + ' pts',
-    practiceLabel: (_, i) => 'Cast ' + (i + 1) + ' · Slow the descent to leave more time to steer.',
     music: (audio) => audio.track('/games/fishin/theme.mp3'),
   });
 }

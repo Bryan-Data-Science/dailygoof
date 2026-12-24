@@ -4,19 +4,7 @@ import { hypnotize as game } from '../../games/hypnotize/meta';
 import scene from '../../games/hypnotize/scene.svg?raw';
 ---
 
-<ArcadeGame
-  game={game}
-  title="Hypnotize daily challenge"
-  hint={game.description}
-  slider="tempo"
-  label="Swing speed"
-  min={50}
-  max={150}
-  step={5}
-  value={100}
-  unit="%"
-  start="Start"
->
+<ArcadeGame game={game} title="Hypnotize daily challenge" hint={game.description} start="Start">
   <svg
     viewBox="0 0 800 580"
     aria-hidden="true"
@@ -28,7 +16,8 @@ import scene from '../../games/hypnotize/scene.svg?raw';
   </svg>
 
   <Fragment slot="scoring">
-    Each crossing within 115 milliseconds of the bottom earns one point, up to 100.
+    Each crossing within 55 milliseconds of the bottom earns 10 points. Hit all 100 for 1,000
+    points.
   </Fragment>
 </ArcadeGame>
 <script>

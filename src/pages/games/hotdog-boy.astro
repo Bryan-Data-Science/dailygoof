@@ -1,4 +1,5 @@
 ---
+import Feedback from '../../components/Feedback.astro';
 import Shell from '../../layouts/Shell.astro';
 import Icon from '../../components/Icon.astro';
 import RoundResults from '../../components/RoundResults.astro';
@@ -70,39 +71,6 @@ import '../../games/hotdog-boy/game.css';
       </div>
     </section>
     <RoundResults game={game} />
-    <form id="tuning" hidden>
-      <div class="row">
-        <h3>Practice settings</h3>
-        <button id="restore" type="button" class="text-button">
-          Reset defaults
-        </button>
-      </div>
-      <p id="actual-speed"></p>
-      <div class="sliders">
-        {(
-          [
-            ['speed', 'Return speed', 250, 2600, 25, 1600, 'px/s'],
-            ['step', 'Speed increase', 25, 700, 5, 450, 'px/s'],
-            ['wait', 'Average wait', 0.5, 4, 0.1, 1.8, 's'],
-            ['variance', 'Wait variation', 0, 1.5, 0.1, 1, '×'],
-            ['window', 'Catch range', 30, 226, 2, 226, 'px'],
-          ] as const
-        ).map(([key, label, min, max, step, value, unit]) => (
-          <label>
-            <span class="row">
-              {label}
-              <b>
-                <output id={'value-' + key} for={key}>
-                  {value}
-                </output>{' '}
-                {unit}
-              </b>
-            </span>
-            <input type="range" id={key} name={key} min={min} max={max} step={step} value={value} />
-          </label>
-        ))}
-      </div>
-    </form>
     <div class="under-game">
       <p id="policy">Leaving or hiding an active round counts as a miss.</p>
       <button class="text-button" id="mode" disabled>
@@ -112,7 +80,7 @@ import '../../games/hotdog-boy/game.css';
         Play today’s game
       </button>
     </div>
-    <p class="tune-note">Choose Try practice to adjust the fall speed, wait and catch range.</p>
+    <Feedback game={game.name} />
     <Reset />
     <section id="rules" aria-labelledby="rules-title">
       <h2 id="rules-title">How to play Hotdog Boy</h2>

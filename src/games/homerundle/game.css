@@ -319,38 +319,6 @@ body[data-session] #park {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-#tuning {
-  background: var(--card);
-  border: 2px solid;
-  border-radius: 18px;
-  margin: 0 0 22px;
-  padding: 14px 24px;
-}
-#tuning h2 {
-  font-size: 1.6rem;
-}
-#tuning p {
-  font-size: 0.93rem;
-  margin-bottom: 16px;
-  color: #675955;
-}
-.sliders {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 36px;
-  font-weight: 650;
-}
-.sliders input {
-  width: 100%;
-  accent-color: #c73535;
-  height: 29px;
-  cursor: pointer;
-  margin: 0;
-}
-.sliders b {
-  font-variant-numeric: tabular-nums;
-  color: #9c2a29;
-}
 .derby #rules {
   margin-top: 34px;
   border-top: 1.5px solid #dacdbc;
@@ -547,22 +515,6 @@ body[data-session] #park {
   .derby #rules ol {
     grid-template-columns: 1fr;
     gap: 18px;
-  }
-  #tuning {
-    padding: 10px 14px;
-  }
-  #tuning h2 {
-    font-size: 1.33rem;
-  }
-  .sliders {
-    gap: 5px 14px;
-    font-size: 0.85rem;
-  }
-  .sliders .row {
-    display: block;
-  }
-  .sliders b {
-    display: block;
   }
   #recap,
   .totals {

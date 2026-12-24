@@ -1,16 +1,16 @@
 export const fishin = {
   id: 'fishin',
   name: 'Fishin',
-  version: 4,
+  version: 5,
   route: '/games/fishin/',
   available: true,
   rounds: 3,
   roundLabel: 'casts',
-  maxPoints: 1350,
+  maxPoints: 2000,
   duration: '30 sec',
   thumbnail: '/games/fishin/poster.webp',
-  briefing: 'Steer past the jellyfish • Gold ×3',
-  description: 'Dodge the little fish. Go deep for a golden catch worth triple.',
+  briefing: 'Steer past the jellyfish • Gold ×2',
+  description: 'Dodge the little fish. Go deep for a golden catch worth double.',
   instructions: [
     {
       title: 'Cast off',
